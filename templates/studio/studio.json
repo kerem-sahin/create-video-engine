@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "engine": "create-video-engine@__ENGINE_VERSION__",
+  "hyperframes": "__HYPERFRAMES_VERSION__",
+  "brands": []
+}
