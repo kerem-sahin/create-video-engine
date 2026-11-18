@@ -78,7 +78,12 @@ Every visible action that would make a sound in the real world (a keystroke, a c
 **Trailer sounds are banned by default**: bass impacts, booms, whooshes, risers, swells and glitches (`impact-bass-*`, `whoosh*`, `riser`, `glitch-*`) make a product video sound like a movie trailer. Use them only if `STYLE.md` `sound` names them explicitly. If the product has its own sound for the moment (see `STYLE.md`), use the bundled effect closest in character to it.
 
 - **Effects**: `skills/media-use/audio/assets/sfx/` (HyperFrames bundled, Pixabay Content License: commercial use allowed, no attribution required; see its `CREDITS.md` and `manifest.json` for what each file is). Copy the ones you use to `<dir>/assets/sfx/`.
-- **Music**: only a file the person gives you with its licence, or HeyGen's catalog if they chose to sign in. Do not generate music with MusicGen by default: its model weights are CC-BY-NC, so commercial use of the output is unclear. If there is no music, say so in the hand-over.
+- **Music** (unless `STYLE.md` says `music: none`): never ask the person for a file. Run
+  ```
+  npx create-video-engine music --mood "<STYLE.md music_mood>" --duration <root data-duration> --out <dir>
+  ```
+  It finds a CC0 or CC BY track on Openverse, or generates a calm bed when offline or when nothing fits, trims it to the exact length with fades, and writes the credit to `<dir>/CREDITS.md`. Mount it as one `<audio id="music" class="clip" src="assets/music/<file>" data-start="0" data-duration="<length>" data-volume="<music_gain>" data-track-index="<its own lane>">`. If the credit says CC BY, the attribution line goes into the hand-over and into the post's description — that is the licence's condition. Never use MusicGen (its weights are CC-BY-NC) or tracks marked NC/SA/ND.
+- **Balance**: effects sit 6–10 dB above the bed; with music, `verify` judges integrated loudness (−16…−12 LUFS).
 - Each sound is an `<audio id="sfx-01" class="clip" src="assets/sfx/<file>" data-start="<t>" data-duration="<len>" data-volume="<gain>" data-track-index="<lane>">` on the root; overlapping sounds go on another lane.
 - After rendering, `verify` reports the true peak. Effects-only audio should land at −6…−1 dBTP; if it reports "too quiet", raise the gains (HyperFrames allows up to 3.98) and re-render.
 
