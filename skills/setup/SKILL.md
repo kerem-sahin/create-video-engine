@@ -95,14 +95,14 @@ Ask what is wrong. Apply corrections. Then write the rest:
 
 ## 7. Style frame (strongly recommended)
 
-Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` as a minimal HyperFrames project (one 3-second scene: the brand's real product UI or icon, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then:
+Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` as a minimal HyperFrames project (one 3-second scene: the brand's real product UI or icon, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then run from the studio root:
 
 ```
-npx hyperframes check --json
-npx hyperframes snapshot --at 2
+npx hyperframes check brands/<slug>/style-frame --json
+npx hyperframes snapshot brands/<slug>/style-frame --at 2 -o brands/<slug>/style-frame/snapshots
 ```
 
-Show the snapshot. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
+Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
 
 ## 8. Finish
 

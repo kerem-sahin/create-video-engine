@@ -41,5 +41,18 @@ if (!existsSync(fileURLToPath(url))) {
   console.error(`${cmd}: not available in this build`);
   process.exit(2);
 }
-const mod = await import(pathToFileURL(fileURLToPath(url)).href);
-process.exit(await mod[fn](rest));
+let mod;
+try {
+  mod = await import(pathToFileURL(fileURLToPath(url)).href);
+} catch (e) {
+  console.error(`${cmd}: unexpected error: ${e?.message ?? e}`);
+  process.exit(2);
+}
+let code;
+try {
+  code = await mod[fn](rest);
+} catch (e) {
+  console.error(`${cmd}: unexpected error: ${e?.message ?? e}`);
+  code = 2;
+}
+process.exit(code);

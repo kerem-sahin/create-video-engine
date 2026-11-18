@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runVerify } from '../src/verify/index.mjs';
+import { probeMedia, makeContactSheet } from '../src/verify/util.mjs';
 import { haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
 
 const opts = { skip: !haveFfmpeg && 'ffmpeg not installed' };
@@ -129,7 +130,7 @@ test('layer 1 trusts JSON, not exit code: errors fail', opts, async () => {
 
 test('layer 1 clean + good clip = ok', opts, async () => {
   const p = proj();
-  fakeHf(p, { ok: true, lint: { ok: true, errorCount: 0, warningCount: 0, findings: [] } });
+  fakeHf(p, { ok: true, lint: { ok: true, errorCount: 0, warningCount: 0, findings: [] }, runtime: { ok: true, errorCount: 0, warningCount: 0, findings: [] } });
   const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
   assert.equal(code, 0);
   assert.equal(report.ok, true);
@@ -144,4 +145,74 @@ test('layer 1 that prints no JSON is an error, not a pass', opts, async () => {
   const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
   assert.equal(code, 2);
   assert.equal(report.layers.hfCheck.status, 'error');
+});
+
+test('no index.html: duration is an error, run is not ok, exit 2', opts, async () => {
+  const d = join(root, `p${n++}`);
+  mkdirSync(d, { recursive: true });
+  const { code, report } = await verifyJson(runVerify, d, ['--mp4', clip(), '--no-hf-check']);
+  assert.equal(code, 2);
+  assert.equal(report.ok, false);
+  const c = check(report, 'duration');
+  assert.equal(c.status, 'error');
+  assert.equal(c.required, true);
+  assert.match(c.message, /cannot verify duration: no root data-duration/);
+  assert.equal(check(report, 'loudness').required, false);
+});
+
+test('empty project: skipped audio-present and missing duration block (layer error)', opts, async () => {
+  const d = join(root, `p${n++}`);
+  mkdirSync(d, { recursive: true });
+  const { code, report } = await verifyJson(runVerify, d, ['--mp4', clip(), '--no-hf-check']);
+  assert.equal(check(report, 'audio-present').status, 'skipped');
+  assert.equal(report.layers.mp4.status, 'error');
+  assert.equal(code, 2);
+});
+
+function fakeRaw(project, body) {
+  const bin = join(project, 'node_modules', '.bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'hyperframes'), `#!/bin/sh\n${body}\n`);
+  chmodSync(join(bin, 'hyperframes'), 0o755);
+}
+
+test('hyperframes runtime_error JSON maps to layer error, exit 2', opts, async () => {
+  const p = proj();
+  fakeRaw(p, `echo '{"ok":false,"error":{"code":"runtime_error","message":"boom"},"_meta":{"version":"0.9.67"}}'`);
+  const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
+  assert.equal(code, 2);
+  assert.equal(report.layers.hfCheck.status, 'error');
+  assert.match(report.layers.hfCheck.reason, /runtime_error.*boom/);
+});
+
+test('hyperframes {"ok":true} without sections is an error', opts, async () => {
+  const p = proj();
+  fakeRaw(p, `echo '{"ok":true}'`);
+  const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
+  assert.equal(code, 2);
+  assert.equal(report.layers.hfCheck.status, 'error');
+  assert.match(report.layers.hfCheck.reason, /no sections/);
+});
+
+test('hyperframes version mismatch adds a warn note, does not fail', opts, async () => {
+  const p = proj();
+  const sec = '{"ok":true,"errorCount":0,"warningCount":0,"findings":[]}';
+  fakeRaw(p, `echo '{"ok":true,"lint":${sec},"runtime":${sec}}'`);
+  const mod = join(p, 'node_modules', 'hyperframes');
+  mkdirSync(mod, { recursive: true });
+  writeFileSync(join(mod, 'package.json'), '{"version":"0.1.0"}');
+  const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
+  assert.equal(code, 0);
+  assert.equal(report.tools.hyperframes, '0.1.0');
+  assert.ok(report.notes.some((x) => x.level === 'warn' && /0\.1\.0/.test(x.message)));
+});
+
+test('0.4 s clip gets a contact sheet', opts, async () => {
+  const f = clip({ duration: 0.4, audio: false });
+  const out = join(root, 'short.png');
+  const probe = await probeMedia(f);
+  const sheet = await makeContactSheet(f, out, probe.duration);
+  assert.ok(sheet.ok, sheet.error);
+  assert.equal(sheet.frames, 1);
+  assert.ok(existsSync(out));
 });

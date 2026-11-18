@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
+import { killTree, track } from '../lib/exec.mjs';
 import { SHEET_MAX_COLS, SHEET_MAX_FRAMES, SHEET_MAX_WIDTH } from './thresholds.mjs';
 
 export function toolEnv(extra = {}) {
@@ -34,12 +35,19 @@ export function run(cmd, args, { cwd, env, timeoutMs = 0 } = {}) {
       resolve(r);
     };
     try {
-      child = spawn(cmd, args, { cwd, env: env ?? toolEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(cmd, args, { cwd, env: env ?? toolEnv(), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+      track(child);
     } catch (e) {
       return done({ code: null, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0), error: e.message, timedOut: false });
     }
     const timer = timeoutMs
-      ? setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutMs)
+      ? setTimeout(() => {
+        timedOut = true;
+        killTree(child);
+        child.stdout.destroy();
+        child.stderr.destroy();
+        done({ code: null, stdout: Buffer.concat(out), stderr: Buffer.concat(err), error: null, timedOut: true });
+      }, timeoutMs)
       : null;
     child.stdout.on('data', (d) => out.push(d));
     child.stderr.on('data', (d) => err.push(d));
@@ -104,15 +112,16 @@ export async function probeMedia(file) {
 
 /** Tile one frame per second (fewer for long videos) into a PNG <= SHEET_MAX_WIDTH wide. */
 export async function makeContactSheet(video, outPng, duration) {
+  const single = !(duration >= 1);
   const wanted = Math.max(1, Math.ceil(duration));
-  const frames = Math.min(wanted, SHEET_MAX_FRAMES);
-  const fps = frames / duration >= 1 ? 1 : frames / duration;
+  const frames = single ? 1 : Math.min(wanted, SHEET_MAX_FRAMES);
+  const fps = single ? 1 : frames / duration >= 1 ? 1 : frames / duration;
   const cols = Math.min(frames, SHEET_MAX_COLS);
   const rows = Math.ceil(frames / cols);
   const thumbW = Math.floor(SHEET_MAX_WIDTH / cols / 2) * 2;
   const r = await run('ffmpeg', [
     '-hide_banner', '-nostdin', '-y', '-i', video,
-    '-vf', `fps=${fps},scale=${thumbW}:-2,tile=${cols}x${rows}`,
+    '-vf', `${single ? '' : `fps=${fps},`}scale=${thumbW}:-2,tile=${cols}x${rows}`,
     '-frames:v', '1', '-update', '1', outPng,
   ]);
   const ok = r.code === 0 && existsSync(outPng);

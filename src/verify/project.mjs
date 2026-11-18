@@ -4,12 +4,30 @@ import { DEFAULT_FPS } from './thresholds.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', 'renders', 'out', '.cve', '.hyperframes', '.git']);
 
-/** Walk up from `start` looking for node_modules/.bin/hyperframes. */
+/** Binary of the nearest studio (dir with studio.json), else the nearest node_modules/.bin/hyperframes. */
 export function findHyperframesBin(start) {
   let dir = resolve(start);
+  let nearest = null;
   for (;;) {
     const p = join(dir, 'node_modules', '.bin', 'hyperframes');
-    if (existsSync(p)) return p;
+    if (existsSync(p)) {
+      if (existsSync(join(dir, 'studio.json'))) return p;
+      nearest ??= p;
+    }
+    const up = dirname(dir);
+    if (up === dir) return nearest;
+    dir = up;
+  }
+}
+
+/** Installed hyperframes version: nearest node_modules/hyperframes/package.json above `start`. */
+export function readHyperframesVersion(start) {
+  let dir = resolve(start);
+  for (;;) {
+    const p = join(dir, 'node_modules', 'hyperframes', 'package.json');
+    if (existsSync(p)) {
+      try { return JSON.parse(readFileSync(p, 'utf8')).version ?? null; } catch { return null; }
+    }
     const up = dirname(dir);
     if (up === dir) return null;
     dir = up;

@@ -79,6 +79,9 @@ export async function runInit(argv = []) {
     skills.push(...copySkills(hfSkills, HF_SKILLS, '', dir, warnings, 'HyperFrames'));
   }
 
+  if (!installed) warnings.push("HyperFrames' own skills (hyperframes, hyperframes-cli, media-use) were not copied because nothing was installed; run `npm install`, then `npx create-video-engine init` in a new folder or copy them from node_modules/hyperframes/dist/skills");
+  if (!exists(join(ours, 'make')) || !exists(join(ours, 'learn'))) warnings.push('the make and learn skills are not in this release yet');
+
   if (which('git')) {
     const g = await run('git', ['init', '-q'], { cwd: dir });
     if (g.code !== 0) warnings.push('git init failed');

@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import * as T from './thresholds.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 
+const REQUIRED = new Set(['probe', 'duration', 'first-frame', 'blank-stretch', 'frozen-stretch', 'audio-present', 'contact-sheet']);
 const r2 = (n) => Math.round(n * 100) / 100;
 const fmtT = (t) => `${r2(t)}s`;
 
@@ -72,7 +73,8 @@ async function loudness(mp4) {
   const i = /\bI:\s+(-?[\d.]+|-inf)\s+LUFS/.exec(sum);
   const p = /True peak:\s*Peak:\s+(-?[\d.]+|-inf)\s+dBFS/.exec(sum);
   if (!i) return { ok: false, error: 'could not parse ebur128 summary' };
-  return { ok: true, lufs: Number(i[1]), truePeak: p ? Number(p[1]) : null };
+  const num = (s) => (s === '-inf' ? -Infinity : Number(s));
+  return { ok: true, lufs: num(i[1]), truePeak: p ? num(p[1]) : NaN };
 }
 
 function mergeIntervals(list) {
@@ -89,7 +91,7 @@ function mergeIntervals(list) {
 /** Run all layer-2 checks. Returns array of check objects. */
 export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVersion }) {
   const checks = [];
-  const add = (id, status, message, extra = {}) => checks.push({ id, status, message, ...extra });
+  const add = (id, status, message, extra = {}) => checks.push({ id, status, required: REQUIRED.has(id), message, ...extra });
   const dur = probe.duration;
 
   add('probe', 'pass',
@@ -98,7 +100,7 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
 
   // duration
   if (!root.found) {
-    add('duration', 'skipped', `could not read expected duration: ${root.reason}`);
+    add('duration', 'error', `cannot verify duration: ${root.reason === 'no index.html in project' ? 'no root data-duration in index.html (no index.html in project)' : `no root data-duration in index.html (${root.reason})`}`);
   } else {
     const frame = 1 / root.fps;
     const diff = Math.abs(dur - root.duration);
@@ -210,17 +212,20 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     add('loudness', 'skipped', 'no audio stream');
   } else if (!loud.ok) {
     add('loudness', 'error', `ebur128 failed: ${loud.error}`);
+  } else if (Number.isNaN(loud.lufs) || Number.isNaN(loud.truePeak)) {
+    add('loudness', 'skipped', `ebur128 summary had no usable ${Number.isNaN(loud.lufs) ? 'integrated loudness' : 'true peak'} value`);
   } else {
+    const fmtN = (n) => (n === -Infinity ? '-inf' : n);
     const issues = [];
     if (!(loud.lufs >= T.LOUDNESS_MIN_LUFS && loud.lufs <= T.LOUDNESS_MAX_LUFS)) {
-      issues.push(`integrated ${loud.lufs} LUFS outside ${T.LOUDNESS_MIN_LUFS}..${T.LOUDNESS_MAX_LUFS}`);
+      issues.push(`integrated ${fmtN(loud.lufs)} LUFS outside ${T.LOUDNESS_MIN_LUFS}..${T.LOUDNESS_MAX_LUFS}`);
     }
-    if (loud.truePeak !== null && loud.truePeak > T.TRUE_PEAK_MAX_DBTP) {
-      issues.push(`true peak ${loud.truePeak} dBTP above ${T.TRUE_PEAK_MAX_DBTP}`);
+    if (loud.truePeak > T.TRUE_PEAK_MAX_DBTP) {
+      issues.push(`true peak ${fmtN(loud.truePeak)} dBTP above ${T.TRUE_PEAK_MAX_DBTP}`);
     }
     const data = { lufs: loud.lufs, truePeak: loud.truePeak, ffmpeg: ffmpegVersion };
     if (issues.length) add('loudness', 'warn', `${issues.join('; ')} (${caveat})`, { data });
-    else add('loudness', 'pass', `${loud.lufs} LUFS, true peak ${loud.truePeak} dBTP (${caveat})`, { data });
+    else add('loudness', 'pass', `${fmtN(loud.lufs)} LUFS, true peak ${fmtN(loud.truePeak)} dBTP (${caveat})`, { data });
   }
 
   // contact-sheet

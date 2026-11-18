@@ -66,10 +66,15 @@ export async function runVerify(argv) {
         mp4: mp4Path, project, probe, root: readRoot(project), audio: scanAudioDeclared(project), ffmpegVersion: ffv,
       });
       contactSheet = res.contactSheet;
+      const blocked = res.checks.filter((c) => c.required && c.status === 'skipped');
       const st = res.checks.some((c) => c.status === 'fail') ? 'fail'
-        : res.checks.some((c) => c.status === 'error') ? 'error' : 'pass';
+        : res.checks.some((c) => c.status === 'error') ? 'error'
+          : blocked.length ? 'skipped' : 'pass';
       const bad = res.checks.filter((c) => c.status === 'fail' || c.status === 'error').map((c) => c.id);
-      mp4Layer = { status: st, reason: bad.length ? `problems in: ${bad.join(', ')}` : '', checks: res.checks };
+      const reasons = [];
+      if (bad.length) reasons.push(`problems in: ${bad.join(', ')}`);
+      if (blocked.length) reasons.push(`required check(s) skipped: ${blocked.map((c) => c.id).join(', ')}`);
+      mp4Layer = { status: st, reason: reasons.join('; '), checks: res.checks };
     }
   }
 
@@ -91,7 +96,8 @@ export async function runVerify(argv) {
     mp4: mp4Path && existsSync(mp4Path) ? mp4Path : null,
     startedAt: new Date(started).toISOString(),
     durationMs: Date.now() - started,
-    tools: { ffmpeg: ffv, hyperframes: hf.version },
+    tools: { ffmpeg: ffv, hyperframes: hf.version ?? (hf.byRequest ? null : 'unknown') },
+    notes: hf.notes ?? [],
     layers: { hfCheck: hf.layer, mp4: mp4Layer },
     contactSheet,
     skipped,
@@ -120,6 +126,7 @@ function humanReport(r, reportPath) {
   for (const c of m.checks) {
     L.push(`  ${tag(c.status)} ${c.id.padEnd(15)} ${c.message}${c.at !== undefined && c.status !== 'pass' ? ` [at ${c.at}s]` : ''}`);
   }
+  for (const n of r.notes ?? []) L.push(`${n.level.toUpperCase()} ${n.message}`);
   L.push(r.ok ? 'RESULT ok (everything that ran passed; see skipped list)' : 'RESULT not ok');
   if (r.skipped.length) L.push(`skipped: ${r.skipped.join(' | ')}`);
   L.push(`report: ${reportPath}`);
