@@ -149,7 +149,8 @@ Makine: M1, 8 GB RAM (boşta ~1 GB), Node 24, ffmpeg 9.0.2, sistem Chrome. Hyper
 ### Faz 1 — MVP: tek ajan, tek hat (2-3 hafta)
 Claude Code + macOS, tanıtım videosu. setup → make → verify → learn baştan sona.
 - Hafta 1 ✅ (18 Kasım): `doctor`, `init`, `verify` (1-2. katman), `refs`, setup ve verify skill'leri, STYLE.md şablonu, sözleşmeler (`docs/CONTRACTS.md`). 36 test. Bağımsız denetçi 10 bulgu verdi, hepsi düzeltildi. Gerçek bulgu: HyperFrames'in resmî `kinetic-type` örneğinin ilk karesi boş; HyperFrames `check` geçirdi, bizim `first-frame` yakaladı.
-- Hafta 2: make akışı, ledger, eleştirmen ajan, learn döngüsü
+- Hafta 2: make akışı, ledger, eleştirmen ajan, learn döngüsü — make/learn skill'leri yazıldı (18 Kasım). İlk gerçek deneme: `~/Desktop/video-studio`, marka PlainParse, video `launch-v1` (24,2 sn, 16:9, sessiz). setup → make → verify → eleştirmen → düzeltme → verify döngüsü uçtan uca çalıştı. Eleştirmen 5 bulgu verdi, 3'ü gerçekti (telefonda küçük yazı, geçişlerde boş kareler, yavaş açılış), düzeltildi. Röportaj cevapları ajan tarafından tahmin edildi; Kerem'in onayı ve geri bildirimi (learn) bekleniyor.
+  - Öğrenilen: `blank-stretch` 0,5 sn altındaki "neredeyse boş" geçiş karelerini yakalamıyor (eleştirmen yakaladı) → verify'a "içerik kapsamı" ölçümü eklenecek. Telefon akışı için asgari yazı boyutu kuralı STYLE şablonuna eklenecek (16:9'da ≥ 48 px).
 - Hafta 3: Kerem'in 3 ürünüyle deneme, her ürün için 2'şer video (bkz. aşağı)
 
 **Test yaklaşımı (değişti):** Dışarıdan test kullanıcısı bulmak zor. Gerçek kullanım şekli zaten "bir kişi, birden çok marka": her ürünün kendi stüdyosu ve zevki olur. Faz 1 testi Kerem'in birbirinden çok farklı üç ürünüyle yapılır:

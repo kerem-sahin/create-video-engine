@@ -25,6 +25,7 @@ One person, many brands; each brand has its own taste. You are the agent that se
 5. Use the local pinned HyperFrames: `npx hyperframes ...`. Never `@latest`, never `hyperframes skills update`.
 6. Do not invent brand values. Every value comes from a capture, screenshot, reference, or an answer from the person; otherwise mark it `default`.
 7. Never report success that was not measured. A check that could not run is "skipped", not "passed".
+8. Skip HyperFrames' usage beacon and account steps: do not run `hyperframes events`, `usage`, `auth`, `share` or `publish`, and do not steer the person to the HyperFrames desktop app or Framey unless they ask. Everything here runs locally.
 
 ## Which skill to use
 
