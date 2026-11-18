@@ -1,0 +1,38 @@
+---
+name: verify
+description: Check a rendered video before it is shown or delivered — HyperFrames' own check plus measurements on the MP4 (blank or frozen stretches, empty first frame, wrong duration, missing audio, loudness), then a fresh-eyes review of the frames and a short human checklist. Use after every render, and whenever the person asks "is it ready?" or "check this video".
+---
+
+# Verify: never hand over a broken video
+
+A video is ready only when it has been **measured**, not when it looks finished in your head.
+
+## 1. Run the measurements
+
+```
+npx create-video-engine verify brands/<brand>/videos/<slug> --mp4 <rendered.mp4>
+```
+
+- Exit `0`: every required check ran and passed. Continue to step 2.
+- Exit `1`: checks found errors. Fix them in the composition, re-render, run verify again. Do not show the video as "done" in between.
+- Exit `2`: something could not run (missing binary, no MP4, a check errored). That is **not** a pass. Fix the cause or tell the person exactly what was not checked.
+
+Read `.cve/verify-report.json`. Quote failing checks with their time in the video (e.g. *"blank stretch at 6.2–7.0 s"*). Warnings (`warn`) don't block, but mention them.
+
+## 2. Fresh-eyes review
+
+Whoever built the video must not be the one who grades it. If your agent can start a sub-agent, give it **only**: `.cve/contact-sheet.png`, the brief, and `brands/<brand>/taste/STYLE.md` — not the code, not your reasoning. Ask for at most 5 defects, ranked, each tied to a frame and to a STYLE.md rule (`never`, `do`, rhythm, signature). If you cannot start a sub-agent, do this yourself from the contact sheet alone and say so.
+
+Fix real defects. Ignore pure taste opinions that contradict STYLE.md.
+
+## 3. Hand over with the human checklist
+
+Show the person the video, the verify summary (one line per layer) and these five questions:
+
+1. Do the first two seconds make you stop scrolling?
+2. Does the pace feel right — too fast, too slow, or right?
+3. Is the sound right (or should there be none)?
+4. Does it look like *your* brand, not a template?
+5. Would you post it as it is? If not, what is the one thing to change?
+
+Their answers go to the `learn` skill. You cannot judge taste the way they can; do not claim the video "looks great".

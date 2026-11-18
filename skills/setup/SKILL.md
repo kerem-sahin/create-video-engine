@@ -1,0 +1,115 @@
+---
+name: setup
+description: Set up a new brand in this video studio — gather what already exists (site, repo, screenshots), interview the person briefly, analyse the videos they like, and write the brand's taste file (brands/<brand>/taste/STYLE.md). Use when the person says "set up my brand", "add a new product", "start a new studio", or asks for a video for a brand that has no STYLE.md yet.
+---
+
+# Setup: get to know a brand
+
+The goal is a `STYLE.md` that describes **this** brand so precisely that two different brands never come out looking alike, and so honestly that every value can be traced to where it came from. You are not choosing a theme. You are writing down a taste.
+
+Read `AGENTS.md` at the studio root first. The format of `STYLE.md` is fixed: copy `skills/setup/assets/STYLE.template.md` and fill it.
+
+## Before you start
+
+- You must be inside a studio (a folder with `studio.json`). If not, tell the person to run `npx create-video-engine init <folder>` and stop.
+- Run `npx create-video-engine doctor`. If it fails, show the failing lines and their fixes, and stop.
+- If `brands/<slug>/taste/STYLE.md` already exists, this is not setup: use the `learn` skill to change it.
+
+## 1. Name and sources (one short message)
+
+Ask for the brand name and whatever exists — any of: a website URL, a local repo path, a folder of screenshots, an App Store link. Make a slug (lowercase, hyphens). Create `brands/<slug>/` and write `brand.json` (`name`, `slug`, `sources`, `createdAt`).
+
+## 2. Inventory before questions
+
+Learn everything you can **before** asking anything else. Never ask what the material already answers.
+
+- **Website** → `npx hyperframes capture <url> --json --skip-vision -o brands/<slug>/capture`. If it prints `ok: false`, exits non-zero or writes `BLOCKED.md`, it failed: take nothing from its partial files and say so. Otherwise read `extracted/tokens.json`, `extracted/visible-text.txt`, and look at the screenshots yourself.
+- **Repo** → read the README and the files that define the look: CSS variables, Tailwind config, `Theme.swift` / asset catalogs (iOS), `colors.xml` (Android), design-token JSON. Find the app icon and any screenshots. Take exact hex values from code, never estimate them from images when the code has them.
+- **Screenshots** → look at them. If you must sample a color from pixels, use ffmpeg on a cropped region and record the value as `sampled from <file>`.
+- **A page with several looks** (a portfolio, a company with many products): `capture` will return many fonts and colors. Do not average them. List the candidates and ask which belong to this brand.
+
+Write down what you found as a short list, each item with its source. This list is the start of `STYLE.md`.
+
+## 3. The interview (one message, at most six questions)
+
+Ask everything in **one** message. Prefill each question with your best inference from step 2 so the person can answer "yes" instead of writing — e.g. *"It looks like a calm day planner for people who hate busy calendars — right?"*
+
+1. **What it is and who it's for**, in one sentence.
+2. **Where the videos go**: App Store preview, X/LinkedIn launch post, Reels/TikTok/Shorts, YouTube, a README. (This sets aspect ratio and length; see the table below.)
+3. **Three words for how it should feel**, and **one word it must never feel like**.
+4. **Two or three videos they love** — any brand, any topic — as files or links, and one line each on *what* they love in it.
+5. **One video they dislike**, or that looks like "an AI template" to them.
+6. **On-screen language(s).**
+
+If they have no reference videos, say plainly that the style will rest on the brand material and their words only, and that the first video will teach the system more than usual.
+
+| Destination | aspect | length (s) |
+|---|---|---|
+| App Store preview | 9:16 (or device) | 15–30 |
+| Reels / TikTok / Shorts | 9:16 | 15–35 |
+| X / LinkedIn launch post | 16:9 or 1:1 | 20–45 |
+| YouTube | 16:9 | 30–90 |
+| README / website hero | 16:9 | 10–25, loops |
+
+## 4. Read the references
+
+For each reference video:
+
+```
+npx create-video-engine refs <file-or-url> --out brands/<slug>/references/<ref-slug>
+```
+
+Read its `GRAMMAR.md` and look at `contact-sheet.png`. Take the **grammar** only: shot lengths, cut rate, how titles enter and leave, how much is moving, palette *roles* (how much ground vs. accent). Never take its content, logo, footage, copy or exact palette. Note what the person said they love and check whether the measurements explain it.
+
+For the disliked video, run `refs` as well and turn what you see into concrete `never` rules ("cuts every 0.8 s", "white centered title on purple gradient") — not adjectives.
+
+## 5. Write STYLE.md
+
+Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` and fill it.
+
+- **colors / typography**: only real brand values from step 2. Use the role names (`ground`, `ink`, `accent`, …). If a font isn't bundled with HyperFrames, note that it needs `@font-face` and a `.woff2` in the video's `assets/fonts/`.
+- **Language check**: if on-screen text includes Turkish, German, Polish or any non-ASCII Latin script, confirm every chosen font has those glyphs (ğ ş ı İ ç ö ü for Turkish). If not, pick the closest family that does and say so.
+- **rhythm**: the median of the measured references; set `source: measured`. With no references, derive from the destination and the three words and set `source: interview`. Never present an interview guess as measured.
+- **motion**: numbers. Calm words → longer enters (0.6–0.9 s), fewer cuts. Energetic words → shorter (0.25–0.4 s). Mark the origin in the prose.
+- **never**: always include the generated-design defaults unless the brand itself uses them: *Inter, Space Grotesk, Instrument Serif, Geist or JetBrains Mono as the display face; centered white headline on a dark gradient; purple-blue gradients; glassmorphism cards; generic "✨" sparkle motifs.* Add the rules from the disliked video. Every item concrete enough that someone could check it by looking at a frame.
+- **signature**: offer two options drawn from the brand's own world (the product's real UI, its icon's shape, a phrase it uses), let the person pick. The signature recurs in every video.
+- **Prose sections**: as in the template. In `## References`, say what you took from each and what you deliberately did not.
+
+Every value has a source or is marked `default`. Do not invent brand facts. Do not flatter the brand in the prose; describe it.
+
+## 6. Confirm with the person
+
+Do not paste the whole file. Show a compact summary:
+
+- palette as hex with roles, fonts with weights
+- format (aspect, length) and rhythm numbers with their source
+- the `never` list
+- the two signature options
+
+Ask what is wrong. Apply corrections. Then write the rest:
+
+- `taste/CHANGES.md` — first entry: date, "created by setup", sources used.
+- `taste/ledger.json` — `{ "videos": [] }`
+- `taste/examples/approved/` and `taste/examples/rejected/` (empty)
+- add the slug to `brands` in `studio.json`
+
+## 7. Style frame (strongly recommended)
+
+Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` as a minimal HyperFrames project (one 3-second scene: the brand's real product UI or icon, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then:
+
+```
+npx hyperframes check --json
+npx hyperframes snapshot --at 2
+```
+
+Show the snapshot. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
+
+## 8. Finish
+
+Tell the person, in two lines: what the brand's taste is, and that the next step is *"make a video for <brand>"* (the `make` skill).
+
+## Honesty rules
+
+- Say what you could not get (capture blocked, no references, font without Turkish glyphs).
+- Mark guesses as guesses.
+- If the material for a brand is too thin to write a real taste (no site, no repo, no screenshots, no references), say so and ask for one of them rather than producing a generic file.
