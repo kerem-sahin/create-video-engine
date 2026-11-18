@@ -16,6 +16,16 @@ export const BLANK_IGNORE_TAIL_SECONDS = 0.5; // final fade-out is allowed
 export const BLACKDETECT_PIX_TH = 0.02;
 export const BLACKDETECT_PIC_TH = 0.98;
 
+// near-empty (warn only): content coverage = share of pixels whose luma differs
+// from the frame's background (most common luma) by more than NEAR_EMPTY_LUMA_DELTA.
+export const NEAR_EMPTY_COVERAGE = 0.004;
+export const NEAR_EMPTY_LUMA_DELTA = 12;
+export const NEAR_EMPTY_MIN_SECONDS = 0.2;
+export const NEAR_EMPTY_IGNORE_HEAD_SECONDS = 0.1;
+export const NEAR_EMPTY_IGNORE_TAIL_SECONDS = 0.5;
+export const NEAR_EMPTY_W = 160;
+export const NEAR_EMPTY_H = 90;
+
 // frozen-stretch
 export const FREEZE_WARN_SECONDS = 2;
 export const FREEZE_FAIL_SECONDS = 3;
@@ -32,6 +42,12 @@ export const FRAME_COUNT_TOLERANCE = 1;
 export const LOUDNESS_MIN_LUFS = -16;
 export const LOUDNESS_MAX_LUFS = -12;
 export const TRUE_PEAK_MAX_DBTP = -1;
+// Sparse sound (effects only): when the audio above SPARSE_SILENCE_DB is less than
+// this share of the duration, judge by true peak instead of integrated loudness.
+export const SPARSE_AUDIO_SHARE = 0.4;
+export const SPARSE_SILENCE_DB = -50;
+export const SPARSE_TRUE_PEAK_MIN_DBTP = -6;
+export const SPARSE_TRUE_PEAK_MAX_DBTP = -1;
 
 // contact sheet
 export const SHEET_MAX_WIDTH = 2400;

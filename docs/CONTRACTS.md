@@ -142,9 +142,10 @@ Layer 2 checks on the rendered MP4 (ffprobe/ffmpeg only):
 | `duration` | duration matches root `data-duration` of `index.html` within 1 frame; frame count = duration × fps ±1 | fail |
 | `first-frame` | frame 0 is not blank/near-black/near-uniform (platforms use it as the thumbnail) | fail |
 | `blank-stretch` | black or near-uniform stretch: 0.5–1 s warn (can be an intended beat), ≥ 1 s fail; final 0.5 s ignored | warn / fail |
+| `near-empty` | content coverage (share of pixels differing from the background luma by > 12) under 0.4 % for ≥ 0.2 s, outside the first 0.1 s / last 0.5 s (background plus a tiny label) | warn |
 | `frozen-stretch` | mid-video: warn 2–3 s, fail ≥ 3 s. A still that runs to the end (end card): fail only ≥ 5 s | warn / fail |
 | `audio-present` | if the composition contains `<audio>` or `data-has-audio="true"`, the MP4 has an audio stream | fail |
-| `loudness` | integrated loudness −16…−12 LUFS, true peak ≤ −1 dBTP (note: only comparable on ffmpeg 8.0.1) | warn |
+| `loudness` | sparse audio (< 40 % of time above −50 dB): true peak −6…−1 dBTP ("effects too quiet" / "may clip"); otherwise integrated −16…−12 LUFS and true peak ≤ −1 dBTP. `data` carries LUFS, LRA, true peak, non-silent share and the rule used (note: only comparable on ffmpeg 8.0.1) | warn |
 | `contact-sheet` | write `.cve/contact-sheet.png` (one frame per second, tiled) for the critic and the human | — |
 
 ## 5. `refs` output (`<out>/`)

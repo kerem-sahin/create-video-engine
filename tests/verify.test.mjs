@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runVerify } from '../src/verify/index.mjs';
 import { probeMedia, makeContactSheet } from '../src/verify/util.mjs';
-import { haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
+import { ffmpeg, haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
 
 const opts = { skip: !haveFfmpeg && 'ffmpeg not installed' };
 const root = tmp();
@@ -215,4 +215,56 @@ test('0.4 s clip gets a contact sheet', opts, async () => {
   assert.ok(sheet.ok, sheet.error);
   assert.equal(sheet.frames, 1);
   assert.ok(existsSync(out));
+});
+
+// ---- near-empty ----
+test('0.4 s of background plus a tiny box warns near-empty', opts, async () => {
+  const f = join(root, `ne${n++}.mp4`);
+  // moving content; between 2.0 and 2.4 s only a flat background and a 6x6 box remain
+  ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=6',
+    '-vf', "format=yuv420p,drawbox=x=0:y=0:w=320:h=180:color=0x202020:t=fill:enable='between(t,2,2.4)',drawbox=x=157:y=87:w=6:h=6:color=white:t=fill:enable='between(t,2,2.4)'",
+    '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', f]);
+  const { report } = await verifyJson(runVerify, proj(), ['--mp4', f, '--no-hf-check']);
+  const c = check(report, 'near-empty');
+  assert.equal(c.status, 'warn', JSON.stringify(c));
+  assert.equal(c.required, false);
+  assert.ok(c.data.stretches[0].start >= 1.9 && c.data.stretches[0].start <= 2.2);
+});
+
+test('normal moving clip passes near-empty', opts, async () => {
+  const { report } = await verifyJson(runVerify, proj(), ['--mp4', clip(), '--no-hf-check']);
+  assert.equal(check(report, 'near-empty').status, 'pass');
+});
+
+// ---- loudness ----
+function beepClip(file, dbfs, { beeps = true } = {}) {
+  const a = beeps
+    ? `aevalsrc='${10 ** (dbfs / 20)}*sin(2*PI*880*t)*(between(t,0.5,0.7)+between(t,2,2.2)+between(t,3.5,3.7))':s=48000:d=5`
+    : `sine=frequency=440:duration=5,volume=${dbfs}dB`;
+  ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=5', '-f', 'lavfi', '-i', a,
+    '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', '-shortest', file.replace(/\.mp4$/, '.mov')]);
+  return file.replace(/\.mp4$/, '.mov');
+}
+
+test('sparse beeps at -3 dBFS pass the sparse rule', opts, async () => {
+  const { report } = await verifyJson(runVerify, proj(), ['--mp4', beepClip(join(root, `b${n++}.mp4`), -3), '--no-hf-check']);
+  const c = check(report, 'loudness');
+  assert.equal(c.status, 'pass', JSON.stringify(c));
+  assert.equal(c.data.rule, 'sparse-true-peak');
+  assert.ok(c.data.nonSilentShare < 0.4);
+});
+
+test('sparse beeps at -15 dBFS warn too quiet', opts, async () => {
+  const { report } = await verifyJson(runVerify, proj(), ['--mp4', beepClip(join(root, `b${n++}.mp4`), -15), '--no-hf-check']);
+  const c = check(report, 'loudness');
+  assert.equal(c.status, 'warn');
+  assert.match(c.message, /too quiet/);
+  assert.equal(c.data.rule, 'sparse-true-peak');
+});
+
+test('continuous tone uses the integrated rule', opts, async () => {
+  const { report } = await verifyJson(runVerify, proj(), ['--mp4', beepClip(join(root, `b${n++}.mp4`), -11, { beeps: false }), '--no-hf-check']);
+  const c = check(report, 'loudness');
+  assert.equal(c.data.rule, 'integrated');
+  assert.equal(c.required, false);
 });
