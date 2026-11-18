@@ -1,0 +1,48 @@
+{
+  "name": "create-video-engine",
+  "version": "1.0.0",
+  "description": "Build your own deterministic AI video engine on top of HyperFrames with automated quality gates, brand token extraction, and shot-by-shot video reverse engineering.",
+  "type": "module",
+  "bin": {
+    "create-video-engine": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "audit": "node ./scripts/audit-project.mjs",
+    "extract-brand": "node ./scripts/extract-brand.mjs",
+    "harvest-repo": "node ./scripts/harvest-repo.mjs",
+    "reverse-video": "node ./scripts/reverse-engineer-video.mjs",
+    "sound-pass": "node ./scripts/sound-pass.mjs",
+    "scaffold": "node ./scripts/scaffold-engine.mjs",
+    "render": "node ./scripts/render-video.mjs",
+    "profile": "node ./scripts/profile-manager.mjs",
+    "components": "node ./scripts/components-registry.mjs",
+    "analyze-audio": "node ./scripts/analyze-audio.mjs",
+    "auto-cut": "node ./scripts/auto-cut.mjs",
+    "test": "node ./tests/run-tests.mjs"
+  },
+  "keywords": [
+    "hyperframes",
+    "video-editing",
+    "ai-video",
+    "agent-skills",
+    "claude-code",
+    "gsap",
+    "ffmpeg",
+    "motion-graphics",
+    "deterministic-video"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "skills/",
+    "references/",
+    "SKILL.md",
+    "README.md",
+    "README.tr.md",
+    "LICENSE"
+  ]
+}
