@@ -13,6 +13,8 @@ Commands:
   verify <project> [--mp4 <file>] [--json] [--no-hf-check]
                                                     verify a video before delivery
   refs <video-file> --out <dir> [--json]            analyse a reference video
+  music --mood "<words>" --duration <s> --out <video-project-dir> [--bpm <n>] [--offline] [--json]
+                                                    find or generate a music bed
 
   --help, --version
 
@@ -23,6 +25,7 @@ const COMMANDS = {
   init: ['../src/init.mjs', 'runInit'],
   verify: ['../src/verify/index.mjs', 'runVerify'],
   refs: ['../src/refs/index.mjs', 'runRefs'],
+  music: ['../src/music/index.mjs', 'runMusic'],
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
