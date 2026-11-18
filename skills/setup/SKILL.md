@@ -15,9 +15,11 @@ Read `AGENTS.md` at the studio root first. The format of `STYLE.md` is fixed: co
 - Run `npx create-video-engine doctor`. If it fails, show the failing lines and their fixes, and stop.
 - If `brands/<slug>/taste/STYLE.md` already exists, this is not setup: use the `learn` skill to change it.
 
+Talk to the person in **their** language (the language of their messages), whatever language the skills are written in.
+
 ## 1. Name and sources (one short message)
 
-Ask for the brand name and whatever exists — any of: a website URL, a local repo path, a folder of screenshots, an App Store link. Make a slug (lowercase, hyphens). Create `brands/<slug>/` and write `brand.json` (`name`, `slug`, `sources`, `createdAt`).
+If the person already gave the name and sources, skip the question. Otherwise ask for the brand name and whatever exists — any of: a website URL, a local repo path, a folder of screenshots, an App Store link. Make a slug (lowercase, hyphens). Create `brands/<slug>/` and write `brand.json` (`name`, `slug`, `sources`, `createdAt`).
 
 ## 2. Inventory before questions
 
@@ -70,6 +72,7 @@ For the disliked video, run `refs` as well and turn what you see into concrete `
 Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` and fill it.
 
 - **colors / typography**: only real brand values from step 2. Use the role names (`ground`, `ink`, `accent`, …). If a font isn't bundled with HyperFrames, note that it needs `@font-face` and a `.woff2` in the video's `assets/fonts/`.
+- **System or licensed fonts**: if the brand uses Apple system fonts (SF Pro, New York, SF Mono), Windows/Android system fonts or a paid font you have no file for, you cannot ship them in a video. Pick the closest freely licensed family — first HyperFrames' bundled fonts (see `skills/hyperframes/references/format.md`), otherwise an OFL family from Google Fonts downloaded as `.woff2` — say which one replaces which, and mark it `substitute for <font>` in `typography`.
 - **Language check**: if on-screen text includes Turkish, German, Polish or any non-ASCII Latin script, confirm every chosen font has those glyphs (ğ ş ı İ ç ö ü for Turkish). If not, pick the closest family that does and say so.
 - **rhythm**: the median of the measured references; set `source: measured`. With no references, derive from the destination and the three words and set `source: interview`. Never present an interview guess as measured.
 - **motion**: numbers. Calm words → longer enters (0.6–0.9 s), fewer cuts. Energetic words → shorter (0.25–0.4 s). Mark the origin in the prose.
