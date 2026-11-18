@@ -54,6 +54,9 @@ Write `<dir>/SPEC.md` (HyperFrames' `references/spec.md` format) before any scen
 - **BANNED**: everything in `never`, plus the transitions and structure of the previous video from `ledger.json`.
 - **SIGNATURE**: where the brand's signature element appears.
 
+- **SOUND**: the cue list — time, the visible action it belongs to, the effect file, the gain (from `STYLE.md` `sound`).
+- **TYPE**: every on-screen text ≥ `format.min_text_px` (default 48 px at 16:9). Small labels may go to 32 px only if they are decoration, not information.
+
 Every adjective in the spec becomes a number. If a value isn't in `STYLE.md`, write `chosen:` next to it so `learn` can confirm or reject it later.
 
 ## 5. Build
@@ -65,6 +68,17 @@ npx hyperframes check <dir> --json
 ```
 
 until there are **no errors**. Read the warnings; fix the ones that a viewer would see (overflow, unreadable text, dead stretches).
+
+**Transitions never pass through an empty frame.** The next scene's main content is on screen on its first frame (it may still be moving in); never fade one scene fully out before the next fades in. A cut is better than a gap.
+
+### Sound
+
+Every visible action that would make a sound in the real world (a keystroke, a click, a confirmation) gets one short effect, synced to the frame it happens. Nothing else: no whooshes, risers or swells unless `STYLE.md` asks for them.
+
+- **Effects**: `skills/media-use/audio/assets/sfx/` (HyperFrames bundled, Pixabay Content License: commercial use allowed, no attribution required; see its `CREDITS.md` and `manifest.json` for what each file is). Copy the ones you use to `<dir>/assets/sfx/`.
+- **Music**: only a file the person gives you with its licence, or HeyGen's catalog if they chose to sign in. Do not generate music with MusicGen by default: its model weights are CC-BY-NC, so commercial use of the output is unclear. If there is no music, say so in the hand-over.
+- Each sound is an `<audio id="sfx-01" class="clip" src="assets/sfx/<file>" data-start="<t>" data-duration="<len>" data-volume="<gain>" data-track-index="<lane>">` on the root; overlapping sounds go on another lane.
+- After rendering, `verify` reports the true peak. Effects-only audio should land at −6…−1 dBTP; if it reports "too quiet", raise the gains (HyperFrames allows up to 3.98) and re-render.
 
 Look at it before rendering the whole thing:
 

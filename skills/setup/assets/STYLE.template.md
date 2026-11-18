@@ -29,14 +29,21 @@ rhythm:
   cuts_per_10s: [3, 5]
   source: default             # measured | interview | default
 
-format: { aspect: "16:9", length: [20, 35], fps: 30 }
+format: { aspect: "16:9", length: [20, 35], fps: 30, min_text_px: 48 }   # min_text_px: 48 for 16:9 social, 40 for 9:16, 32 for a README/website hero
 
 never:
   - "Inter, Space Grotesk, Instrument Serif, Geist or JetBrains Mono as the display face"
   - "centered white headline on a dark gradient"
   - "purple-blue gradients, glassmorphism cards, sparkle motifs"
 
-signature: "<the one recurring element, from the brand's own world>"
+signature: "<the one recurring element, from the brand's own world — ideally something the product itself does>"
+
+sound:
+  music: none            # none | a licensed file the person gave | HeyGen catalog (only if they chose to sign in)
+  sfx:                   # one sound per kind of visible action; names from skills/media-use/audio/assets/sfx
+    action: click-soft
+  volume: [0.25, 0.5]    # starting gains; the render must land at true peak −6…−1 dBTP
+  source: "HyperFrames bundled SFX (Pixabay Content License)"
 ---
 
 ## What this brand is

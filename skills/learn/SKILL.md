@@ -27,6 +27,8 @@ Each rule change names the exact place in `STYLE.md` and the old → new value. 
 | "too slow / boring" | the opposite, and check `frozen-stretch` warnings in the verify report |
 | "text flies in too much" | `motion.ease.enter` to a softer curve, a `never` line naming the effect seen |
 | "doesn't look like us" | find the frame; compare with `colors`/`typography`; usually a `never` (the off-brand element) plus a `Do` |
+| "no sound" / "something is missing" (with sound off) | the `sound` block: effects per visible action, or a music source they provide |
+| "this looks like other AI videos" | find the exact effect in the frames; check whether the product itself does it (code, screens). If not: a `never` line naming it, and propose the product's own behaviour instead |
 | "love the moment at 0:12" | a `Do` line describing it concretely, and the frame saved as an approved example |
 
 If a word can't be made concrete with confidence, propose two interpretations and let the person choose.

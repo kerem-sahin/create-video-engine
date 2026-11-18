@@ -28,6 +28,8 @@ Learn everything you can **before** asking anything else. Never ask what the mat
 - **Screenshots** → look at them. If you must sample a color from pixels, use ffmpeg on a cropped region and record the value as `sampled from <file>`.
 - **A page with several looks** (a portfolio, a company with many products): `capture` will return many fonts and colors. Do not average them. List the candidates and ask which belong to this brand.
 
+- **How the product shows itself.** Look at what the product's own interface *does*: how it marks what it understood, how it confirms an action, how it moves between states, what it never does. Read the code that draws it when you have the repo (e.g. a styling function, an animation), or watch a screen recording. These behaviours are the best candidates for the signature, because nobody else's video has them. A popular video effect the product does **not** do (a highlighter sweep behind words, a glow, a bouncing card) goes to `never`.
+
 Write down what you found as a short list, each item with its source. This list is the start of `STYLE.md`.
 
 ## 3. The interview (one message, at most six questions)
@@ -72,7 +74,9 @@ Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` a
 - **rhythm**: the median of the measured references; set `source: measured`. With no references, derive from the destination and the three words and set `source: interview`. Never present an interview guess as measured.
 - **motion**: numbers. Calm words → longer enters (0.6–0.9 s), fewer cuts. Energetic words → shorter (0.25–0.4 s). Mark the origin in the prose.
 - **never**: always include the generated-design defaults unless the brand itself uses them: *Inter, Space Grotesk, Instrument Serif, Geist or JetBrains Mono as the display face; centered white headline on a dark gradient; purple-blue gradients; glassmorphism cards; generic "✨" sparkle motifs.* Add the rules from the disliked video. Every item concrete enough that someone could check it by looking at a frame.
-- **signature**: offer two options drawn from the brand's own world (the product's real UI, its icon's shape, a phrase it uses), let the person pick. The signature recurs in every video.
+- **signature**: offer two options drawn from the brand's own world — first choice: a behaviour of the product itself from step 2 (how it marks, confirms or moves); otherwise its icon's shape or a phrase it uses. Let the person pick. The signature recurs in every video.
+- **format.min_text_px**: 48 for 16:9 social posts, 40 for 9:16, 32 for a README or website hero. A 1920-wide video in a phone feed is shown about 390 px wide; smaller text is unreadable there.
+- **sound**: ask in the interview only if the destination usually plays with sound (Reels/TikTok/YouTube) or the person mentioned sound; otherwise start with `music: none` and one quiet effect per visible action. Never assume a music source you don't have a licence for.
 - **Prose sections**: as in the template. In `## References`, say what you took from each and what you deliberately did not.
 
 Every value has a source or is marked `default`. Do not invent brand facts. Do not flatter the brand in the prose; describe it.

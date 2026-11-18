@@ -17,6 +17,8 @@ npx create-video-engine verify brands/<brand>/videos/<slug> --mp4 <rendered.mp4>
 - Exit `1`: checks found errors. Fix them in the composition, re-render, run verify again. Do not show the video as "done" in between.
 - Exit `2`: something could not run (missing binary, no MP4, a check errored). That is **not** a pass. Fix the cause or tell the person exactly what was not checked.
 
+`near-empty` and `loudness` are warnings, but treat them seriously: `near-empty` means a viewer sees an almost blank frame between scenes (fix the transition); `loudness` on effects-only audio is judged by true peak, and "too quiet" means the effects will not be heard on a phone.
+
 Read `.cve/verify-report.json`. Quote failing checks with their time in the video (e.g. *"blank stretch at 6.2–7.0 s"*). Warnings (`warn`) don't block, but mention them.
 
 ## 2. Fresh-eyes review
