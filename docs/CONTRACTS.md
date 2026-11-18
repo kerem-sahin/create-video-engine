@@ -27,7 +27,7 @@ create-video-engine/
 │   ├── setup/  make/  verify/  learn/
 ├── templates/studio/       files copied verbatim into a new studio
 ├── docs/
-└── tests/                  node:test, run with `node --test tests/`
+└── tests/                  node:test, run with `npm test` (`node --test tests/*.test.mjs`; Node 24 rejects a bare directory)
 ```
 
 CLI surface (`npx create-video-engine <command>`):
@@ -141,8 +141,8 @@ Layer 2 checks on the rendered MP4 (ffprobe/ffmpeg only):
 | `probe` | file readable, has video stream; record w/h/fps/duration/audio | error if unreadable |
 | `duration` | duration matches root `data-duration` of `index.html` within 1 frame; frame count = duration × fps ±1 | fail |
 | `first-frame` | frame 0 is not blank/near-black/near-uniform (platforms use it as the thumbnail) | fail |
-| `blank-stretch` | no black or near-uniform stretch ≥ 0.5 s (excluding the final 0.5 s fade-out) | fail |
-| `frozen-stretch` | no frozen stretch ≥ 3 s (warn 2–3 s) | fail / warn |
+| `blank-stretch` | black or near-uniform stretch: 0.5–1 s warn (can be an intended beat), ≥ 1 s fail; final 0.5 s ignored | warn / fail |
+| `frozen-stretch` | mid-video: warn 2–3 s, fail ≥ 3 s. A still that runs to the end (end card): fail only ≥ 5 s | warn / fail |
 | `audio-present` | if the composition contains `<audio>` or `data-has-audio="true"`, the MP4 has an audio stream | fail |
 | `loudness` | integrated loudness −16…−12 LUFS, true peak ≤ −1 dBTP (note: only comparable on ffmpeg 8.0.1) | warn |
 | `contact-sheet` | write `.cve/contact-sheet.png` (one frame per second, tiled) for the critic and the human | — |
