@@ -80,7 +80,7 @@ Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` a
 - **never**: always include the generated-design defaults unless the brand itself uses them: *Inter, Space Grotesk, Instrument Serif, Geist or JetBrains Mono as the display face; centered white headline on a dark gradient; purple-blue gradients; glassmorphism cards; generic "✨" sparkle motifs.* Add the rules from the disliked video. Every item concrete enough that someone could check it by looking at a frame.
 - **signature**: offer two options drawn from the brand's own world — first choice: a behaviour of the product itself from step 2 (how it marks, confirms or moves); otherwise its icon's shape or a phrase it uses. Let the person pick. The signature recurs in every video.
 - **format.min_text_px**: 48 for 16:9 social posts, 40 for 9:16, 32 for a README or website hero. A 1920-wide video in a phone feed is shown about 390 px wide; smaller text is unreadable there.
-- **sound**: ask in the interview only if the destination usually plays with sound (Reels/TikTok/YouTube) or the person mentioned sound; otherwise start with `music: none` and one quiet effect per visible action. Never assume a music source you don't have a licence for.
+- **sound**: never ask the person to supply music or to have a licence — the tool handles it. Default `music: auto` with `music_mood` taken from their three feel words; one quiet effect per visible action on top. Use `music: none` only if they say they want no music.
 - **Prose sections**: as in the template. In `## References`, say what you took from each and what you deliberately did not.
 
 Every value has a source or is marked `default`. Do not invent brand facts. Do not flatter the brand in the prose; describe it.

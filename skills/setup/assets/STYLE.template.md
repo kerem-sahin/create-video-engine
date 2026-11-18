@@ -39,7 +39,9 @@ never:
 signature: "<the one recurring element, from the brand's own world — ideally something the product itself does>"
 
 sound:
-  music: none            # none | a licensed file the person gave | HeyGen catalog (only if they chose to sign in)
+  music: auto            # auto = the tool finds (Openverse CC0/CC BY) or generates a bed; none = silent bed by choice
+  music_mood: "<3 words from the feel words, e.g. calm warm quiet>"
+  music_gain: 0.5         # the bed sits under the effects
   sfx:                   # one sound per kind of visible action; names from skills/media-use/audio/assets/sfx
     action: click-soft
   volume: [0.25, 0.5]    # starting gains; the render must land at true peak −6…−1 dBTP
