@@ -148,7 +148,7 @@ Makine: M1, 8 GB RAM (boşta ~1 GB), Node 24, ffmpeg 9.0.2, sistem Chrome. Hyper
 
 ### Faz 1 — MVP: tek ajan, tek hat (2-3 hafta)
 Claude Code + macOS, tanıtım videosu. setup → make → verify → learn baştan sona.
-- Hafta 1: `doctor/init`, setup röportajı, STYLE.md formatı, verify 1-2. katman
+- Hafta 1 ✅ (18 Kasım): `doctor`, `init`, `verify` (1-2. katman), `refs`, setup ve verify skill'leri, STYLE.md şablonu, sözleşmeler (`docs/CONTRACTS.md`). 36 test. Bağımsız denetçi 10 bulgu verdi, hepsi düzeltildi. Gerçek bulgu: HyperFrames'in resmî `kinetic-type` örneğinin ilk karesi boş; HyperFrames `check` geçirdi, bizim `first-frame` yakaladı.
 - Hafta 2: make akışı, ledger, eleştirmen ajan, learn döngüsü
 - Hafta 3: Kerem'in 3 ürünüyle deneme, her ürün için 2'şer video (bkz. aşağı)
 
