@@ -173,6 +173,10 @@ Dışarıdan kullanıcı ihtiyacı Faz 2'ye kayar: açık beta çağrısıyla (X
 3. 10 render'da "başarılı" deyip bozuk çıkan video sayısı 0.
 4. Bir videonun token maliyeti ölçüldü ve belgelendi.
 
+### Fikir: markanın kendi şablonları (maliyet düşürme) — 18 Kasım
+Bütün bu araçlar (brag, lemo-opuscar, bizimki) her videoyu yapay zekâya sıfırdan yazdırıyor: özgün ama pahalı (brag ~100 bin token / 20 sn; bizim SweetSpot kurulum+video ~170 bin). Şablon araçları (Canva, CapCut, HeyGen şablonları, HyperFrames `--variables`) kredisiz ama herkeste aynı. Ortası yok.
+Bizim stüdyo her markada onaylanmış sahneler biriktiriyor. Onaylanan bir sahne, değişkenli bir HyperFrames bloğu olarak `brands/<b>/library/` altına alınır (metin, ekran görüntüsü, renk değişken; hareket ve zamanlama markanınki). Sonraki videoda make önce kütüphaneden kurar, yapay zekâ yalnız yeni sahneyi yazar. Hedef: 3. videodan itibaren token maliyetini yarıdan aşağı indirmek. Ölçülmeden iddia edilmez. Faz 2.
+
 ### Faz 2 — Genişleme (3-4 hafta)
 - Codex, Cursor, Antigravity, Gemini CLI adaptörleri (her biri gerçekten test edilerek)
 - `estimate`: ilk videodan önce token/süre tahmini
