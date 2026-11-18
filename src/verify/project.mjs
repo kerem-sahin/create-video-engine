@@ -100,3 +100,51 @@ export function scanAudioDeclared(project) {
   }
   return { scanned: files.length, declared: hits.length > 0, in: hits };
 }
+
+// HyperFrames' bundled SFX manifest: the studio's copy first, else the nearest installed package.
+export function findSfxManifest(project) {
+  const rel = ['media-use', 'audio', 'assets', 'sfx', 'manifest.json'];
+  let dir = project;
+  for (let i = 0; i < 12; i++) {
+    for (const base of [join(dir, 'skills'), join(dir, 'node_modules', 'hyperframes', 'dist', 'skills')]) {
+      const p = join(base, ...rel);
+      if (existsSync(p)) return p;
+    }
+    const up = join(dir, '..');
+    if (up === dir) break;
+    dir = up;
+  }
+  return null;
+}
+
+// The sound cue list for the reviewer, who can see frames but cannot hear: every <audio> with its time,
+// file, gain and (for HyperFrames' bundled effects) what the file is described as.
+export function listSoundCues(project, manifestPath) {
+  let described = {};
+  try {
+    const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const list = Array.isArray(m) ? m : (m.files || Object.values(m));
+    for (const x of list) if (x && x.file) described[x.file] = x.description || '';
+  } catch { /* no manifest: cues still listed without descriptions */ }
+  const cues = [];
+  const walk = (dir) => {
+    let entries;
+    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(p); continue; }
+      if (!e.isFile() || !/\.html?$/i.test(e.name)) continue;
+      const s = readFileSync(p, 'utf8');
+      for (const m of s.matchAll(/<audio\b[^>]*>/gi)) {
+        const tag = m[0];
+        const attr = (n) => (new RegExp(`${n}\\s*=\\s*["']([^"']*)["']`, 'i').exec(tag) || [])[1];
+        const src = attr('src') || '';
+        const file = src.split('/').pop();
+        cues.push({ id: attr('id') || null, start: Number(attr('data-start') ?? NaN), duration: Number(attr('data-duration') ?? NaN),
+          volume: Number(attr('data-volume') ?? 1), src, described: described[file] || null, in: p.slice(project.length + 1) || p });
+      }
+    }
+  };
+  walk(project);
+  return cues.sort((a, b) => (a.start || 0) - (b.start || 0));
+}

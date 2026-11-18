@@ -268,3 +268,17 @@ test('continuous tone uses the integrated rule', opts, async () => {
   assert.equal(c.data.rule, 'integrated');
   assert.equal(c.required, false);
 });
+
+test('report lists sound cues with bundled descriptions', opts, async () => {
+  const { mkdirSync, writeFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const dir = proj({ audioTag: true });
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html><body><div id="root" data-composition-id="main" data-duration="6"><audio id="sfx-01" class="clip" src="assets/sfx/click-soft.mp3" data-start="1.5" data-duration="0.37" data-volume="0.8"></audio></div></body></html>`);
+  const man = join(dir, 'skills', 'media-use', 'audio', 'assets', 'sfx');
+  mkdirSync(man, { recursive: true });
+  writeFileSync(join(man, 'manifest.json'), JSON.stringify([{ file: 'click-soft.mp3', description: 'Quiet short click — test' }]));
+  const { report } = await verifyJson(runVerify, dir, ['--mp4', clip(), '--no-hf-check']);
+  assert.equal(report.soundCues.length, 1);
+  assert.equal(report.soundCues[0].start, 1.5);
+  assert.match(report.soundCues[0].described, /Quiet short click/);
+});

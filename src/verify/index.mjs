@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { runMp4Checks } from './checks.mjs';
 import { runHfCheck } from './hfcheck.mjs';
-import { findNewestMp4, readRoot, scanAudioDeclared } from './project.mjs';
+import { findNewestMp4, readRoot, scanAudioDeclared, listSoundCues, findSfxManifest } from './project.mjs';
 import { ffmpegVersion, probeMedia } from './util.mjs';
 
 const USAGE = 'usage: verify <video-project-dir> [--mp4 <file>] [--json] [--no-hf-check]';
@@ -100,6 +100,7 @@ export async function runVerify(argv) {
     notes: hf.notes ?? [],
     layers: { hfCheck: hf.layer, mp4: mp4Layer },
     contactSheet,
+    soundCues: listSoundCues(project, findSfxManifest(project)),
     skipped,
   };
   mkdirSync(join(project, '.cve'), { recursive: true });
@@ -127,6 +128,10 @@ function humanReport(r, reportPath) {
     L.push(`  ${tag(c.status)} ${c.id.padEnd(15)} ${c.message}${c.at !== undefined && c.status !== 'pass' ? ` [at ${c.at}s]` : ''}`);
   }
   for (const n of r.notes ?? []) L.push(`${n.level.toUpperCase()} ${n.message}`);
+  if (r.soundCues?.length) {
+    L.push(`SOUND   ${r.soundCues.length} cue(s) — check each against the action on screen and STYLE.md sound:`);
+    for (const c of r.soundCues) L.push(`  ${String(c.start).padStart(6)}s  ${c.src.split('/').pop()}  gain ${c.volume}${c.described ? `  (${c.described.split(' — ')[0]})` : ''}`);
+  }
   L.push(r.ok ? 'RESULT ok (everything that ran passed; see skipped list)' : 'RESULT not ok');
   if (r.skipped.length) L.push(`skipped: ${r.skipped.join(' | ')}`);
   L.push(`report: ${reportPath}`);

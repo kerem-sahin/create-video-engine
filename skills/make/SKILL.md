@@ -73,7 +73,9 @@ until there are **no errors**. Read the warnings; fix the ones that a viewer wou
 
 ### Sound
 
-Every visible action that would make a sound in the real world (a keystroke, a click, a confirmation) gets one short effect, synced to the frame it happens. Nothing else: no whooshes, risers or swells unless `STYLE.md` asks for them.
+Every visible action that would make a sound in the real world (a keystroke, a click, a confirmation) gets one short effect, synced to the frame it happens. A logo or end card appearing is not such an action: no sound there unless `STYLE.md` names one.
+
+**Trailer sounds are banned by default**: bass impacts, booms, whooshes, risers, swells and glitches (`impact-bass-*`, `whoosh*`, `riser`, `glitch-*`) make a product video sound like a movie trailer. Use them only if `STYLE.md` `sound` names them explicitly. If the product has its own sound for the moment (see `STYLE.md`), use the bundled effect closest in character to it.
 
 - **Effects**: `skills/media-use/audio/assets/sfx/` (HyperFrames bundled, Pixabay Content License: commercial use allowed, no attribution required; see its `CREDITS.md` and `manifest.json` for what each file is). Copy the ones you use to `<dir>/assets/sfx/`.
 - **Music**: only a file the person gives you with its licence, or HeyGen's catalog if they chose to sign in. Do not generate music with MusicGen by default: its model weights are CC-BY-NC, so commercial use of the output is unclear. If there is no music, say so in the hand-over.

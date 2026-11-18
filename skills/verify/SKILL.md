@@ -23,7 +23,7 @@ Read `.cve/verify-report.json`. Quote failing checks with their time in the vide
 
 ## 2. Fresh-eyes review
 
-Whoever built the video must not be the one who grades it. **Start a sub-agent for this whenever your tool can** — it is part of the job, not an optional extra. Give it **only**: `.cve/contact-sheet.png`, the brief, and `brands/<brand>/taste/STYLE.md` — not the code, not your reasoning. Ask for at most 5 defects, ranked, each tied to a frame and to a STYLE.md rule (`never`, `do`, rhythm, signature). If you cannot start a sub-agent, do this yourself from the contact sheet alone and say so.
+Whoever built the video must not be the one who grades it. **Start a sub-agent for this whenever your tool can** — it is part of the job, not an optional extra. Give it **only**: `.cve/contact-sheet.png`, the brief, and `brands/<brand>/taste/STYLE.md` — not the code, not your reasoning. Also give it the `SOUND` cue list from the verify output (time, file, what the file is) — the reviewer can't hear, but it can check each sound against what is on screen at that second and against `STYLE.md` `sound`. Ask for at most 5 defects, ranked, each tied to a frame and to a STYLE.md rule (`never`, `do`, rhythm, signature). If you cannot start a sub-agent, do this yourself from the contact sheet alone and say so.
 
 Fix real defects. Ignore pure taste opinions that contradict STYLE.md.
 
