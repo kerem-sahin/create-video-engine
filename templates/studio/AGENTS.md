@@ -6,7 +6,7 @@ One person, many brands; each brand has its own taste. You are the agent that se
 ## Folder map
 
 - `studio.json`: studio metadata (engine versions, brand list).
-- `skills/` and `.claude/skills/`: skills (same copies). Ours: `setup`, `verify` (shipped), `make`, `learn` (coming in the next release; if their folders are missing, say so instead of improvising). HyperFrames': `hyperframes`, `hyperframes-cli`, `media-use`.
+- `skills/` and `.claude/skills/`: skills (same copies). Ours: `setup`, `make`, `verify`, `learn`. HyperFrames': `hyperframes`, `hyperframes-cli`, `media-use`.
 - `brands/<brand>/brand.json`: name, slug, sources.
 - `brands/<brand>/capture/`: `hyperframes capture` output.
 - `brands/<brand>/references/<ref>/`: analysed reference videos (grammar only, never copied content).
@@ -29,9 +29,9 @@ One person, many brands; each brand has its own taste. You are the agent that se
 ## Which skill to use
 
 - New brand: `setup`.
-- New video: `make` (if not installed yet: build the video with the `hyperframes` skill, with `frame.md` copied from `STYLE.md`, then `verify`).
+- New video: `make`.
 - Before delivering: `verify`.
-- After the person gives feedback on a video: `learn` (if not installed yet: propose the STYLE.md change as a diff, apply only on a yes, log it in `CHANGES.md`).
+- After the person gives feedback on a video: `learn`.
 
 ## Commands
 
