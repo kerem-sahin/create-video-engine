@@ -54,7 +54,7 @@ Write `<dir>/SPEC.md` (HyperFrames' `references/spec.md` format) before any scen
 - **BANNED**: everything in `never`, plus the transitions and structure of the previous video from `ledger.json`.
 - **SIGNATURE**: where the brand's signature element appears.
 
-- **SOUND**: the cue list — time, the visible action it belongs to, the effect file, the gain (from `STYLE.md` `sound`).
+- **SOUND**: BPM, bars, and the cue list — beat, time, the visible action, the cue kind (from `STYLE.md` `sound`).
 - **TYPE**: every on-screen text ≥ `format.min_text_px` (default 48 px at 16:9). Small labels may go to 32 px only if they are decoration, not information.
 
 Every adjective in the spec becomes a number. If a value isn't in `STYLE.md`, write `chosen:` next to it so `learn` can confirm or reject it later.
@@ -71,21 +71,22 @@ until there are **no errors**. Read the warnings; fix the ones that a viewer wou
 
 **Transitions never pass through an empty frame.** The next scene's main content is on screen on its first frame (it may still be moving in); never fade one scene fully out before the next fades in. A cut is better than a gap.
 
-### Sound
+### Sound: composed with the edit
 
-Every visible action that would make a sound in the real world (a keystroke, a click, a confirmation) gets one short effect, synced to the frame it happens. A logo or end card appearing is not such an action: no sound there unless `STYLE.md` names one.
+The music is written **with** the video, not laid under it afterwards. A track found elsewhere can't follow the cuts; that is why it sounds pasted on.
 
-**Trailer sounds are banned by default**: bass impacts, booms, whooshes, risers, swells and glitches (`impact-bass-*`, `whoosh*`, `riser`, `glitch-*`) make a product video sound like a movie trailer. Use them only if `STYLE.md` `sound` names them explicitly. If the product has its own sound for the moment (see `STYLE.md`), use the bundled effect closest in character to it.
+1. **Tempo first.** Pick a BPM inside `STYLE.md` `sound.bpm`. One beat = 60/BPM s. Choose the length as a whole number of bars (e.g. 84 BPM × 28 beats = 20.0 s) inside `format.length`, and set the root `data-duration` to it.
+2. **Every scene change lands on a beat**, ideally on the first beat of a bar; every highlight, stamp or confirmation lands on a beat or half-beat. Write the beat number of each into `SPEC.md` next to its time. Timings in the composition are those beat times, exactly.
+3. **Write `<dir>/cues.json`** from the SPEC: `duration`, `bpm`, `beats_per_bar`, `key`, `mode`, `palette`, `energy` from `STYLE.md` `sound`, and one cue per moment (`cut`, `highlight`, `impact`, `confirm`, `type` with `beats`, `tick`, `end`) at its beat. Cue kinds come from `STYLE.md` `sound.cues`; a moment the brand's product has its own sound for gets the closest kind (a bell → `confirm` or `end`, a stamp → `impact`).
+4. Compose:
+   ```
+   npx create-video-engine music --score <dir>/cues.json --out <dir>
+   ```
+   It writes `assets/music/track.wav` (music and cue sounds together, in key, one room) and `assets/music/score.json` with every cue's time in seconds.
+5. Mount it once: `<audio id="music" class="clip" src="assets/music/track.wav" data-start="0" data-duration="<length>" data-volume="1" data-track-index="<own lane>">`. No separate effect files are needed; use a bundled effect from `skills/media-use/audio/assets/sfx/` only for a non-musical real sound the score can't make, and keep it quiet.
+6. Check that the cue times in `score.json` match the moments on screen (snapshot a few cue times).
 
-- **Effects**: `skills/media-use/audio/assets/sfx/` (HyperFrames bundled, Pixabay Content License: commercial use allowed, no attribution required; see its `CREDITS.md` and `manifest.json` for what each file is). Copy the ones you use to `<dir>/assets/sfx/`.
-- **Music** (unless `STYLE.md` says `music: none`): never ask the person for a file. Run
-  ```
-  npx create-video-engine music --mood "<STYLE.md music_mood>" --duration <root data-duration> --out <dir>
-  ```
-  It finds a CC0 or CC BY track on Openverse, or generates a calm bed when offline or when nothing fits, trims it to the exact length with fades, and writes the credit to `<dir>/CREDITS.md`. Mount it as one `<audio id="music" class="clip" src="assets/music/<file>" data-start="0" data-duration="<length>" data-volume="<music_gain>" data-track-index="<its own lane>">`. If the credit says CC BY, the attribution line goes into the hand-over and into the post's description — that is the licence's condition. Never use MusicGen (its weights are CC-BY-NC) or tracks marked NC/SA/ND.
-- **Balance**: effects sit 6–10 dB above the bed; with music, `verify` judges integrated loudness (−16…−12 LUFS).
-- Each sound is an `<audio id="sfx-01" class="clip" src="assets/sfx/<file>" data-start="<t>" data-duration="<len>" data-volume="<gain>" data-track-index="<lane>">` on the root; overlapping sounds go on another lane.
-- After rendering, `verify` reports the true peak. Effects-only audio should land at −6…−1 dBTP; if it reports "too quiet", raise the gains (HyperFrames allows up to 3.98) and re-render.
+Never ask the person for music. `music: none` in `STYLE.md` means silent. `--source openverse` exists but is not the default, for the reason above; if used, its CC BY attribution must go into the hand-over and the post. Never MusicGen (CC-BY-NC weights), never NC/SA/ND tracks. No trailer sounds (booms, whooshes, risers, glitches) unless `STYLE.md` names them.
 
 Look at it before rendering the whole thing:
 

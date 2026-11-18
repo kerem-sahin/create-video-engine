@@ -39,13 +39,16 @@ never:
 signature: "<the one recurring element, from the brand's own world — ideally something the product itself does>"
 
 sound:
-  music: auto            # auto = the tool finds (Openverse CC0/CC BY) or generates a bed; none = silent bed by choice
-  music_mood: "<3 words from the feel words, e.g. calm warm quiet>"
-  music_gain: 0.5         # the bed sits under the effects
-  sfx:                   # one sound per kind of visible action; names from skills/media-use/audio/assets/sfx
-    action: click-soft
-  volume: [0.25, 0.5]    # starting gains; the render must land at true peak −6…−1 dBTP
-  source: "HyperFrames bundled SFX (Pixabay Content License)"
+  music: scored          # scored = composed with the edit (default); none = silent by choice
+  bpm: [76, 92]          # tempo range; calm brands slower
+  key: "G"               # tonal centre
+  mode: major            # major | minor
+  palette: nylon         # nylon | felt-piano | marimba | kalimba | soft-synth — the brand's instrument
+  energy: 0.35           # 0 = pad only … 1 = driving
+  cues:                  # which moments get a musical cue (cut, highlight, impact, confirm, type, tick, end)
+    scene_change: cut
+    understood: highlight
+    end: end
 ---
 
 ## What this brand is
