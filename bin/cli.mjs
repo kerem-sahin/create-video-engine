@@ -13,8 +13,10 @@ Commands:
   verify <project> [--mp4 <file>] [--json] [--no-hf-check]
                                                     verify a video before delivery
   refs <video-file> --out <dir> [--json]            analyse a reference video
-  music --mood "<words>" --duration <s> --out <video-project-dir> [--bpm <n>] [--offline] [--json]
-                                                    find or generate a music bed
+  music --score <cues.json> --out <video-project-dir> [--json]
+                                                    compose music + cue sounds on the edit's beat grid
+  music --mood "<words>" --duration <s> --out <dir> [--bpm <n>] [--source openverse] [--json]
+                                                    score without cues, or find a CC0/CC BY track
 
   --help, --version
 
