@@ -27,6 +27,33 @@ async function sampleFrames(mp4) {
   return { ok: true, frames: good };
 }
 
+/** Per-frame content coverage on 10 fps 160x90 gray frames. */
+async function contentCoverage(mp4) {
+  const W = T.NEAR_EMPTY_W;
+  const H = T.NEAR_EMPTY_H;
+  const r = await run('ffmpeg', [
+    '-hide_banner', '-nostdin', '-v', 'error', '-i', mp4, '-an',
+    '-vf', `fps=${T.SAMPLE_FPS},scale=${W}:${H},format=gray`,
+    '-f', 'rawvideo', '-pix_fmt', 'gray', '-',
+  ]);
+  const buf = r.stdout;
+  const size = W * H;
+  const n = Math.floor(buf.length / size);
+  if (!n) return { ok: false, error: text(r.stderr).trim().split('\n').pop() || 'no frames decoded' };
+  const cov = [];
+  for (let k = 0; k < n; k++) {
+    const hist = new Array(256).fill(0);
+    const off = k * size;
+    for (let i = 0; i < size; i++) hist[buf[off + i]]++;
+    let bg = 0;
+    for (let v = 1; v < 256; v++) if (hist[v] > hist[bg]) bg = v;
+    let diff = 0;
+    for (let v = 0; v < 256; v++) if (Math.abs(v - bg) > T.NEAR_EMPTY_LUMA_DELTA) diff += hist[v];
+    cov.push(diff / size);
+  }
+  return { ok: true, coverage: cov };
+}
+
 const isBlank = (f) => f.ymax - f.ymin <= T.UNIFORM_LUMA_RANGE || f.ymax <= T.NEAR_BLACK_YMAX;
 
 async function blackIntervals(mp4) {
@@ -65,7 +92,7 @@ async function freezeIntervals(mp4, duration) {
 async function loudness(mp4) {
   const r = await run('ffmpeg', [
     '-hide_banner', '-nostdin', '-nostats', '-i', mp4, '-vn',
-    '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-',
+    '-af', `ebur128=peak=true:framelog=quiet,silencedetect=n=${T.SPARSE_SILENCE_DB}dB:d=0.05`, '-f', 'null', '-',
   ]);
   if (r.code !== 0) return { ok: false, error: text(r.stderr).trim().split('\n').pop() };
   const s = text(r.stderr);
@@ -74,7 +101,20 @@ async function loudness(mp4) {
   const p = /True peak:\s*Peak:\s+(-?[\d.]+|-inf)\s+dBFS/.exec(sum);
   if (!i) return { ok: false, error: 'could not parse ebur128 summary' };
   const num = (s) => (s === '-inf' ? -Infinity : Number(s));
-  return { ok: true, lufs: num(i[1]), truePeak: p ? num(p[1]) : NaN };
+  const lra = /\bLRA:\s+(-?[\d.]+)\s+LU/.exec(sum);
+  const d = /Duration: (\d+):(\d+):([\d.]+)/.exec(s);
+  const audioDur = d ? Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3]) : null;
+  let silent = 0;
+  let open = null;
+  for (const line of s.split('\n')) {
+    let m = /silence_start:\s*(-?[\d.]+)/.exec(line);
+    if (m) { open = Math.max(0, Number(m[1])); continue; }
+    m = /silence_end:\s*(-?[\d.]+)/.exec(line);
+    if (m && open !== null) { silent += Number(m[1]) - open; open = null; }
+  }
+  if (open !== null && audioDur) silent += audioDur - open;
+  const nonSilentShare = audioDur ? Math.min(1, Math.max(0, 1 - silent / audioDur)) : NaN;
+  return { ok: true, lufs: num(i[1]), truePeak: p ? num(p[1]) : NaN, lra: lra ? Number(lra[1]) : NaN, nonSilentShare };
 }
 
 function mergeIntervals(list) {
@@ -119,11 +159,12 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
   }
 
   // parallel ffmpeg passes
-  const [samples, black, freeze, loud] = await Promise.all([
+  const [samples, black, freeze, loud, cover] = await Promise.all([
     sampleFrames(mp4),
     blackIntervals(mp4),
     freezeIntervals(mp4, dur),
     probe.hasAudio ? loudness(mp4) : Promise.resolve(null),
+    contentCoverage(mp4),
   ]);
 
   // first-frame
@@ -177,6 +218,31 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     }
   }
 
+  // near-empty (warn only): background plus at most a tiny label
+  if (!cover.ok) {
+    add('near-empty', 'error', `could not measure content coverage: ${cover.error}`);
+  } else {
+    const step = 1 / T.SAMPLE_FPS;
+    const cov = cover.coverage;
+    const raw = [];
+    let s0 = null;
+    cov.forEach((c, k) => {
+      if (c < T.NEAR_EMPTY_COVERAGE) { if (s0 === null) s0 = k; } else if (s0 !== null) { raw.push({ start: s0 * step, end: k * step }); s0 = null; }
+    });
+    if (s0 !== null) raw.push({ start: s0 * step, end: cov.length * step });
+    const tailLimit = dur - T.NEAR_EMPTY_IGNORE_TAIL_SECONDS;
+    const found = raw
+      .map((iv) => ({ start: Math.max(iv.start, T.NEAR_EMPTY_IGNORE_HEAD_SECONDS), end: Math.min(iv.end, tailLimit) }))
+      .filter((iv) => iv.end - iv.start >= T.NEAR_EMPTY_MIN_SECONDS - 0.01);
+    const minCov = Math.min(...cov);
+    const data = { threshold: T.NEAR_EMPTY_COVERAGE, minCoverage: Math.round(minCov * 100000) / 100000, stretches: found.map((x) => ({ start: r2(x.start), end: r2(x.end) })) };
+    if (found.length) {
+      add('near-empty', 'warn', `${found.length} near-empty stretch(es) (content under ${T.NEAR_EMPTY_COVERAGE * 100}% of the frame for ${T.NEAR_EMPTY_MIN_SECONDS}s or more); first at ${fmtT(found[0].start)}-${fmtT(found[0].end)}. Fine if it is an intended beat.`, { at: r2(found[0].start), data });
+    } else {
+      add('near-empty', 'pass', `no near-empty stretch of ${T.NEAR_EMPTY_MIN_SECONDS}s or more (first ${T.NEAR_EMPTY_IGNORE_HEAD_SECONDS}s and last ${T.NEAR_EMPTY_IGNORE_TAIL_SECONDS}s ignored)`, { data });
+    }
+  }
+
   // frozen-stretch
   if (!freeze.ok) {
     add('frozen-stretch', 'error', `freezedetect failed: ${freeze.error}`);
@@ -216,16 +282,25 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     add('loudness', 'skipped', `ebur128 summary had no usable ${Number.isNaN(loud.lufs) ? 'integrated loudness' : 'true peak'} value`);
   } else {
     const fmtN = (n) => (n === -Infinity ? '-inf' : n);
+    const sparse = loud.nonSilentShare < T.SPARSE_AUDIO_SHARE;
     const issues = [];
-    if (!(loud.lufs >= T.LOUDNESS_MIN_LUFS && loud.lufs <= T.LOUDNESS_MAX_LUFS)) {
-      issues.push(`integrated ${fmtN(loud.lufs)} LUFS outside ${T.LOUDNESS_MIN_LUFS}..${T.LOUDNESS_MAX_LUFS}`);
+    if (sparse) {
+      if (loud.truePeak < T.SPARSE_TRUE_PEAK_MIN_DBTP) issues.push(`effects too quiet: true peak ${fmtN(loud.truePeak)} dBTP below ${T.SPARSE_TRUE_PEAK_MIN_DBTP}`);
+      else if (loud.truePeak > T.SPARSE_TRUE_PEAK_MAX_DBTP) issues.push(`may clip: true peak ${fmtN(loud.truePeak)} dBTP above ${T.SPARSE_TRUE_PEAK_MAX_DBTP}`);
+    } else {
+      if (!(loud.lufs >= T.LOUDNESS_MIN_LUFS && loud.lufs <= T.LOUDNESS_MAX_LUFS)) {
+        issues.push(`integrated ${fmtN(loud.lufs)} LUFS outside ${T.LOUDNESS_MIN_LUFS}..${T.LOUDNESS_MAX_LUFS}`);
+      }
+      if (loud.truePeak > T.TRUE_PEAK_MAX_DBTP) {
+        issues.push(`true peak ${fmtN(loud.truePeak)} dBTP above ${T.TRUE_PEAK_MAX_DBTP}`);
+      }
     }
-    if (loud.truePeak > T.TRUE_PEAK_MAX_DBTP) {
-      issues.push(`true peak ${fmtN(loud.truePeak)} dBTP above ${T.TRUE_PEAK_MAX_DBTP}`);
-    }
-    const data = { lufs: loud.lufs, truePeak: loud.truePeak, ffmpeg: ffmpegVersion };
-    if (issues.length) add('loudness', 'warn', `${issues.join('; ')} (${caveat})`, { data });
-    else add('loudness', 'pass', `${fmtN(loud.lufs)} LUFS, true peak ${fmtN(loud.truePeak)} dBTP (${caveat})`, { data });
+    const share = Number.isNaN(loud.nonSilentShare) ? null : r2(loud.nonSilentShare);
+    const rule = sparse ? 'sparse-true-peak' : 'integrated';
+    const data = { rule, lufs: loud.lufs, lra: Number.isNaN(loud.lra) ? null : loud.lra, truePeak: loud.truePeak, nonSilentShare: share, ffmpeg: ffmpegVersion };
+    const desc = `${fmtN(loud.lufs)} LUFS, LRA ${fmtN(data.lra)}, true peak ${fmtN(loud.truePeak)} dBTP, ${share === null ? '?' : Math.round(share * 100)}% non-silent, ${rule} rule`;
+    if (issues.length) add('loudness', 'warn', `${issues.join('; ')} (${desc}; ${caveat})`, { data });
+    else add('loudness', 'pass', `${desc} (${caveat})`, { data });
   }
 
   // contact-sheet
