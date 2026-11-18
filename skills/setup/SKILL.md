@@ -27,6 +27,7 @@ Learn everything you can **before** asking anything else. Never ask what the mat
 
 - **Website** → `npx hyperframes capture <url> --json --skip-vision -o brands/<slug>/capture`. If it prints `ok: false`, exits non-zero or writes `BLOCKED.md`, it failed: take nothing from its partial files and say so. Otherwise read `extracted/tokens.json`, `extracted/visible-text.txt`, and look at the screenshots yourself.
 - **Repo** → read the README and the files that define the look: CSS variables, Tailwind config, `Theme.swift` / asset catalogs (iOS), `colors.xml` (Android), design-token JSON. Find the app icon and any screenshots. Take exact hex values from code, never estimate them from images when the code has them.
+- **Store screenshots** usually have a device frame, a marketing caption and a background. To use the UI inside, crop to the screen area (find the bezel edges by sampling pixel rows/columns with ffmpeg, don't guess offsets) and save the crop under `brands/<slug>/sources/` with the source file name. Never stretch or redraw UI.
 - **Screenshots** → look at them. If you must sample a color from pixels, use ffmpeg on a cropped region and record the value as `sampled from <file>`.
 - **A page with several looks** (a portfolio, a company with many products): `capture` will return many fonts and colors. Do not average them. List the candidates and ask which belong to this brand.
 
