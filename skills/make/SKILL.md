@@ -71,6 +71,14 @@ until there are **no errors**. Read the warnings; fix the ones that a viewer wou
 
 **Transitions never pass through an empty frame.** The next scene's main content is on screen on its first frame (it may still be moving in); never fade one scene fully out before the next fades in. A cut is better than a gap.
 
+### Motion
+
+Copy `parts/motion/cve-motion.js` to `<dir>/assets/` and load it before the composition script (`<script src="assets/cve-motion.js">`; a working two-scene example is in `parts/motion/example/`). It gives `window.CVE`: `CVE.ease.snappy | soft | settle` (springs), `CVE.settleIn(tl, el, at)` and `CVE.carry(tl, fromEl, toEl, at, duration)`.
+
+- Use the `CVE` ease named in `STYLE.md` `motion.spring` for everything that enters. Never `linear` or `none` for entering UI; linear stays for rotation, progress and constant speed.
+- Every scene change has a continuity link: an element carried across the cut (`CVE.carry`), or a colour or shape that sits in the same place on both sides. Name it in the SHOTS column "transition out". A hard cut is still allowed; say so there.
+- `CVE.carry` needs both elements in the one timeline that registers `window.__timelines`, and the outgoing scene ends where the incoming one starts.
+
 ### Sound: composed with the edit
 
 The music is written **with** the video, not laid under it afterwards. A track found elsewhere can't follow the cuts; that is why it sounds pasted on.

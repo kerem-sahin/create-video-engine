@@ -37,6 +37,13 @@ test('init --no-install creates the studio tree', () => {
   assert.deepEqual(readdirSync(join(dir, 'brands')), []);
 });
 
+test('a fresh studio carries the motion helper', () => {
+  const dir = join(tmp(), 'studio');
+  assert.equal(cli('init', dir, '--no-install').status, 0);
+  assert.ok(existsSync(join(dir, 'parts', 'motion', 'cve-motion.js')));
+  assert.ok(existsSync(join(dir, 'parts', 'motion', 'example', 'index.html')));
+});
+
 test('init refuses a non-empty directory with exit 64', () => {
   const dir = tmp();
   writeFileSync(join(dir, 'x.txt'), 'x');
