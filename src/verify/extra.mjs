@@ -186,6 +186,10 @@ export function checkSubjectScale({ cover, duration }) {
 const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 const sameList = (a, b) => a.length > 0 && a.length === b.length && a.every((x, i) => x === b[i]);
 
+const normVal = (v) => (Array.isArray(v) ? v.map(norm).join(' ') : v && typeof v === 'object' ? JSON.stringify(v) : norm(v)) || null;
+const MUSIC_KEYS = ['style', 'palette', 'progression', 'bpm', 'key', 'mode', 'fingerprint'];
+const musicOf = (o) => Object.fromEntries(MUSIC_KEYS.map((k) => [k, normVal(o?.[k])]));
+
 export function checkVariety({ project }) {
   const file = join(project, 'shots.json');
   if (!existsSync(file)) return { status: 'skipped', message: 'no shots.json in the project (the make skill writes it)' };
@@ -224,6 +228,27 @@ export function checkVariety({ project }) {
       const ps = Array.isArray(prev.structure) ? prev.structure.map(norm).filter(Boolean) : [];
       if (sameList(transitions, pt)) issues.push(`same transition list as ${prev.slug} (${transitions.join(', ')})`);
       if (sameList(structure, ps)) issues.push(`same structure as ${prev.slug}`);
+
+      const scoreFile = join(project, 'assets', 'music', 'score.json');
+      const sc = existsSync(scoreFile) ? readJson(scoreFile) : null;
+      if (sc?.ok && sc.value && typeof sc.value === 'object') {
+        const cur = musicOf(sc.value);
+        data.music = cur;
+        const full = Boolean(cur.fingerprint || cur.style);
+        const pm = prev.music && typeof prev.music === 'object' ? musicOf(prev.music) : null;
+        if (!pm) ledgerNote += '; previous ledger video has no music record, so music not compared';
+        else {
+          if (!full) ledgerNote += '; score.json has no fingerprint or style (older score), so music compared by palette and progression only';
+          const styleBoth = full && cur.style && pm.style;
+          const progSame = cur.progression !== null && cur.progression === pm.progression;
+          const first = styleBoth ? cur.style === pm.style && progSame : cur.palette !== null && cur.palette === pm.palette && progSame;
+          if (first) issues.push(`music: ${styleBoth ? 'same style and progression' : 'same palette and progression'} as ${prev.slug}`);
+        }
+        if (cur.fingerprint) {
+          const hit = vids.slice(-T.VARIETY_MUSIC_LOOKBACK).find((v) => v.music && musicOf(v.music).fingerprint === cur.fingerprint);
+          if (hit) issues.push(`music: same fingerprint as ${hit.slug ?? 'an earlier video'} (one of the last ${T.VARIETY_MUSIC_LOOKBACK})`);
+        }
+      }
     }
   }
   if (issues.length) return { status: 'warn', message: `${issues.join('; ')} (${ledgerNote})`, data };
@@ -311,6 +336,49 @@ export function checkStillness({ motion, duration }) {
     message: `${found.length} stretch(es) longer than ${T.STILL_MIN_SECONDS}s with no movement beyond a slow drift; first ${fmtT(f.start)}-${fmtT(f.end)} (${r2(f.end - f.start)}s). Give it something to do or cut it shorter.`,
     at: r2(f.start), data,
   };
+}
+
+// ---------- static shots ----------
+
+/** Shot spans [start, end] from shots.json, else detected cuts; the last shot (end card) is dropped. */
+export function shotSpans({ shots, cuts, duration }) {
+  let b = null;
+  let source = null;
+  if (shots?.ok && shots.boundaries.length) { b = shots.boundaries; source = 'shots.json'; }
+  else if (cuts?.ok && cuts.cuts.length) { b = cuts.cuts; source = 'detected cuts'; }
+  if (!b) return { spans: [], source };
+  const edges = [0, ...b.filter((t) => t > 0 && t < duration), duration];
+  const spans = edges.slice(0, -1).map((t, i) => ({ start: t, end: edges[i + 1] }));
+  return { spans: spans.slice(0, -1), source };
+}
+
+export function checkStaticShots({ motion, shots, cuts, duration }) {
+  const { spans, source } = shotSpans({ shots, cuts, duration });
+  if (!spans.length) return { status: 'skipped', message: 'no shot boundaries (no shots.json and no cuts detected), or only the end card' };
+  if (!motion.ok) return { status: 'error', message: `could not measure motion: ${motion.error}` };
+  const eps = 1e-6;
+  const judged = [];
+  for (const sp of spans) {
+    // whole bins after the entrance and before the next shot's first frame (a bin across a cut would count the cut)
+    const bins = motion.bins.filter((x) => x.t >= sp.start + T.STATIC_ENTRANCE_SECONDS - eps && x.t + T.STILL_BIN_SECONDS <= sp.end + eps);
+    if (!bins.length) continue;
+    const still = bins.filter((x) => !x.moving).length / bins.length;
+    judged.push({ start: r2(sp.start), end: r2(sp.end), stillShare: r2(still), static: still >= T.STATIC_SHOT_STILL_SHARE });
+  }
+  if (!judged.length) return { status: 'skipped', message: `no shot is long enough to measure after the ${T.STATIC_ENTRANCE_SECONDS}s entrance` };
+  const stat = judged.filter((x) => x.static);
+  const share = stat.length / judged.length;
+  const data = { source, shots: judged, staticShots: stat.length, share: r2(share), limit: T.STATIC_SHOTS_WARN_SHARE };
+  const scope = `${judged.length} shot(s) from ${source}, end card excluded, first ${T.STATIC_ENTRANCE_SECONDS}s of each ignored`;
+  if (share >= T.STATIC_SHOTS_WARN_SHARE) {
+    const list = stat.map((x) => `${fmtT(x.start)}-${fmtT(x.end)}`).join(', ');
+    return {
+      status: 'warn',
+      message: `${stat.length} of ${judged.length} shots are static (no movement beyond a slow drift for ${Math.round(T.STATIC_SHOT_STILL_SHARE * 100)}%+ of the time after the entrance): ${list} (${scope}). The subject should keep moving: a push-in, a pan, parallax or a UI action.`,
+      at: stat[0].start, data,
+    };
+  }
+  return { status: 'pass', message: `${stat.length} of ${judged.length} shots static (warns from ${Math.round(T.STATIC_SHOTS_WARN_SHARE * 100)}%; ${scope})`, data };
 }
 
 // ---------- poster ----------

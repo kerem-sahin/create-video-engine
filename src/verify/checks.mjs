@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { detectCuts, motionEnergy } from '../refs/analyze.mjs';
 import * as T from './thresholds.mjs';
 import {
-  checkEmptyArea, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
+  checkEmptyArea, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkStaticShots, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
 } from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 
@@ -363,6 +363,7 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
   addResult('subject-scale', checkSubjectScale({ cover, duration: dur }));
   addResult('variety', checkVariety({ project }));
   addResult('stillness', checkStillness({ motion, duration: dur }));
+  addResult('static-shots', checkStaticShots({ motion, shots, cuts, duration: dur }));
   addResult('poster', await checkPoster({ mp4, project }));
   addResult('numbers', checkNumbers({ project }));
 

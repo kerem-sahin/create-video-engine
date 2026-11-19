@@ -66,6 +66,8 @@ export const ON_BEAT_LIST_MAX = 5;      // worst offenders named in the message
 // variety (warn only)
 export const VARIETY_MAX_REPEAT = 3;    // the same transition this many times in a row is a tic
 
+export const VARIETY_MUSIC_LOOKBACK = 3; // the same music fingerprint in any of the last 3 ledger videos is a repeat
+
 // stillness (warn only). Measured on 128 px wide gray samples at SAMPLE_FPS, 16 px cells, mean
 // absolute luma difference between consecutive samples (0-255 scale). Measured on a real map
 // screenshot: a drift of 3 px/s at 1080 px width gives a frame mean of 0.64 and 6 px/s of 0.94
@@ -126,3 +128,23 @@ export const EMPTY_AREA_IGNORE_TAIL_SECONDS = 5;
 // Two frames of unchanged video differ by 0.02-0.1 (encoder noise), so 1.0 separates them.
 export const SHOT_CHANGE_FRAMES = 2;
 export const SHOT_CHANGE_MIN_DIFF = 1.0;
+
+// static-shots (warn only). Uses the stillness machinery (motionBins: a 0.5 s bin is moving at frame
+// mean >= STILL_GLOBAL_MAX or a local cell change), per shot, after its entrance, whole bins only.
+// A shot is static when >= STATIC_SHOT_STILL_SHARE of those bins are still; the video warns when
+// >= STATIC_SHOTS_WARN_SHARE of the non-end shots are static.
+// Measured (bin frame means after the entrance, 0-255):
+//   STATIC mert-sabah-menusu (4 photo shots + end card, 3 s each): the photos DO drift slowly, a
+//     constant mean of 0.9-1.1 (about 6 px/s, a slow push) in shots 1, 2 and 4 = 100 % still bins;
+//     shot 3 (6-9 s) is steady at 1.4-1.5, just above STILL_GLOBAL_MAX, so it counts as moving (0 % still).
+//     Static share 3 of 4 = 0.75. The end card is 0.6.
+//   MOVING sweetspot brag.mp4 (one detected cut at 4.3 s, so the last shot is dropped as the end card):
+//     the one judged shot (0-4.3 s) has still share 0.00 (bin means 3-19).
+//   MOVING deneme2-bizim.mp4 (cuts 4.3, 14.3, 17.2 s): still share 0.33, 0.28 and 0.00 for the three
+//     judged shots; no static shot (0 of 3).
+// 0.7 and 0.5 keep the Mert video above and both moving videos well below. The drift of the Mert
+// photos is real but a slow push of ~1 mean is exactly what STILL_GLOBAL_MAX calls still; this
+// check does not change that line.
+export const STATIC_ENTRANCE_SECONDS = 0.6;
+export const STATIC_SHOT_STILL_SHARE = 0.7;
+export const STATIC_SHOTS_WARN_SHARE = 0.5;

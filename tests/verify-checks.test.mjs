@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runVerify } from '../src/verify/index.mjs';
-import { checkNumbers, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
+import { checkNumbers, checkStaticShots, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
 import { probeMedia } from '../src/verify/util.mjs';
 import { ffmpeg, haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
 
@@ -114,6 +114,90 @@ test('variety runs in the report', opts, async () => {
   const { report } = await run(p, clip6());
   assert.equal(check(report, 'variety').status, 'warn');
 });
+// music
+const withScore = (p, score) => { mkdirSync(join(p, 'assets', 'music'), { recursive: true }); writeFileSync(join(p, 'assets', 'music', 'score.json'), JSON.stringify(score)); return p; };
+const musicLedger = (...ms) => ({ videos: ms.map((m, i) => ({ slug: `v${i}`, structure: [`s${i}`], transitions: [`t${i}`], music: m })) });
+const sh = mkShots(['hard cut', 'mask wipe'], ['a']);
+
+test('variety music: same style and progression as the previous video warns', () => {
+  const p = withScore(brandProject(sh, musicLedger({ style: 'Lo-Fi', progression: ['I', 'V', 'vi', 'IV'], palette: 'nylon' })), { style: 'lo-fi', progression: ['I', 'V', 'vi', 'IV'], palette: 'felt-piano', fingerprint: 'zzz' });
+  const r = checkVariety({ project: p });
+  assert.equal(r.status, 'warn');
+  assert.match(r.message, /same style and progression as v0/);
+});
+
+test('variety music: same style but another progression passes', () => {
+  const p = withScore(brandProject(sh, musicLedger({ style: 'lofi', progression: 'I V' })), { style: 'lofi', progression: 'ii V I', fingerprint: 'new' });
+  assert.equal(checkVariety({ project: p }).status, 'pass');
+});
+
+test('variety music: the same fingerprint in any of the last 3 videos warns, the 4th back does not', () => {
+  const ms = [{ fingerprint: 'abc', style: 'a', progression: 'x' }, { fingerprint: 'b' }, { fingerprint: 'c' }, { fingerprint: 'd' }];
+  const warn = checkVariety({ project: withScore(brandProject(sh, musicLedger(...ms)), { fingerprint: 'b', style: 'q', progression: 'z' }) });
+  assert.equal(warn.status, 'warn');
+  assert.match(warn.message, /same fingerprint as v1/);
+  const ok = checkVariety({ project: withScore(brandProject(sh, musicLedger(...ms)), { fingerprint: 'abc', style: 'q', progression: 'z' }) });
+  assert.equal(ok.status, 'pass', ok.message);
+});
+
+test('variety music: an older score compares palette and progression only and says so', () => {
+  const p = withScore(brandProject(sh, musicLedger({ palette: 'nylon', progression: 'I V', style: 'other' })), { palette: 'nylon', progression: 'I V' });
+  const r = checkVariety({ project: p });
+  assert.equal(r.status, 'warn');
+  assert.match(r.message, /same palette and progression as v0/);
+  assert.match(r.message, /older score/);
+});
+
+test('variety music: no ledger skips the comparison with the usual note', () => {
+  const r = checkVariety({ project: withScore(brandProject(sh), { style: 'a', progression: 'x', fingerprint: 'f' }) });
+  assert.equal(r.status, 'pass');
+  assert.match(r.message, /no brand ledger/);
+});
+
+// ---- static-shots ----
+const bins = (flags) => ({ ok: true, bins: flags.map((m, i) => ({ t: i * 0.5, mean: m ? 5 : 0.5, moving: m })) });
+const mkShotsB = (b) => ({ ok: true, boundaries: b });
+
+test('static-shots: unit: 2 of 3 static shots warn, the end card is not counted', () => {
+  // shots 0-3, 3-6, 6-9, end 9-12; bins of 0.5 s: shot 3 moving
+  const flags = [...Array(6).fill(false), ...Array(6).fill(false), ...Array(6).fill(true), ...Array(6).fill(true)];
+  const r = checkStaticShots({ motion: bins(flags), shots: mkShotsB([3, 6, 9]), cuts: { ok: false }, duration: 12 });
+  assert.equal(r.status, 'warn');
+  assert.equal(r.data.staticShots, 2);
+  assert.equal(r.data.shots.length, 3);
+});
+
+test('static-shots: 1 of 3 static passes; the entrance (first 0.6 s) is ignored', () => {
+  const f = (a) => a;
+  // shot 1 moves only in its first 0.5 s bin (entrance) then still: static. shots 2, 3 move.
+  const flags = [true, ...Array(5).fill(false), ...Array(6).fill(true), ...Array(6).fill(true), ...Array(6).fill(false)];
+  const r = checkStaticShots({ motion: bins(f(flags)), shots: mkShotsB([3, 6, 9]), cuts: { ok: false }, duration: 12 });
+  assert.equal(r.status, 'pass', r.message);
+  assert.equal(r.data.staticShots, 1);
+});
+
+test('static-shots: skipped without boundaries; detected cuts are the fallback', () => {
+  assert.equal(checkStaticShots({ motion: bins([false]), shots: { ok: false, boundaries: [] }, cuts: { ok: true, cuts: [] }, duration: 6 }).status, 'skipped');
+  const r = checkStaticShots({ motion: bins(Array(24).fill(false)), shots: { ok: false, boundaries: [] }, cuts: { ok: true, cuts: [6] }, duration: 12 });
+  assert.equal(r.status, 'warn');
+  assert.equal(r.data.source, 'detected cuts');
+});
+
+const shotsProj = () => { const p = proj({ duration: 12 }); writeFileSync(join(p, 'shots.json'), JSON.stringify({ shots: [0, 3, 6, 9].map((t) => ({ start: t, end: t + 3 })) })); return p; };
+
+test('static-shots: a video of still shots warns in the report', opts, async () => {
+  const { report } = await run(shotsProj(), stillClip(''));
+  const c = check(report, 'static-shots');
+  assert.equal(c.status, 'warn', JSON.stringify(c));
+  assert.equal(c.required, false);
+  assert.equal(c.data.staticShots, 3);
+});
+
+test('static-shots: a panning video passes in the report', opts, async () => {
+  const { report } = await run(shotsProj(), stillClip('', { drift: 12 }));
+  assert.equal(check(report, 'static-shots').status, 'pass', JSON.stringify(check(report, 'static-shots')));
+});
+
 function clip6() { const f = join(root, `c${n++}.mp4`); makeClip(f); return f; }
 
 // ---- stillness ----
