@@ -88,7 +88,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | C6 | Boş geçiş karesi yok | `near-empty` | ✅ |
 | C7 | **Ritim önce:** geçişler vuruşta | sahne başları vuruş katı | ✅ kural + `on-beat` ölçümü, ⚠️ yeni yöntemle video üretilmedi |
 | C8 | **Geçiş çeşitliliği:** aynı geçiş art arda yok, son videoları tekrar etmez | ledger + ölçüm | ✅ `shots.json` + `variety` ölçümü |
-| C9 | **Doğal hareket:** yay (spring) ve oturma; robotik lineer yok | hareket kütüphanesi | ✅ `parts/motion/cve-motion.js` (deterministik, testli) |
+| C9 | **Doğal hareket:** yay (spring) ve oturma; robotik lineer yok | hareket kütüphanesi | ✅ `parts/cve-motion/cve-motion.js, installed with `add cve-motion`` (deterministik, testli) |
 | C10 | **Süreklilik:** sahneler kopuk slayt gibi değil, bir öğe bir sonrakine taşınır | süreklilik ölçümü | ✅ `CVE.carry` + make kuralı; ⚠️ ölçümü yok, alt-kompozisyonlar arasında çalışmaz |
 | C11 | Durgun uzun tutuş yok (5 sn hiç kıpırdamayan harita) | hareket enerjisi ölçümü | ✅ `stillness` (SweetSpot v2'deki kayan haritayı yakaladı) |
 | C12 | Kapak karesi 0. kareye gömülü | platform küçük resmi doğru | ✅ `poster` ölçümü + make kuralı |

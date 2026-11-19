@@ -23,7 +23,7 @@ motion:
   ease: { enter: "power3.out", exit: "power2.in" }
   durations: { enter: [0.4, 0.7], hold_min: 1.2 }   # seconds
   camera: { push_in_max: 1.12 }
-  spring: { preset: settle, stiffness: 180, damping: 16 }   # preset: snappy | soft | settle (CVE.ease in parts/motion/cve-motion.js); stiffness/damping are that preset's values
+  spring: { preset: settle, stiffness: 180, damping: 16 }   # preset: snappy | soft | settle (CVE.ease in parts/cve-motion/cve-motion.js, installed with `add cve-motion`); stiffness/damping are that preset's values
   continuity: carry           # carry = a shared element crosses each cut | colour = a shared colour/shape position only
 
 rhythm:
