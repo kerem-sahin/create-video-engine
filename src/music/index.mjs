@@ -86,7 +86,7 @@ export async function runMusic(argv, { fetch: fetchFn = globalThis.fetch } = {})
       const sj = scoreJson(r.cfg, plan);
       writeFileSync(join(outDir, 'score.json'), `${JSON.stringify(sj, null, 2)}\n`);
       appendCredit(dir, SCORED_CREDIT);
-      const result = { ok: true, route: 'scored', file: dest, duration: sj.duration, bpm: sj.bpm, key: sj.key, mode: sj.mode, palette: sj.palette, cues: sj.cues.length };
+      const result = { ok: true, route: 'scored', file: dest, duration: sj.duration, bpm: sj.bpm, key: sj.key, mode: sj.mode, palette: sj.palette, style: sj.style, fingerprint: sj.fingerprint, cues: sj.cues.length };
       if (args.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
       else process.stdout.write(`music (scored): ${dest}\n${join(outDir, 'score.json')}\n${SCORED_CREDIT.attribution}\n`);
       return 0;

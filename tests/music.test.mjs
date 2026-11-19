@@ -131,7 +131,7 @@ function truePeak(file) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/bin:/usr/local/bin` } });
   return Number([...r.stderr.matchAll(/Peak:\s*(-?[\d.]+)\s*dBFS/g)].pop()[1]);
 }
-const THREE = { duration: 12, bpm: 90, key: 'C', mode: 'major', palette: 'nylon', energy: 0.4, seed: 3, cues: [{ beat: 6, kind: 'cut' }, { beat: 9.5, kind: 'highlight' }, { beat: 13, kind: 'impact' }] };
+const THREE = { style: 'classic', duration: 12, bpm: 90, key: 'C', mode: 'major', palette: 'nylon', energy: 0.4, seed: 3, cues: [{ beat: 6, kind: 'cut' }, { beat: 9.5, kind: 'highlight' }, { beat: 13, kind: 'impact' }] };
 
 test('score: exact length, -16 LUFS, true peak <= -1, score.json, credit, stdout shape', { skip, timeout: 120000 }, async () => {
   const { code, out, dir, wav } = await score(THREE);

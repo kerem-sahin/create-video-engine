@@ -2,10 +2,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { measureLufs } from './audio.mjs';
+import { STYLES, STYLE_IDS, buildMotif, deriveStyle, renderStyle } from './styles.mjs';
 
 export const SR = 44100;
 export const TARGET_LUFS = -16;
 export const PALETTES = ['nylon', 'felt-piano', 'marimba', 'kalimba', 'soft-synth'];
+export { STYLES, STYLE_IDS };
 export const CUE_KINDS = ['cut', 'highlight', 'impact', 'confirm', 'type', 'tick', 'end'];
 const TAU = 2 * Math.PI;
 
@@ -14,17 +16,31 @@ export function prng(seed) { let a = seed | 0; return () => { a = (a + 0x6D2B79F
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 // ---- harmony -------------------------------------------------------------------------------------------------
-// A chord = [root offset from the tonic in semitones, chord-tone intervals, name suffix].
+// A chord = [root offset from the tonic in semitones, chord-tone intervals, name suffix]. Four tones each (the pad and strums use all four).
 const C = {
   I: [0, [0, 4, 7, 11], 'maj7'], iii: [4, [0, 3, 7, 10], 'm7'], IV: [5, [0, 4, 7, 11], 'maj7'], V: [7, [0, 4, 7, 9], '6'], vi: [9, [0, 3, 7, 10], 'm7'],
   i: [0, [0, 3, 7, 10], 'm7'], iv: [5, [0, 3, 7, 10], 'm7'], v: [7, [0, 3, 7, 10], 'm7'], III: [3, [0, 4, 7, 11], 'maj7'], VI: [8, [0, 4, 7, 11], 'maj7'], VII: [10, [0, 4, 7, 10], '7'],
+  // colours added for variety: add9, sus2, sus4, 7sus4, borrowed chords (bVII and iv in major, bII in minor), ii-V
+  Iadd9: [0, [0, 4, 7, 14], 'add9'], Isus2: [0, [0, 2, 7, 12], 'sus2'], Isus4: [0, [0, 5, 7, 12], 'sus4'], IVadd9: [5, [0, 4, 7, 14], 'add9'], IVsus2: [5, [0, 2, 7, 12], 'sus2'],
+  ii: [2, [0, 3, 7, 10], 'm7'], V7: [7, [0, 4, 7, 10], '7'], Vsus4: [7, [0, 5, 7, 10], '7sus4'], bVII: [10, [0, 4, 7, 12], ''],
+  iadd9: [0, [0, 3, 7, 14], 'm(add9)'], isus2: [0, [0, 2, 7, 12], 'sus2'], isus4: [0, [0, 5, 7, 12], 'sus4'], IIIadd9: [3, [0, 4, 7, 14], 'add9'], VIadd9: [8, [0, 4, 7, 14], 'add9'], bII: [1, [0, 4, 7, 11], 'maj7'],
 };
+// One chord per bar, four bars; the first five of each mode are the original ones (the `classic` style still picks only from those).
+export const LEGACY_PROGRESSIONS = 5;
 export const PROGRESSIONS = {
-  major: [['I', 'vi', 'IV', 'V'], ['I', 'V', 'vi', 'IV'], ['I', 'iii', 'IV', 'V'], ['vi', 'IV', 'I', 'V'], ['I', 'IV', 'vi', 'V']],
-  minor: [['i', 'VI', 'III', 'VII'], ['i', 'iv', 'VII', 'III'], ['i', 'VII', 'VI', 'VII'], ['i', 'iv', 'VI', 'v'], ['VI', 'VII', 'i', 'v']],
+  major: [['I', 'vi', 'IV', 'V'], ['I', 'V', 'vi', 'IV'], ['I', 'iii', 'IV', 'V'], ['vi', 'IV', 'I', 'V'], ['I', 'IV', 'vi', 'V'],
+    ['I', 'bVII', 'IV', 'I'], ['I', 'IV', 'iv', 'I'], ['Iadd9', 'V', 'vi', 'IVadd9'], ['Isus2', 'IVadd9', 'vi', 'Vsus4'], ['I', 'VI', 'bVII', 'I'], ['I', 'ii', 'V7', 'vi'], ['IVadd9', 'I', 'V', 'vi']],
+  minor: [['i', 'VI', 'III', 'VII'], ['i', 'iv', 'VII', 'III'], ['i', 'VII', 'VI', 'VII'], ['i', 'iv', 'VI', 'v'], ['VI', 'VII', 'i', 'v'],
+    ['i', 'VI', 'iv', 'V7'], ['iadd9', 'VII', 'VIadd9', 'VII'], ['isus2', 'VI', 'IIIadd9', 'VII'], ['i', 'bII', 'VII', 'i'], ['VI', 'III', 'VII', 'i'], ['i', 'iv', 'VII', 'VI'], ['isus4', 'i', 'VI', 'VII']],
+};
+// Two chords per bar (eight chords over four bars), for the faster styles.
+export const FAST_PROGRESSIONS = {
+  major: [['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], ['I', 'IV', 'vi', 'V', 'ii', 'V7', 'Iadd9', 'V7'], ['I', 'bVII', 'IV', 'I', 'vi', 'IV', 'Isus4', 'V7'], ['Iadd9', 'iii', 'IVadd9', 'V', 'vi', 'IV', 'Vsus4', 'V7']],
+  minor: [['i', 'VII', 'VI', 'VII', 'i', 'iv', 'VII', 'III'], ['i', 'VI', 'III', 'VII', 'iv', 'VI', 'V7', 'i'], ['iadd9', 'VII', 'VI', 'v', 'i', 'bII', 'VII', 'V7'], ['VI', 'VII', 'i', 'III', 'iv', 'VII', 'isus4', 'V7']],
 };
 const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const FLAT_DEGREES = [1, 3, 8, 10];
 const NATURAL = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 export function keyPc(key) {
@@ -96,31 +112,47 @@ export function resolveConfig(input, { mood = null, duration = null, bpm = null 
     cues.push(cue);
   }
   cues.sort((a, b) => a.beat - b.beat);
-  const progIdx = Math.floor(rng() * PROGRESSIONS[mode].length);
-  return { cfg: { duration: dur, bpm: tempo, beats_per_bar: beatsPerBar, key, mode, palette, energy, seed, progIdx, cues, beat } };
+  const progIdx = Math.floor(rng() * LEGACY_PROGRESSIONS);
+  // style: explicit, else derived from the mood words and the energy (a separate seeded stream, so the stream above is untouched)
+  const words = String(mood ?? '').toLowerCase().split(/[^a-z0-9ğüşöçıİ-]+/).filter(Boolean);
+  const style = pick('style', undefined) ?? deriveStyle(words, energy, prng((seed ^ hash('style')) | 0));
+  if (!STYLE_IDS.includes(style)) return bad(`style must be one of ${STYLE_IDS.join(', ')}`);
+  // harmony: classic keeps its original draw from the first five; the other styles choose from the full pool (and the 8-chord pool when they change chord every half bar)
+  const hr = prng((seed ^ hash(`harmony|${style}`)) | 0);
+  const options = STYLES[style].cpb;
+  const cpb = options.length > 1 ? options[Math.floor(hr() * options.length)] : options[0];
+  let progNames;
+  if (style === 'classic') progNames = PROGRESSIONS[mode][progIdx];
+  else { const pool = cpb === 2 ? FAST_PROGRESSIONS[mode] : PROGRESSIONS[mode]; progNames = pool[Math.floor(hr() * pool.length)]; }
+  return { cfg: { duration: dur, bpm: tempo, beats_per_bar: beatsPerBar, key, mode, palette, energy, seed, style, progIdx, progNames, cpb, cues, beat } };
 }
 
-// Chords per bar, plus the resolved cue list with times and chords, for score.json.
+// Chords per bar (the chord sounding at the start of the bar) and per slot (a bar holds `cpb` chords), plus the resolved cue list with times and chords, for score.json.
 export function planScore(cfg) {
-  const { key, mode, bpm, beat, duration, beats_per_bar: bpb, progIdx, cues } = cfg;
+  const { key, mode, bpm, beat, duration, beats_per_bar: bpb, progNames, cpb, cues } = cfg;
   const tonic = keyPc(key);
   const names = key.includes('b') || key === 'F' ? FLAT : SHARP;
-  const prog = PROGRESSIONS[mode][progIdx];
   const barLen = beat * bpb;
   const bars = Math.ceil(duration / barLen - 1e-9);
   const endCue = cues.find((c) => c.kind === 'end');
   const endBar = endCue ? Math.floor(endCue.beat / bpb) : null;
   const tonicChord = mode === 'minor' ? 'i' : 'I';
-  const chordAt = (b) => C[b === bars - 1 || (endBar !== null && b >= endBar) ? tonicChord : prog[b % prog.length]];
-  const chords = [];
-  for (let b = 0; b < bars; b++) {
-    const ch = chordAt(b);
+  const spell = (off, pc) => (FLAT_DEGREES.includes(off) ? FLAT : names)[pc]; // bII, bIII, bVI, bVII are spelled with flats
+  const build = (ch, bar, slot) => {
     const pc = (tonic + ch[0]) % 12;
-    chords.push({ bar: b, name: `${names[pc]}${ch[2]}`, root_pc: pc, root: fold(48 + pc, 48, 59), tones: ch[1].map((x) => fold(48 + pc, 48, 59) + x) });
+    return { bar, slot, name: `${spell(ch[0], pc)}${ch[2]}`, root_pc: pc, root: fold(48 + pc, 48, 59), tones: ch[1].map((x) => fold(48 + pc, 48, 59) + x), t0: bar * barLen + slot * barLen / cpb, len: barLen / cpb };
+  };
+  const slots = [];
+  for (let b = 0; b < bars; b++) {
+    const ended = b === bars - 1 || (endBar !== null && b >= endBar); // the last bar, and every bar from an end cue on, is the tonic chord
+    for (let k = 0; k < cpb; k++) slots.push(build(C[ended ? tonicChord : progNames[(b * cpb + k) % progNames.length]], b, k));
   }
-  const barOf = (beatPos) => Math.min(bars - 1, Math.floor(beatPos / bpb + 1e-9));
-  const resolved = cues.map((c) => ({ ...c, time: Math.round(c.beat * beat * 1e6) / 1e6, bar: barOf(c.beat), chord: chords[barOf(c.beat)].name }));
-  return { chords, resolved, bars, barLen, tonic, prog: prog.map((n) => `${names[(tonic + C[n][0]) % 12]}${C[n][2]}`), endTime: endCue ? endCue.beat * beat : null, bpm };
+  const chords = [];
+  for (let b = 0; b < bars; b++) { const { bar, name, root_pc: rootPc, root, tones } = slots[b * cpb]; chords.push({ bar, name, root_pc: rootPc, root, tones }); }
+  const slotLen = barLen / cpb;
+  const chordAt = (t) => slots[Math.max(0, Math.min(slots.length - 1, Math.floor(t / slotLen + 1e-9)))];
+  const resolved = cues.map((c) => ({ ...c, time: Math.round(c.beat * beat * 1e6) / 1e6, bar: Math.min(bars - 1, Math.floor(c.beat / bpb + 1e-9)), chord: chordAt(c.beat * beat).name }));
+  return { chords, slots, cpb, chordAt, resolved, bars, endBar, barLen, tonic, prog: progNames.map((n) => `${spell(C[n][0], (tonic + C[n][0]) % 12)}${C[n][2]}`), endTime: endCue ? endCue.beat * beat : null, bpm };
 }
 
 // ---- voices ----------------------------------------------------------------------------------------------------
@@ -269,13 +301,10 @@ function renderPad(bus, chord, t0, barLen, N) {
 
 function limit(x) { const a = Math.abs(x); return a <= 0.6 ? x : Math.sign(x) * (0.6 + 0.2 * Math.tanh((a - 0.6) / 0.2)); }
 
-// Renders the score to float stereo (length exactly round(duration * SR)), un-normalised.
-export function renderScore(cfg) {
-  const plan = planScore(cfg);
+// The original arrangement, kept as it was so `style: "classic"` reproduces earlier output byte for byte.
+function renderClassic(cfg, plan, bed, N) {
   const { palette, energy, duration, beat, beats_per_bar: bpb } = cfg;
   const rng = prng(cfg.seed ^ 0x5bd1e995);
-  const N = Math.round(duration * SR);
-  const bed = createBus(N); const cue = createBus(N);
   const { chords, barLen, endTime } = plan;
   const mid = energy >= 0.2; const high = energy > 0.6;
   const bright = high;
@@ -333,11 +362,24 @@ export function renderScore(cfg) {
       }
     }
   }
+}
+
+// Renders the score to float stereo (length exactly round(duration * SR)), un-normalised.
+export function renderScore(cfg) {
+  const plan = planScore(cfg);
+  const { duration, beat, beats_per_bar: bpb } = cfg;
+  const N = Math.round(duration * SR);
+  const bed = createBus(N); const cue = createBus(N);
+  const kit = { SR, hz, fold, put, renderPad, noteVoice, bassVoice, feltVoice, brushVoice, bellVoice, mutedVoice };
+  let motif = null;
+  if (cfg.style === 'classic') renderClassic(cfg, plan, bed, N);
+  else { motif = buildMotif(cfg.seed, cfg.mode, bpb); renderStyle({ cfg, plan, bed, N, motif, kit }); }
+  plan.motif = motif;
 
   // cues: pitched to the chord that is sounding, on the beat grid
   const bedPeak = Math.max(peakOf(bed.L), peakOf(bed.R), 1e-6);
   const base = bedPeak * 10 ** (4 / 20); // cues sit about 4 dB above the bed
-  const barAt = (b) => chords[Math.min(chords.length - 1, Math.floor(b / bpb + 1e-9))];
+  const barAt = (b) => plan.chordAt(b * beat);
   let tickRun = 0; let prevTick = -99; let ci = 0;
   for (const c of cfg.cues) {
     const t = c.beat * beat; const ch = barAt(c.beat); ci++;
@@ -375,8 +417,13 @@ export function renderScore(cfg) {
   // one shared reverb for music and cues
   const L = new Float32Array(N); const R = new Float32Array(N);
   for (let i = 0; i < N; i++) { L[i] = bed.L[i] + cue.L[i]; R[i] = bed.R[i] + cue.R[i]; }
-  const wl = reverb(L, [0.0297, 0.0371, 0.0411, 0.0437], 0.6, 0.3);
-  const wr = reverb(R, [0.0313, 0.0353, 0.0427, 0.0451], 0.6, 0.3);
+  const room = cfg.style === 'classic' ? { fb: 0.6, wet: 0.3, lp: null } : STYLES[cfg.style].room;
+  const wl = reverb(L, [0.0297, 0.0371, 0.0411, 0.0437], room.fb, room.wet);
+  const wr = reverb(R, [0.0313, 0.0353, 0.0427, 0.0451], room.fb, room.wet);
+  if (room.lp) { // dull the whole mix (cues included): two one-pole low-pass stages
+    const a = 1 - Math.exp(-TAU * room.lp / SR);
+    for (const w of [wl, wr]) { let y1 = 0; let y2 = 0; for (let i = 0; i < N; i++) { y1 += a * (w[i] - y1); y2 += a * (y1 - y2); w[i] = y2; } }
+  }
   // fades: 30 ms in, 1.2 s out
   const fi = Math.round(0.03 * SR); const fo = Math.min(Math.round(1.2 * SR), Math.floor(N / 2));
   for (let i = 0; i < fi && i < N; i++) { const g = i / fi; wl[i] *= g; wr[i] *= g; }
@@ -417,10 +464,15 @@ export async function writeScoreWav(file, cfg) {
   return plan;
 }
 
+// style|palette|progression|bpm|key|mode: what the ledger and the verify `variety` check compare between videos.
+export function fingerprintOf(cfg, plan) { return [cfg.style, cfg.palette, plan.prog.join('-'), cfg.bpm, cfg.key, cfg.mode].join('|'); }
+
 export function scoreJson(cfg, plan) {
   return {
     duration: cfg.duration, bpm: cfg.bpm, beat_seconds: Math.round(cfg.beat * 1e6) / 1e6, beats_per_bar: cfg.beats_per_bar,
     bar_seconds: Math.round(plan.barLen * 1e6) / 1e6, key: cfg.key, mode: cfg.mode, palette: cfg.palette, energy: cfg.energy, seed: cfg.seed,
-    progression: plan.prog, bars: plan.chords.map((c) => c.name), cues: plan.resolved,
+    style: cfg.style, chords_per_bar: cfg.cpb, progression: plan.prog, motif: plan.motif, fingerprint: fingerprintOf(cfg, plan),
+    music: { style: cfg.style, palette: cfg.palette, progression: plan.prog.join('-'), bpm: cfg.bpm, key: cfg.key, mode: cfg.mode, fingerprint: fingerprintOf(cfg, plan) },
+    bars: plan.chords.map((c) => c.name), cues: plan.resolved,
   };
 }
