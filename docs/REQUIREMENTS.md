@@ -180,7 +180,7 @@ Kerem'in uyarısı: "çok eksiği varken test yapma hatasını yapmayalım." Tes
 |---|---|---|
 | H1 | Kontroller beğenilen bir videoyu haksız yere kırmamalı (brag'in SweetSpot videosuyla kalibrasyon) | ✅ 2 hata bulundu, düzeltildi (bitiş anı, ses alt sınırı) |
 | H2 | brag'in skill'indeki her kuralın karşılığı bizde var mı (satır satır karşılaştırma) | ✅ 5 eksik kural eklendi (HARVEST 28–32) |
-| H3 | Müzik besteleyicinin sesi Kerem'in kulağından geçti (D7) | ❌ Kerem'in 1 dakikalık dinlemesi bekleniyor |
+| H3 | Müzik besteleyicinin sesi Kerem'in kulağından geçti (D7) | ✅ 19 Kasım: piyano (felt) daha iyi, iki enstrüman arası fark küçük; brag'e göre son söz isimsiz karşılaştırmada |
 | H4 | Ben önce kendi kuru denememi yaparım; Kerem'e yalnız verify'dan geçmiş, eleştirmen bulguları çözülmüş video gider | ❌ aşama 2'nin ilk adımı |
 
 ## 3. Kalite çıtası: "paylaşılabilir" ne demek
