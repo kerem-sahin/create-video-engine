@@ -24,36 +24,161 @@ export function readMusicPlan(project) {
   return { cuesFile, scoreFile, cues, score: score?.ok ? score.value : null };
 }
 
-export function checkOnBeat({ plan, cuts, fps }) {
-  if (!plan.cues) return { status: 'skipped', message: 'no cues.json in the project (no music plan to compare the cuts with)' };
-  if (!plan.cues.ok) return { status: 'error', message: `cues.json is not valid JSON: ${plan.cues.error}` };
-  const bpm = Number(plan.cues.value?.bpm ?? plan.score?.bpm);
-  if (!(bpm >= 20 && bpm <= 400)) return { status: 'skipped', message: 'cues.json has no usable bpm' };
-  if (!cuts.ok) return { status: 'error', message: `cut detection failed: ${cuts.error}` };
-  if (!cuts.cuts.length) return { status: 'skipped', message: 'no cuts detected in the video, nothing to compare with the beat grid' };
+/** Interior shot boundaries (each shot start after the first) from <project>/shots.json. */
+export function readShotBoundaries(project) {
+  const file = join(project, 'shots.json');
+  if (!existsSync(file)) return { ok: false, missing: true, boundaries: [] };
+  const j = readJson(file);
+  if (!j.ok) return { ok: false, error: `shots.json is not valid JSON: ${j.error}`, boundaries: [] };
+  const shots = j.value?.shots;
+  if (!Array.isArray(shots)) return { ok: false, error: 'shots.json has no "shots" array', boundaries: [] };
+  const boundaries = shots.slice(1).map((x) => Number(x?.start)).filter((t) => Number.isFinite(t) && t > 0);
+  return { ok: true, boundaries };
+}
+
+/** Mean absolute gray difference between the frames SHOT_CHANGE_FRAMES before and after each boundary. */
+export async function shotBoundaryChange(mp4, boundaries, fps) {
+  const W = T.NEAR_EMPTY_W;
+  const H = T.NEAR_EMPTY_H;
+  const size = W * H;
+  const k = T.SHOT_CHANGE_FRAMES;
+  const rows = [];
+  for (const t of boundaries) {
+    const c = Math.round(t * fps);
+    const first = Math.max(0, c - k);
+    const r = await run('ffmpeg', [
+      '-hide_banner', '-nostdin', '-v', 'error', '-ss', String(first / fps), '-i', mp4, '-an',
+      '-vf', `scale=${W}:${H},format=gray`, '-frames:v', String(c + k - first + 1),
+      '-f', 'rawvideo', '-pix_fmt', 'gray', '-',
+    ]);
+    const buf = r.stdout;
+    const n = Math.floor(buf.length / size);
+    const iA = c - k - first;
+    const iB = c + k - first;
+    if (iB >= n) { rows.push({ t, diff: null }); continue; }
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += Math.abs(buf[iA * size + i] - buf[iB * size + i]);
+    rows.push({ t, diff: sum / size });
+  }
+  return { ok: true, rows };
+}
+
+function gridRows(times, bpm, fps) {
   const half = 30 / bpm;
   const tol = T.ON_BEAT_TOLERANCE_FRAMES / fps;
-  const rows = cuts.cuts.map((t) => {
+  const rows = times.map((t) => {
     const nearest = Math.round(t / half) * half;
     return { t, nearest: r3(nearest), off: Math.abs(t - nearest) };
   });
-  const bad = rows.filter((x) => x.off > tol + 1e-6).sort((a, b) => b.off - a.off);
-  const data = {
-    bpm, gridSeconds: r3(half), toleranceFrames: T.ON_BEAT_TOLERANCE_FRAMES, toleranceSeconds: r3(tol),
-    cuts: rows.map((x) => ({ t: x.t, nearestBeat: x.nearest, offMs: Math.round(x.off * 1000) })),
-    offGrid: bad.map((x) => x.t),
-  };
-  if (!bad.length) {
-    return { status: 'pass', message: `all ${rows.length} cut(s) within ${T.ON_BEAT_TOLERANCE_FRAMES} frames of a beat or half-beat (${bpm} BPM)`, data };
+  return { half, tol, rows, bad: rows.filter((x) => x.off > tol + 1e-6).sort((a, b) => b.off - a.off) };
+}
+
+export function checkOnBeat({ plan, cuts, fps, shots = null, change = null }) {
+  const haveShots = Boolean(shots?.ok && shots.boundaries.length);
+  const haveCuts = Boolean(cuts?.ok && cuts.cuts.length);
+  if (!plan.cues && !haveShots) return { status: 'skipped', message: 'no cues.json in the project (no music plan to compare the cuts with)' };
+  if (plan.cues && !plan.cues.ok) return { status: 'error', message: `cues.json is not valid JSON: ${plan.cues.error}` };
+  if (!haveCuts && !haveShots) {
+    if (shots?.error) return { status: 'error', message: `no cuts detected and ${shots.error}` };
+    if (cuts && !cuts.ok) return { status: 'error', message: `cut detection failed: ${cuts.error}` };
+    return { status: 'skipped', message: 'no cuts detected in the video and no shots.json boundaries, nothing to compare with the beat grid' };
   }
-  const list = bad.slice(0, T.ON_BEAT_LIST_MAX)
-    .map((x) => `${fmtT(x.t)} (${Math.round(x.off * 1000)} ms from ${fmtT(x.nearest)})`).join(', ');
-  const more = bad.length > T.ON_BEAT_LIST_MAX ? `, +${bad.length - T.ON_BEAT_LIST_MAX} more` : '';
-  return {
-    status: 'warn',
-    message: `${bad.length} of ${rows.length} cut(s) more than ${T.ON_BEAT_TOLERANCE_FRAMES} frames (${Math.round(tol * 1000)} ms) off the ${bpm} BPM grid: ${list}${more}`,
-    at: r2(bad[0].t), data,
-  };
+  const bpm = plan.cues ? Number(plan.cues.value?.bpm ?? plan.score?.bpm) : NaN;
+  const gridOk = bpm >= 20 && bpm <= 400;
+  const issues = [];
+  const passes = [];
+  const data = {};
+  let at = null;
+
+  if (gridOk) {
+    const source = haveCuts ? 'detected cut' : 'declared shot boundary (shots.json; scene detection found no cuts)';
+    const { half, tol, rows, bad } = gridRows(haveCuts ? cuts.cuts : shots.boundaries, bpm, fps);
+    Object.assign(data, {
+      bpm, gridSeconds: r3(half), toleranceFrames: T.ON_BEAT_TOLERANCE_FRAMES, toleranceSeconds: r3(tol), source: haveCuts ? 'detected' : 'shots.json',
+      cuts: rows.map((x) => ({ t: x.t, nearestBeat: x.nearest, offMs: Math.round(x.off * 1000) })),
+      offGrid: bad.map((x) => x.t),
+    });
+    if (!bad.length) {
+      passes.push(`all ${rows.length} ${haveCuts ? 'cut(s)' : 'declared boundary(ies)'} within ${T.ON_BEAT_TOLERANCE_FRAMES} frames of a beat or half-beat (${bpm} BPM)`);
+    } else {
+      const list = bad.slice(0, T.ON_BEAT_LIST_MAX)
+        .map((x) => `${fmtT(x.t)} (${Math.round(x.off * 1000)} ms from ${fmtT(x.nearest)})`).join(', ');
+      const more = bad.length > T.ON_BEAT_LIST_MAX ? `, +${bad.length - T.ON_BEAT_LIST_MAX} more` : '';
+      issues.push(`${bad.length} of ${rows.length} ${source}(s) more than ${T.ON_BEAT_TOLERANCE_FRAMES} frames (${Math.round(tol * 1000)} ms) off the ${bpm} BPM grid: ${list}${more}`);
+      at = r2(bad[0].t);
+    }
+  } else if (plan.cues) {
+    passes.push('cues.json has no usable bpm, beat grid not checked');
+  }
+
+  if (haveShots) {
+    if (!change) {
+      passes.push('visual change at declared boundaries not measured');
+    } else if (!change.ok) {
+      return { status: 'error', message: `could not compare frames at the declared shot boundaries: ${change.error}`, data };
+    } else {
+      const still = change.rows.filter((x) => x.diff === null || x.diff < T.SHOT_CHANGE_MIN_DIFF);
+      data.shotChange = change.rows.map((x) => ({ t: x.t, diff: x.diff === null ? null : r2(x.diff) }));
+      data.shotChangeMinDiff = T.SHOT_CHANGE_MIN_DIFF;
+      if (still.length) {
+        issues.push(`${still.length} of ${change.rows.length} declared shot boundary(ies) show no visual change (frames ${T.SHOT_CHANGE_FRAMES} before and after differ by under ${T.SHOT_CHANGE_MIN_DIFF}): ${still.map((x) => fmtT(x.t)).join(', ')}`);
+        at ??= r2(still[0].t);
+      } else {
+        passes.push(`a visual change at all ${change.rows.length} declared boundary(ies) (smallest difference ${r2(Math.min(...change.rows.map((x) => x.diff)))})`);
+      }
+    }
+  }
+  if (!gridOk && !data.shotChange) return { status: 'skipped', message: 'cues.json has no usable bpm' };
+  if (issues.length) return { status: 'warn', message: issues.join('; '), at: at ?? undefined, data };
+  return { status: 'pass', message: passes.join('; '), data };
+}
+
+// ---------- empty-area / subject-scale ----------
+
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+
+function bodyFrames(cover, duration) {
+  const limit = duration - T.EMPTY_AREA_IGNORE_TAIL_SECONDS;
+  const idx = [];
+  for (let k = 0; k < cover.coverage.length; k++) if (k / T.SAMPLE_FPS < limit) idx.push(k);
+  return idx;
+}
+
+const SIDE = { rows: { start: 'top', end: 'bottom' }, cols: { start: 'left', end: 'right' } };
+
+export function checkEmptyArea({ cover, duration, landscape = false }) {
+  if (!cover.ok) return { status: 'error', message: `could not measure empty areas: ${cover.error}` };
+  const idx = bodyFrames(cover, duration);
+  if (!idx.length) return { status: 'skipped', message: `video is not longer than the ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s end card, nothing left to measure` };
+  const out = {};
+  for (const axis of ['rows', 'cols']) {
+    const list = idx.map((k) => cover.bands[k][axis]).sort((a, b) => a.share - b.share);
+    const mid = list[Math.floor(list.length / 2)];
+    out[axis] = { share: r3(mid.share), where: mid.at === 'all' ? 'all over' : mid.at === 'middle' ? 'in the middle' : `at the ${SIDE[axis][mid.at]}` };
+  }
+  const data = { limit: T.EMPTY_AREA_MAX_SHARE, frames: idx.length, height: out.rows, width: out.cols, columnsJudged: !landscape };
+  const bad = [];
+  if (out.rows.share > T.EMPTY_AREA_MAX_SHARE) bad.push(`${Math.round(out.rows.share * 100)}% of the height is an empty band ${out.rows.where}`);
+  // In 16:9 a portrait phone leaves side columns by nature; only empty rows count there (not calibrated on landscape yet).
+  if (!landscape && out.cols.share > T.EMPTY_AREA_MAX_SHARE) bad.push(`${Math.round(out.cols.share * 100)}% of the width is an empty band ${out.cols.where}`);
+  const scope = `median of ${idx.length} frames, last ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s ignored`;
+  if (bad.length) {
+    return { status: 'warn', message: `${bad.join('; ')} (${scope}; limit ${Math.round(T.EMPTY_AREA_MAX_SHARE * 100)}%). The product is too small: make it fill the frame.`, data };
+  }
+  return { status: 'pass', message: `largest empty band ${Math.round(out.rows.share * 100)}% of the height, ${Math.round(out.cols.share * 100)}% of the width (${scope}; limit ${Math.round(T.EMPTY_AREA_MAX_SHARE * 100)}%)`, data };
+}
+
+export function checkSubjectScale({ cover, duration }) {
+  if (!cover.ok) return { status: 'error', message: `could not measure subject scale: ${cover.error}` };
+  const idx = bodyFrames(cover, duration);
+  if (!idx.length) return { status: 'skipped', message: `video is not longer than the ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s end card, nothing left to measure` };
+  const m = median(idx.map((k) => cover.coverage[k]));
+  const data = { limit: T.SUBJECT_SCALE_MIN_COVERAGE, medianCoverage: r3(m), frames: idx.length };
+  const scope = `median of ${idx.length} frames, last ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s ignored`;
+  if (m < T.SUBJECT_SCALE_MIN_COVERAGE) {
+    return { status: 'warn', message: `non-background content covers ${Math.round(m * 100)}% of the frame (${scope}; minimum ${Math.round(T.SUBJECT_SCALE_MIN_COVERAGE * 100)}%). The product is too small: make it fill the frame.`, data };
+  }
+  return { status: 'pass', message: `non-background content covers ${Math.round(m * 100)}% of the frame (${scope}; minimum ${Math.round(T.SUBJECT_SCALE_MIN_COVERAGE * 100)}%)`, data };
 }
 
 // ---------- variety ----------
@@ -354,7 +479,7 @@ export function pickMoments({ duration, cuts, energy, soundCues, score, offGrid,
   }
   cands.push({ t: end, why: 'end card: is the last thing on screen what you want remembered?' });
 
-  const cues = (soundCues ?? []).filter((c) => Number.isFinite(c.start));
+  const cues = (soundCues ?? []).filter((c) => !c.kind && Number.isFinite(c.start));
   if (cues.length) {
     const loud = [...cues].sort((a, b) => (b.volume || 0) - (a.volume || 0))[0];
     cands.push({ t: loud.start, why: `loudest sound cue (${String(loud.src).split('/').pop()}, gain ${loud.volume}): does it fit what is on screen?` });

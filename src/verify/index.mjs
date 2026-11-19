@@ -137,7 +137,10 @@ function humanReport(r, reportPath) {
   for (const n of r.notes ?? []) L.push(`${n.level.toUpperCase()} ${n.message}`);
   if (r.soundCues?.length) {
     L.push(`SOUND   ${r.soundCues.length} cue(s) — check each against the action on screen and STYLE.md sound:`);
-    for (const c of r.soundCues) L.push(`  ${String(c.start).padStart(6)}s  ${c.src.split('/').pop()}  gain ${c.volume}${c.described ? `  (${c.described.split(' — ')[0]})` : ''}`);
+    for (const c of r.soundCues) {
+      if (c.kind) L.push(`  ${String(c.start).padStart(6)}s  scored ${c.kind}  beat ${c.beat}`);
+      else L.push(`  ${String(c.start).padStart(6)}s  ${c.src.split('/').pop()}  gain ${c.volume}${c.described ? `  (${c.described.split(' — ')[0]})` : ''}`);
+    }
   }
   if (r.moments?.length) {
     L.push(`MOMENTS ${r.moments.length} moment(s) for you to watch or listen to, nothing here replaces your own eyes and ears:`);

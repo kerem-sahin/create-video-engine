@@ -83,6 +83,12 @@ npx hyperframes check <dir> --json
 
 until there are **no errors**. Read the warnings; fix the ones that a viewer would see (overflow, unreadable text, dead stretches).
 
+**Fill the frame with the product.** The real UI is the hero, so it is big: in 9:16 the phone screen is at least 80 % of the frame width, in 16:9 at least 55 % of the height. When the line talks about one part of the screen (a card, a button, a story box), push in on it or crop to it rather than showing the whole phone small. No empty band bigger than about 15 % of the frame outside the end card (verify's `empty-area` and `subject-scale` measure this). Platform safe zones (from HyperFrames' check or `vertical.md`) apply to **text and the call to action only**; the product may run under the platform's buttons. Never shrink the product to make the text fit; shorten the text.
+
+**Big, short headlines.** One headline per shot, at most two lines, at least 2 × `format.min_text_px` (≥ 80 px at 9:16, ≥ 96 px at 16:9), the brand's display face. One or two words of it may carry the accent colour.
+
+**Something happens on every beat that matters.** Each shot has at least one visible action on its highlight beat: the brand signature (ring, underline, stamp) landing on the element the headline names, a simulated tap, a card sliding in, a push-in. Every `highlight`/`confirm` cue in `cues.json` has a visible action at that exact time.
+
 **Make it alive.** The product is shown **in use**, not as a slide: things appear one by one, a tap or swipe is simulated on the real screen, text is typed, a state changes (empty → filled, draft → published). A screenshot that only pans is the weakest shot; at most one per video, and something on it must still happen (a highlight on the beat, a card sliding in). Store screenshots are cropped to the real UI (`crop`) and put in a new, thin frame of the brand's own, never shown with their marketing caption.
 
 **Readable.** Every line meant to be read stays fully visible and settled for at least 0.3 s per word (minimum 1 s), counted from when the whole line is on screen, not from when it starts moving in. Pace comes from motion and cuts, not from pulling text away early.

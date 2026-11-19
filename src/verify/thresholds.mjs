@@ -106,3 +106,23 @@ export const CRITIC_FRAME_TAIL_SECONDS = 1;      // the last second
 export const MOMENTS_MAX = 5;
 export const MOMENT_MIN_GAP_SECONDS = 1;         // two moments closer than this are one
 export const HOOK_SECONDS = 2;
+
+// empty-area / subject-scale (warn only). Measured on the 10 fps 160x90 gray frames of near-empty,
+// background = the frame's most common luma, "near" = within NEAR_EMPTY_LUMA_DELTA, median over the
+// video without the last EMPTY_AREA_IGNORE_TAIL_SECONDS (the end card). Calibration pair, 1080x1920, 20 s:
+//   BAD  (phone about 40 % of the width, bottom third empty): largest empty band 0.300 of the height
+//        (bottom), 0.294 of the width, content coverage 0.134
+//   GOOD (approved reference, fills the frame): largest empty band 0.133 of the height, 0.069 of the
+//        width, content coverage 0.292
+// Thresholds sit at roughly the midpoint, rounded down, so both sides keep a margin.
+export const EMPTY_AREA_LINE_SHARE = 0.98;   // a row/column is empty when this share of its pixels is background
+export const EMPTY_AREA_MAX_SHARE = 0.2;     // largest empty band above this share of height or width warns
+export const SUBJECT_SCALE_MIN_COVERAGE = 0.2; // median share of the frame covered by non-background content below this warns
+export const EMPTY_AREA_IGNORE_TAIL_SECONDS = 5;
+
+// shot boundaries from shots.json: a declared boundary must show a real change between the frames
+// SHOT_CHANGE_FRAMES before and after it (mean absolute luma difference, 0-255, on 160x90 gray).
+// Measured on BAD, whose cuts only change a phone-sized area: 2.4, 2.5, 3.9, 5.9 and 12.0.
+// Two frames of unchanged video differ by 0.02-0.1 (encoder noise), so 1.0 separates them.
+export const SHOT_CHANGE_FRAMES = 2;
+export const SHOT_CHANGE_MIN_DIFF = 1.0;

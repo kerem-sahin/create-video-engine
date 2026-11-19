@@ -351,3 +351,87 @@ test('numbers: script-written text is not reported as checked', async () => {
   assert.equal(r.status, 'warn');
   assert.match(r.message, /scripts/);
 });
+
+// ---- empty-area / subject-scale ----
+test('empty-area and subject-scale: a small box on a flat background warns, a full-frame picture passes', opts, async () => {
+  const small = join(root, `s${n++}.mp4`);
+  ffmpeg(['-f', 'lavfi', '-i', 'color=c=0x203040:s=320x180:r=30:d=8', '-vf', 'drawbox=x=100:y=10:w=100:h=70:color=white:t=fill,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'ultrafast', small]);
+  const a = check((await run(proj({ duration: 8 }), small)).report, 'empty-area');
+  assert.equal(a.status, 'warn', JSON.stringify(a));
+  assert.match(a.message, /% of the height is an empty band at the bottom/);
+  assert.ok(a.data.height.share > 0.5);
+  const sc = check((await run(proj({ duration: 8 }), small)).report, 'subject-scale');
+  assert.equal(sc.status, 'warn', JSON.stringify(sc));
+  assert.ok(sc.data.medianCoverage < 0.2);
+
+  const full = join(root, `f${n++}.mp4`);
+  makeClip(full, { duration: 8, audio: false });
+  const rep = (await run(proj({ duration: 8 }), full)).report;
+  assert.equal(check(rep, 'empty-area').status, 'pass', JSON.stringify(check(rep, 'empty-area')));
+  assert.equal(check(rep, 'subject-scale').status, 'pass', JSON.stringify(check(rep, 'subject-scale')));
+});
+
+test('empty-area: the last 5 s (end card) are not measured', opts, async () => {
+  const file = join(root, `e${n++}.mp4`);
+  const a = ['-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=4', '-f', 'lavfi', '-i', 'color=c=0x203040:s=320x180:r=30:d=6'];
+  ffmpeg([...a, '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0,format=yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', file]);
+  const c = check((await run(proj({ duration: 10 }), file)).report, 'empty-area');
+  assert.equal(c.status, 'pass', JSON.stringify(c));
+  assert.equal(c.data.frames, 50);
+});
+
+// ---- on-beat from shots.json ----
+/** Flat background, a white box that jumps to a new place at each time in `jumps` (a phone-sized change). */
+function boxClip(file, jumps, duration) {
+  const b = [0, ...jumps, duration];
+  const draws = b.slice(0, -1).map((t, i) => `drawbox=x=${20 + i * 80}:y=40:w=70:h=70:color=white:t=fill:enable='between(t,${t},${b[i + 1] - 0.0001})'`);
+  ffmpeg(['-f', 'lavfi', '-i', `color=c=0x203040:s=320x180:r=30:d=${duration}`, '-vf', `${draws.join(',')},format=yuv420p`,
+    '-c:v', 'libx264', '-preset', 'ultrafast', file]);
+  return file;
+}
+const shotsJson = (starts) => JSON.stringify({ shots: starts.map((start) => ({ start })) });
+
+test('on-beat: without detected cuts the shots.json boundaries are checked on the grid and for a visual change', opts, async () => {
+  const p = proj();
+  writeFileSync(join(p, 'cues.json'), JSON.stringify({ bpm: 120, duration: 6 }));
+  writeFileSync(join(p, 'shots.json'), shotsJson([0, 2, 4]));
+  const flat = join(root, `fl${n++}.mp4`);
+  ffmpeg(['-f', 'lavfi', '-i', 'color=c=0x203040:s=320x180:r=30:d=6', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', flat]);
+  const still = check((await run(p, flat)).report, 'on-beat');
+  assert.equal(still.status, 'warn', JSON.stringify(still));
+  assert.match(still.message, /2 of 2 declared shot boundary\(ies\) show no visual change.*: 2s, 4s/);
+  assert.deepEqual(still.data.offGrid, []);
+
+  const moving = check((await run(p, boxClip(join(root, `bx${n++}.mp4`), [2, 4], 6))).report, 'on-beat');
+  assert.equal(moving.status, 'pass', JSON.stringify(moving));
+  assert.ok(moving.data.shotChange.every((x) => x.diff >= 1));
+});
+
+test('on-beat: a declared boundary 3 frames off the grid warns; no cues, no cuts and no shots still skips', opts, async () => {
+  const p = proj();
+  writeFileSync(join(p, 'cues.json'), JSON.stringify({ bpm: 120, duration: 6 }));
+  writeFileSync(join(p, 'shots.json'), shotsJson([0, 2.1]));
+  const c = check((await run(p, boxClip(join(root, `bx${n++}.mp4`), [2.1], 6))).report, 'on-beat');
+  assert.equal(c.status, 'warn', JSON.stringify(c));
+  assert.match(c.message, /2\.1s/);
+  assert.deepEqual(c.data.offGrid, [2.1]);
+
+  const q = proj();
+  writeFileSync(join(q, 'cues.json'), JSON.stringify({ bpm: 120, duration: 6 }));
+  const flat = join(root, `fl${n++}.mp4`);
+  ffmpeg(['-f', 'lavfi', '-i', 'color=c=0x203040:s=320x180:r=30:d=6', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', flat]);
+  assert.equal(check((await run(q, flat)).report, 'on-beat').status, 'skipped');
+});
+
+// ---- SOUND list ----
+test('soundCues: a scored project lists each scored cue instead of the track', async () => {
+  const { listSoundCues } = await import('../src/verify/project.mjs');
+  const d = proj();
+  writeFileSync(join(d, 'index.html'), '<audio id="music" src="assets/music/track.wav" data-start="0" data-duration="6"></audio><audio src="assets/sfx/pop.wav" data-start="1" data-volume="0.5"></audio>');
+  mkdirSync(join(d, 'assets', 'music'), { recursive: true });
+  writeFileSync(join(d, 'assets', 'music', 'score.json'), JSON.stringify({ bpm: 120, cues: [{ kind: 'cut', beat: 4, time: 2 }, { kind: 'end', beat: 8, time: 4 }] }));
+  const cues = listSoundCues(d, null);
+  assert.deepEqual(cues.map((c) => [c.start, c.kind ?? null, c.beat ?? null]), [[1, null, null], [2, 'cut', 4], [4, 'end', 8]]);
+  assert.ok(!cues.some((c) => c.src.endsWith('track.wav')));
+});

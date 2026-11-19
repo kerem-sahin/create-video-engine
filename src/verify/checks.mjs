@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { detectCuts, motionEnergy } from '../refs/analyze.mjs';
 import * as T from './thresholds.mjs';
 import {
-  checkNumbers, checkOnBeat, checkPoster, checkStillness, checkVariety, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
+  checkEmptyArea, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
 } from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 
@@ -45,6 +45,7 @@ async function contentCoverage(mp4) {
   const n = Math.floor(buf.length / size);
   if (!n) return { ok: false, error: text(r.stderr).trim().split('\n').pop() || 'no frames decoded' };
   const cov = [];
+  const bands = [];
   for (let k = 0; k < n; k++) {
     const hist = new Array(256).fill(0);
     const off = k * size;
@@ -54,8 +55,35 @@ async function contentCoverage(mp4) {
     let diff = 0;
     for (let v = 0; v < 256; v++) if (Math.abs(v - bg) > T.NEAR_EMPTY_LUMA_DELTA) diff += hist[v];
     cov.push(diff / size);
+    // empty bands: full-width rows / full-height columns that are almost all background
+    const colNear = new Array(W).fill(0);
+    const rowEmpty = [];
+    for (let y = 0; y < H; y++) {
+      let c = 0;
+      for (let x = 0; x < W; x++) {
+        if (Math.abs(buf[off + y * W + x] - bg) <= T.NEAR_EMPTY_LUMA_DELTA) { c++; colNear[x]++; }
+      }
+      rowEmpty.push(c / W >= T.EMPTY_AREA_LINE_SHARE);
+    }
+    bands.push({ rows: largestRun(rowEmpty), cols: largestRun(colNear.map((c) => c / H >= T.EMPTY_AREA_LINE_SHARE)) });
   }
-  return { ok: true, coverage: cov };
+  return { ok: true, coverage: cov, bands };
+}
+
+/** Longest run of true values: share of the line count and where it sits (start/end edge or the middle). */
+export function largestRun(flags) {
+  let best = { len: 0, start: 0 };
+  let start = 0;
+  let len = 0;
+  flags.forEach((f, i) => {
+    if (!f) { len = 0; return; }
+    if (len === 0) start = i;
+    len++;
+    if (len > best.len) best = { len, start };
+  });
+  const atStart = best.len > 0 && best.start === 0;
+  const atEnd = best.len > 0 && best.start + best.len === flags.length;
+  return { share: best.len / flags.length, at: atStart && atEnd ? 'all' : atStart ? 'start' : atEnd ? 'end' : 'middle' };
 }
 
 const isBlank = (f) => f.ymax - f.ymin <= T.UNIFORM_LUMA_RANGE || f.ymax <= T.NEAR_BLACK_YMAX;
@@ -326,8 +354,13 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     const { status, message, ...extra } = res;
     add(id, status, message, extra);
   };
-  const onBeat = checkOnBeat({ plan, cuts, fps: probe.fps || T.DEFAULT_FPS });
+  const fps = probe.fps || T.DEFAULT_FPS;
+  const shots = readShotBoundaries(project);
+  const change = shots.ok && shots.boundaries.length ? await shotBoundaryChange(mp4, shots.boundaries, fps) : null;
+  const onBeat = checkOnBeat({ plan, cuts, fps, shots, change });
   addResult('on-beat', onBeat);
+  addResult('empty-area', checkEmptyArea({ cover, duration: dur, landscape: probe.width > probe.height }));
+  addResult('subject-scale', checkSubjectScale({ cover, duration: dur }));
   addResult('variety', checkVariety({ project }));
   addResult('stillness', checkStillness({ motion, duration: dur }));
   addResult('poster', await checkPoster({ mp4, project }));

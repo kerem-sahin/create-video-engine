@@ -113,7 +113,7 @@ npx hyperframes check brands/<slug>/style-frame --json
 npx hyperframes snapshot brands/<slug>/style-frame --at 2 -o brands/<slug>/style-frame/snapshots
 ```
 
-Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
+The style frame follows the same layout rules as a video (`make` §5): the product fills the frame (9:16: phone screen ≥ 80 % of the width), the headline is at least 2 × `format.min_text_px`, no empty band bigger than about 15 % of the frame. A small product in a big empty frame is the most common failure; it is not a style. Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
 
 ## 8. Finish
 
