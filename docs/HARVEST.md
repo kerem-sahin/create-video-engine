@@ -1,0 +1,37 @@
+# Harvest — every researched idea and what happened to it
+
+*Started 19 November 2026 (requirement G6). Answers "did we take it?" for every idea found while researching other video repos. A new idea is added here first, before any code.*
+
+Status: **taken** (in the system and tested) · **building** (stage 1 work in progress) · **planned** (later stage, with requirement ID) · **link-only** (licence forbids copying; idea reimplemented or just linked) · **rejected** (with reason).
+
+Rule for all rows: from MIT/Apache repos we take ideas and write our own code unless a row says "copied" (none do so far). From non-commercial repos (onetake PolyForm NC, lemo-opuscar style texts CC BY-NC) nothing is copied, not code and not text.
+
+| # | Idea | Source | Licence | Status | Where in our system | Req |
+|---|---|---|---|---|---|---|
+| 1 | Music composed with the edit: BPM first, cuts on beats, chord progression, in-key cue sounds, one reverb | brag-slim `audio.py` | MIT | taken | `music --score`, make skill "Sound" | D2, D3, C7 |
+| 2 | Brand instrument palette | brag-slim (one instrument per video) | MIT | taken | `STYLE.md` `sound.palette`; scorer palettes | D4 |
+| 3 | Poster frame baked into frame 0 (platform thumbnail is a designed still) | brag | MIT | building | verify `poster` check + make skill rule | C12 |
+| 4 | Measure that cuts really land on beats | follows from 1 | — | building | verify `on-beat` check | C7 |
+| 5 | Don't repeat the theme/structure of the last videos | saas-motion-kit (last 5 videos) | MIT | building | `ledger.json` + verify `variety` check | C8, F6 |
+| 6 | Spring motion and settle instead of linear eases | product-launch-motion | MIT | building | motion helper copied into each video project | C9 |
+| 7 | Continuity: one element carries across a cut, so scenes aren't separate slides | onetake | PolyForm NC | building (idea only, own code) | motion helper `carry()` + make skill rule | C10 |
+| 8 | Continuity checks can pass a slideshow (onetake issue #6) — measure stillness, not just identical frames | onetake issue | — | building | verify `stillness` (motion energy) | C11, E7 |
+| 9 | Every number on screen must appear in the brief | open-edit | MIT | building | verify `numbers` check | C13, E9 |
+| 10 | Give the human 5 exact moments to watch/listen to | Barty-Bart | MIT | building | verify output `MOMENTS` list | E10 |
+| 11 | Fresh-eyes critic that sees only frames + brief + style ("Gauntlet") | motion-video-kit | MIT | taken; readable frames building | verify skill step 2; per-shot frames | E6 |
+| 12 | Text reading time (chars/15 + 1.5 s) | open-edit, motion-video-kit | MIT | planned | verify | E8 |
+| 13 | Loudness target in LUFS | lemo-opuscar, motion-video-kit | MIT code | taken; short-term cap building | verify `loudness` | D6 |
+| 14 | Inventory before questions (read the repo/site before asking) | herk-edit-kit | MIT | taken | setup skill §1 | B1 |
+| 15 | UI colour sampling from screenshots | claude-motion-design | MIT | taken | setup skill | B3 |
+| 16 | Style kept and switchable per brand | lemo-opuscar | MIT code / CC BY-NC texts | link-only (idea is common; no texts copied) | `brands/<b>/taste/STYLE.md` | B, F |
+| 17 | Learning taste from feedback | none found — our own | — | taken | learn skill | F1–F5 |
+| 18 | Crop store screenshots to the real UI | own need (SweetSpot test) | — | building | `crop` command | B7 |
+| 19 | Parts catalog: vetted pieces the person copies and owns (shadcn model) | shadcn/ui pattern; HyperFrames registry | MIT / Apache | building (card format), planned (selection) | `catalog/` | G1–G5, B11 |
+| 20 | Brand-owned templates (approved scenes become variable blocks) to cut tokens | own idea; HyperFrames `--variables` | Apache | planned | stage 3+ | H2 |
+| 21 | Run in other agents (Codex, Cursor, Antigravity) | brag issues #1 #4 #14 #33 #38 | — | planned | AGENTS.md, stage 6 | A4 |
+| 22 | Token cost shown before the first video | brag issue #35 | — | planned | `estimate` | A5 |
+| 23 | Text-to-music models (MusicGen) | — | CC-BY-NC weights | rejected (licence) | — | D1 |
+| 24 | Stock music search as default | Openverse | CC0 / CC BY tracks | rejected as default (can't follow cuts; Kerem rejected the result); kept as `--source openverse` | `music` | D2 |
+| 25 | Trailer sounds (boom, whoosh, riser) | many repos | — | rejected (Kerem: irrelevant sounds) | `never` rule | D5 |
+| 26 | Talking-head lane: transcript, silence cut, branded captions, cards | Avenox video audience; opus-video-skills | MIT | planned | stage 5 | I2 |
+| 27 | No personal data / other users' photos in videos | SweetSpot test instruction | — | building | setup + make skills | J4 |
