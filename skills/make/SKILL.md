@@ -103,7 +103,7 @@ until there are **no errors**. Read the warnings; fix the ones that a viewer wou
 
 ### Motion
 
-If `parts/cve-motion/` is installed, copy `parts/cve-motion/cve-motion.js` to `<dir>/assets/` and load it before the composition script (`<script src="assets/cve-motion.js">`; its README and example show a working two-scene build). It gives `window.CVE`: `CVE.ease.snappy | soft | settle` (springs), `CVE.settleIn(tl, el, at)` and `CVE.carry(tl, fromEl, toEl, at, duration)`.
+If `parts/cve-motion/` is installed, copy `parts/cve-motion/cve-motion.js` to `<dir>/assets/` and load it before the composition script (`<script src="assets/cve-motion.js">`; `parts/cve-motion/README.md` explains it). It gives `window.CVE`: `CVE.ease.snappy | soft | settle` (springs), `CVE.settleIn(tl, el, at)` and `CVE.carry(tl, fromEl, toEl, at, duration)`.
 
 - Use the `CVE` ease named in `STYLE.md` `motion.spring` for everything that enters. Never `linear` or `none` for entering elements; linear stays for rotation, progress and constant speed.
 - Every scene change has a continuity link: an element carried across the cut, or a colour or shape that sits in the same place on both sides. Name it in the SHOTS column "transition out". A hard cut is still allowed; say so there. How to carry (`CVE.carry`) is in the lane's recipe.
