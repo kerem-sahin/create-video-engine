@@ -333,3 +333,21 @@ test('report carries moments and the human output has a MOMENTS block', opts, as
   assert.equal(report.moments[0].t, 0);
   assert.ok(report.moments.every((x) => typeof x.why === 'string' && x.why));
 });
+
+test('numbers: 0.500 is a decimal, not 500', async () => {
+  const { extractNumbers } = await import('../src/verify/extra.mjs');
+  assert.deepEqual(extractNumbers('0.500 1.200 4,8').map((x) => x.key), ['0.5', '1200', '4.8']);
+});
+
+test('numbers: script-written text is not reported as checked', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const { checkNumbers } = await import('../src/verify/extra.mjs');
+  const d = mkdtempSync(j(tmpdir(), 'cve-num-'));
+  writeFileSync(j(d, 'BRIEF.md'), 'Rating 4.8');
+  writeFileSync(j(d, 'index.html'), '<div>4,8</div><script>document.querySelector("#n").textContent = "99";</script>');
+  const r = checkNumbers({ project: d });
+  assert.equal(r.status, 'warn');
+  assert.match(r.message, /scripts/);
+});

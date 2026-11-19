@@ -61,7 +61,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | B4 | Ürünün kendi davranışından imza | SweetSpot "YAYINDA", Plainday alt çizgi | ✅ |
 | B5 | Ürünün kendi sesini koddan bulur, tahmin etmez | SweetSpot zil | ✅ kural var (bir kez kaçırıldı, düzeltildi) |
 | B6 | Sistem fontlarına açık lisanslı karşılık + Türkçe glif | SF → Roboto vb. | ✅ |
-| B7 | Mağaza görsellerinden arayüz kırpma | çerçeve/başlık temiz kırpılır | ⚠️ kural var, aracı yok (ajan elle kırpıyor) |
+| B7 | Mağaza görsellerinden arayüz kırpma | çerçeve/başlık temiz kırpılır | ✅ `crop --auto` (6 gerçek mağaza görselinde doğru; tam ekran görselde dokunmaz) |
 | B8 | Referans videodan dilbilgisi (ritim, kesim) | `refs` | ✅ |
 | B9 | Kişiye dosya değil özet gösterilir | renk/font/ritim/yasak/imza özeti | ✅ |
 | B10 | Stil karesi onayı | tek kare, en fazla 2 tur | ✅ kural, ⚠️ kişiyle denenmedi |
@@ -76,13 +76,13 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | C4 | Gerçek ürün arayüzü, uydurma yok | | ✅ |
 | C5 | Telefonda okunur yazı (16:9 ≥48 px, 9:16 ≥40 px) | ölçülür | ⚠️ kural var, ölçülmüyor |
 | C6 | Boş geçiş karesi yok | `near-empty` | ✅ |
-| C7 | **Ritim önce:** geçişler vuruşta | sahne başları vuruş katı | ✅ kural, ⚠️ yeni yöntemle video üretilmedi |
-| C8 | **Geçiş çeşitliliği:** aynı geçiş art arda yok, son videoları tekrar etmez | ledger + ölçüm | ⚠️ skill'de yazılı, ölçülmüyor (saas-motion-kit fikri) |
-| C9 | **Doğal hareket:** yay (spring) ve oturma; robotik lineer yok | hareket kütüphanesi | ❌ (product-launch-motion fikri) |
-| C10 | **Süreklilik:** sahneler kopuk slayt gibi değil, bir öğe bir sonrakine taşınır | süreklilik ölçümü | ❌ (onetake fikri; kodu ticari kapalı, fikir bizim kodumuzla) |
-| C11 | Durgun uzun tutuş yok (5 sn hiç kıpırdamayan harita) | hareket enerjisi ölçümü | ⚠️ `frozen-stretch` yakalamıyor (hafif kayma) |
-| C12 | Kapak karesi 0. kareye gömülü | platform küçük resmi doğru | ❌ (brag fikri) |
-| C13 | Ekrandaki her rakam brief'te var | rakam listesi karşılaştırılır | ❌ (open-edit fikri) |
+| C7 | **Ritim önce:** geçişler vuruşta | sahne başları vuruş katı | ✅ kural + `on-beat` ölçümü, ⚠️ yeni yöntemle video üretilmedi |
+| C8 | **Geçiş çeşitliliği:** aynı geçiş art arda yok, son videoları tekrar etmez | ledger + ölçüm | ✅ `shots.json` + `variety` ölçümü |
+| C9 | **Doğal hareket:** yay (spring) ve oturma; robotik lineer yok | hareket kütüphanesi | ✅ `parts/motion/cve-motion.js` (deterministik, testli) |
+| C10 | **Süreklilik:** sahneler kopuk slayt gibi değil, bir öğe bir sonrakine taşınır | süreklilik ölçümü | ✅ `CVE.carry` + make kuralı; ⚠️ ölçümü yok, alt-kompozisyonlar arasında çalışmaz |
+| C11 | Durgun uzun tutuş yok (5 sn hiç kıpırdamayan harita) | hareket enerjisi ölçümü | ✅ `stillness` (SweetSpot v2'deki kayan haritayı yakaladı) |
+| C12 | Kapak karesi 0. kareye gömülü | platform küçük resmi doğru | ✅ `poster` ölçümü + make kuralı |
+| C13 | Ekrandaki her rakam brief'te var | rakam listesi karşılaştırılır | ✅ `numbers` (ekran metni ↔ BRIEF.md) |
 | C14 | Dikey/yatay/kare formatlar | 9:16 ve 16:9 denendi | ✅ |
 
 ### D. Ses
@@ -93,7 +93,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | D3 | Efektler müziğin içinde, aynı tonda, aynı odada | score cue'ları | ✅ araç |
 | D4 | Marka enstrümanı; iki marka aynı sesi paylaşmaz | palette | ✅ araç |
 | D5 | Fragman sesleri yasak (bas darbesi, whoosh) | | ✅ |
-| D6 | Seviye: müzikli −16…−12 LUFS, tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ⚠️ seyrek seste tavan eksik |
+| D6 | Seviye: müzikli −16…−12 LUFS, tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ✅ kısa süreli tavan −9 LUFS (SweetSpot v1'in −5,9'unu yakaladı) |
 | D7 | Kalite çıtası: brag'in müziğine kulakta yetişir | Kerem dinler | ❌ beklemede |
 
 ### E. Kontrol (verify) — "ölçülmemiş başarı yok"
@@ -104,11 +104,11 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | E3 | Ses var mı, seviye | ✅ |
 | E4 | Atlanan kontrol "geçti" sayılmaz | ✅ (denetçi açığı kapatıldı) |
 | E5 | Ses listesi (eleştirmen duyamaz, okur) | ✅ |
-| E6 | Taze göz eleştirmen alt ajan, okunur kareler | ⚠️ kontak tablo küçük |
-| E7 | Hareket enerjisi (durgunluk) | ❌ (C11) |
+| E6 | Taze göz eleştirmen alt ajan, okunur kareler | ✅ sahne başına 960 px kare |
+| E7 | Hareket enerjisi (durgunluk) | ✅ (C11) |
 | E8 | Yazı boyutu ve okuma süresi | ⚠️ HyperFrames kısmen |
-| E9 | Rakam kontrolü | ❌ (C13) |
-| E10 | İnsana "şu 5 anı dinle/izle" listesi | ❌ (Barty-Bart fikri) |
+| E9 | Rakam kontrolü | ✅ (C13) |
+| E10 | İnsana "şu 5 anı dinle/izle" listesi | ✅ `MOMENTS` |
 | E11 | Teslim notu: dosya, kontroller, atıf, paylaşım metni | ⚠️ kısmen |
 
 ### F. Öğrenme (learn)
@@ -119,17 +119,17 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | F3 | Onaysız değişiklik yok, kayıt (CHANGES) | ✅ |
 | F4 | Yeniden üretim ve düzeltme sayısı ölçümü | ✅ (PlainParse 2→0, SweetSpot 1→0) |
 | F5 | Ses/müzik geri bildirimi kurala dönüşür | ✅ |
-| F6 | Ledger ile tekrar önleme (kodla) | ⚠️ (C8) |
+| F6 | Ledger ile tekrar önleme (kodla) | ✅ (C8) |
 
 ### G. Katalog (parçalar) — "kendi sistemini kurmak" burada
 | ID | Şart | Durum |
 |---|---|---|
-| G1 | Parça kartı formatı: ne işe yarar, kaynak, lisans, doğrulandığı sürüm, örnek | ❌ |
+| G1 | Parça kartı formatı: ne işe yarar, kaynak, lisans, doğrulandığı sürüm, örnek | ✅ `catalog/` + `catalog check` (8 kart) |
 | G2 | Parça türleri: sahne blokları (HyperFrames kayıt formatı), hareket, kontrol, ses paleti | ❌ |
 | G3 | setup ihtiyaca göre parça seçer ve stüdyoya kurar | ❌ |
-| G4 | Lisansı kapalı repolar yalnız bağlantı + uyarı | ⚠️ (karar var, yapı yok) |
+| G4 | Lisansı kapalı repolar yalnız bağlantı + uyarı | ✅ doğrulayıcı NC lisansta dosyaya izin vermez |
 | G5 | Dışarıdan katkı rehberi + kartı doğrulayan CI | ❌ |
-| G6 | **Toplama listesi:** araştırılan her fikrin durumu takip edilir (`docs/HARVEST.md`) | ❌ |
+| G6 | **Toplama listesi:** araştırılan her fikrin durumu takip edilir (`docs/HARVEST.md`) | ✅ 27 fikir |
 
 ### H. Maliyet
 | ID | Şart | Durum |
@@ -150,7 +150,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | J1 | Lisansı kapalı koddan kopya yok | ✅ |
 | J2 | CC BY atıfı teslim notuna ve paylaşım metnine girer | ⚠️ (müzik yolunda var, teslim notunda zorunlu değil) |
 | J3 | Telemetri yok; HyperFrames beacon kapalı | ✅ |
-| J4 | Kişisel veri/başkasının fotoğrafı kullanılmaz kuralı | ⚠️ (testte talimatla verildi, skill'de yok) |
+| J4 | Kişisel veri/başkasının fotoğrafı kullanılmaz kuralı | ✅ setup + make skill'lerinde |
 | J5 | İndirilen dosyalar güvenilmez veri olarak işlenir | ✅ |
 
 ### K. Bakım
@@ -159,7 +159,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | K1 | `upgrade`: stüdyonun skill'leri yenilenir, zevk dosyaları korunur | ❌ |
 | K2 | Haftalık otomatik test: HyperFrames'in yeni sürümüyle örnek render | ❌ |
 | K3 | Sürüm notları | ❌ |
-| K4 | Testler (şu an 56) her değişiklikte geçer | ✅ |
+| K4 | Testler (şu an 108) her değişiklikte geçer | ✅ |
 
 ### L. Yayın ve dağıtım
 | ID | Şart | Durum |

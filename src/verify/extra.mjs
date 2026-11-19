@@ -239,7 +239,8 @@ function stripMarkup(html) {
 
 function numberKey(tok) {
   let s = tok;
-  if (/^\d{1,3}(?:[.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+  if (/^0[.,]\d+$/.test(s)) s = s.replace(',', '.'); // 0.500 is a decimal, never a thousands group
+  else if (/^\d{1,3}(?:[.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
   else if (/^\d{1,3}(?:[.,]\d{3})+[.,]\d+$/.test(s)) {
     const i = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
     s = `${s.slice(0, i).replace(/[.,]/g, '')}.${s.slice(i + 1)}`;
@@ -279,15 +280,19 @@ export function checkNumbers({ project }) {
       screen.set(x.key, e);
     }
   }
+  // Text written by scripts (textContent/innerHTML/innerText) isn't visible to this reader: never call it checked.
+  const scripted = files.filter((f) => /<script\b[\s\S]*?(?:textContent|innerHTML|innerText)\s*[+]?=/i.test(readFileSync(join(project, f), 'utf8')));
   const missing = [...screen.entries()].filter(([k]) => !inBrief.has(k))
     .map(([k, e]) => ({ number: [...e.raws].join(' / '), key: k, files: [...e.files] }));
-  const data = { files, onScreen: screen.size, inBrief: inBrief.size, notInBrief: missing };
+  const data = { files, onScreen: screen.size, inBrief: inBrief.size, notInBrief: missing, scripted };
+  const scriptNote = scripted.length ? ` Text set by scripts in ${scripted.join(', ')} was not read; check those numbers against BRIEF.md by hand.` : '';
+  if (scripted.length && !missing.length) return { status: 'warn', message: `${screen.size} number(s) in static text match BRIEF.md.${scriptNote}`, data };
   if (!screen.size) return { status: 'pass', message: `no numbers in the visible text of ${files.length} file(s)`, data };
   if (!missing.length) return { status: 'pass', message: `all ${screen.size} on-screen number(s) appear in BRIEF.md`, data };
   const list = missing.slice(0, 12).map((m) => `${m.number} (${m.files.join(', ')})`).join('; ');
   return {
     status: 'warn',
-    message: `${missing.length} on-screen number(s) not found in BRIEF.md: ${list}${missing.length > 12 ? `; +${missing.length - 12} more` : ''}. Every number shown must come from the brief.`,
+    message: `${missing.length} on-screen number(s) not found in BRIEF.md: ${list}${missing.length > 12 ? `; +${missing.length - 12} more` : ''}. Every number shown must come from the brief.${scriptNote}`,
     data,
   };
 }

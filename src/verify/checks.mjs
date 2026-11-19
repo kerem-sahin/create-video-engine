@@ -300,7 +300,8 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     if (sparse) {
       if (loud.truePeak < T.SPARSE_TRUE_PEAK_MIN_DBTP) issues.push(`effects too quiet: true peak ${fmtN(loud.truePeak)} dBTP below ${T.SPARSE_TRUE_PEAK_MIN_DBTP}`);
       else if (loud.truePeak > T.SPARSE_TRUE_PEAK_MAX_DBTP) issues.push(`may clip: true peak ${fmtN(loud.truePeak)} dBTP above ${T.SPARSE_TRUE_PEAK_MAX_DBTP}`);
-      if (loud.shortTermMax !== null && loud.shortTermMax > T.SPARSE_SHORT_TERM_MAX_LUFS) {
+      if (loud.shortTermMax === null) issues.push('short-term loudness could not be read from ffmpeg output, so the sparse loudness cap was not checked');
+      else if (loud.shortTermMax > T.SPARSE_SHORT_TERM_MAX_LUFS) {
         issues.push(`too loud for sparse effects: short-term loudness reaches ${loud.shortTermMax} LUFS at ${fmtT(loud.shortTermAt)}, above ${T.SPARSE_SHORT_TERM_MAX_LUFS}`);
       }
     } else {

@@ -26,6 +26,8 @@ Ask in **one** message, each item with your best guess so the person can say "ye
 
 Write the answers to `<dir>/BRIEF.md`.
 
+Use only the product's own material. No personal data, no real users' names, photos or content, nothing showing other people, unless the person gives it to you for this video. Sample data in screenshots must be clearly fake or the person's own; if a screenshot shows someone else's data, crop it out or ask for another.
+
 ## 2. Three stories, the person picks
 
 Write three different storylines, three to five lines each, in the brand's voice. They must differ in **structure**, not only in wording: e.g. problem → product → proof; one continuous product walk-through; a single bold claim proven three ways.
@@ -56,6 +58,16 @@ Write `<dir>/SPEC.md` (HyperFrames' `references/spec.md` format) before any scen
 
 - **SOUND**: BPM, bars, and the cue list — beat, time, the visible action, the cue kind (from `STYLE.md` `sound`).
 - **TYPE**: every on-screen text ≥ `format.min_text_px` (default 48 px at 16:9). Small labels may go to 32 px only if they are decoration, not information.
+
+- **POSTER**: frame 0 is the platform thumbnail. It is a designed still: the product and the hook line are fully on screen at t = 0 (entrances start from their final pose or later, not from empty). verify's `poster` check measures it.
+
+Also write `<dir>/shots.json` from the SHOTS table, the transitions and structure in the same words you will use in the ledger:
+
+```json
+{ "shots": [ { "start": 0, "end": 2.5, "transition_out": "hard cut" }, { "start": 2.5, "end": 6, "transition_out": "carry: map pin" }, { "start": 6, "end": 9 } ],
+  "structure": [ "hook: map on frame 0", "capture screen", "end card" ] }
+```
+ verify's `variety` check compares it with the ledger, and `on-beat` checks the cuts against `cues.json`.
 
 Every adjective in the spec becomes a number. If a value isn't in `STYLE.md`, write `chosen:` next to it so `learn` can confirm or reject it later.
 
