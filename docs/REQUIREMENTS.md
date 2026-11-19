@@ -137,9 +137,9 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 |---|---|---|
 | G1 | Parça kartı formatı: ne işe yarar, kaynak, lisans, doğrulandığı sürüm, örnek | ✅ `catalog/` + `catalog check` (8 kart) |
 | G2 | Parça türleri: sahne blokları (HyperFrames kayıt formatı), hareket, kontrol, ses paleti | ❌ |
-| G3 | setup ihtiyaca göre parça seçer ve stüdyoya kurar (K0) | ❌ |
-| G7 | **Gerçek toplama:** araştırılan 22 repo + HyperFrames blokları tek tek: kurulabilir parça / yalnız fikir / alınamaz; her biri kartlı | ❌ |
-| G8 | `add <parça>` / `remove`: sonradan parça ekleme, kartı ve atfı ile | ❌ |
+| G3 | setup ihtiyaca göre parça seçer ve stüdyoya kurar (K0) | ✅ K0 geçti: 2 temiz kurulum (talking-head / product-launch) farklı parçalar kurdu, ikisi de verify'dan geçen video üretti |
+| G7 | **Gerçek toplama:** araştırılan 22 repo + HyperFrames blokları tek tek: kurulabilir parça / yalnız fikir / alınamaz; her biri kartlı | ✅ 106 taslak kart (`catalog-drafts/`); 16 parça kataloğa girdi |
+| G8 | `add <parça>` / `remove`: sonradan parça ekleme, kartı ve atfı ile | ✅ (denetçi bulguları düzeltildi) |
 | G4 | Lisansı kapalı repolar yalnız bağlantı + uyarı | ✅ doğrulayıcı NC lisansta dosyaya izin vermez |
 | G5 | Dışarıdan katkı rehberi + kartı doğrulayan CI | ❌ |
 | G6 | **Toplama listesi:** araştırılan her fikrin durumu takip edilir (`docs/HARVEST.md`) | ✅ 27 fikir |
@@ -159,7 +159,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | I3 | Anlatım / motion grafik (ürün ekranı yok: şema, rakam, hareketli yazı) | Fiziyoo, yalnız örnek veri | evet | ❌ |
 | I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) — Mert | subitz | evet (19 Kasım kararı) | ❌ |
 | I5 | Nasıl yapılır (ekran kaydı) | Plainday | sonra | ❌ |
-| I6 | `make` skill'i hat-bağımsız çekirdek + hat tarifi olarak bölünür (bugünkü make = I1 tarifi) | 3 hatta aynı çekirdek | evet | ❌ |
+| I6 | `make` skill'i hat-bağımsız çekirdek + hat tarifi olarak bölünür (bugünkü make = I1 tarifi) | 3 hatta aynı çekirdek | evet | ✅ |
 
 ### J. Hukuk ve güvenlik
 | ID | Şart | Durum |

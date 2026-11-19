@@ -48,6 +48,7 @@ Her aşama sonunda Kerem'e tek tablo: **"Ayşe / Kerem / Mert bugün sistemi kul
 | Tarih | Ayşe | Kerem | Mert |
 |---|---|---|---|
 | 19 Kasım | ❌ konuşma videosu hattı yok | ✅ tanıtım videosu (brag ayarında) · ❌ anlatım | ❌ fotoğraf hattı yok |
+| 19 Kasım akşam | ⚠️ hat kuruluyor ve çalışıyor (temiz ajan: 50→41 sn ders + 17,5 sn kesit, verify geçti) — yalnız sentetik kayıtla; gerçek çekim bekleniyor | ✅ tanıtım hattı, temiz ajanla 2 markada (SweetSpot, Plainday) | ⚠️ tarif yazıldı, malzeme yok (subitz klasörü bulunamadı) |
 
 ## Neden bu sayfa var
 
