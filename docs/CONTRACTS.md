@@ -22,7 +22,10 @@ create-video-engine/
 │   ├── doctor.mjs          export async function runDoctor(argv) → exit code
 │   ├── init.mjs            export async function runInit(argv)  → exit code
 │   ├── verify/index.mjs    export async function runVerify(argv) → exit code
-│   └── refs/index.mjs      export async function runRefs(argv)  → exit code
+│   ├── refs/index.mjs      export async function runRefs(argv)  → exit code
+│   ├── crop/index.mjs      export async function runCrop(argv)  → exit code
+│   └── catalog/index.mjs   export async function runCatalog(argv) → exit code
+├── catalog/                parts catalog: catalog/<kind>/<id>/part.json (see catalog/README.md)
 ├── skills/                 our agent skills (SKILL.md + assets), copied into studios by init
 │   ├── setup/  make/  verify/  learn/
 ├── templates/studio/       files copied verbatim into a new studio
@@ -39,6 +42,8 @@ CLI surface (`npx create-video-engine <command>`):
 | `verify <video-project-dir> [--mp4 <file>] [--json] [--no-hf-check]` | layers 1–2 of verification |
 | `refs <video-file> --out <dir> [--json]` | analyse a reference video into grammar notes |
 | `music --score <cues.json> --out <video-project-dir> [--json]` (or `--mood … --duration …` for a bed without cues) | score music to the edit's beat grid (§6) |
+| `crop <image> --out <file.png> [--auto] [--rect x,y,w,h] [--status-bar] [--json]` | crop a store screenshot to the real app screen (no caption, no device frame); `--auto` exits 1 when no confident rectangle is found, and leaves an already full-bleed image unchanged |
+| `catalog check [--dir <d>] [--json]` · `catalog list` | validate the parts cards (exit 1 on invalid cards) · print id, kind, title |
 | `--help`, `--version` | |
 
 Exit codes for every command: `0` ok · `1` checks ran and found errors · `2` could not run / something skipped that was required · `64` bad usage.
