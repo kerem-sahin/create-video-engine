@@ -6,6 +6,6 @@
   "license": "MIT",
   "bin": { "create-video-engine": "bin/cli.mjs" },
   "engines": { "node": ">=22" },
-  "files": ["bin", "src", "skills", "templates", "docs", "README.md"],
+  "files": ["bin", "src", "skills", "templates", "catalog", "docs", "README.md"],
   "scripts": { "test": "node --test tests/*.test.mjs" }
 }

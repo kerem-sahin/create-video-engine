@@ -1,0 +1,13 @@
+{
+  "id": "refs-analyzer",
+  "kind": "tool",
+  "title": "Reference video analyzer",
+  "what_it_does": "Measures a reference video (cuts, shot lengths, palette, motion energy) and writes analysis.json, GRAMMAR.md and a contact sheet.",
+  "when_to_use": "In setup, for each video the person loves or dislikes: take its grammar (rhythm, cut rate), never its content, logo or exact palette.",
+  "source": { "repo": "create-video-engine", "url": "https://github.com/OWNER/create-video-engine", "licence": "own", "how": "own code" },
+  "verified_with": { "hyperframes": "0.9.67", "date": "2026-11-19" },
+  "files": ["src/refs/index.mjs", "src/refs/analyze.mjs", "src/refs/grammar.mjs", "src/refs/constants.mjs"],
+  "example": null,
+  "requirements": ["B8"],
+  "notes": "The source url is a placeholder (OWNER) until the repository is published."
+}

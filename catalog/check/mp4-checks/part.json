@@ -1,0 +1,13 @@
+{
+  "id": "mp4-checks",
+  "kind": "check",
+  "title": "MP4 checks (the verify measurements)",
+  "what_it_does": "Measures the rendered file: duration and frame rate, first frame, blank or frozen frames, audio presence and loudness; a check that could not run is reported as skipped, never as passed.",
+  "when_to_use": "Before every delivery. The verify skill runs it and reads the report; do not call a video done without it.",
+  "source": { "repo": "create-video-engine (loudness idea from lemo-opuscar and motion-video-kit, MIT)", "url": "https://github.com/OWNER/create-video-engine", "licence": "own", "how": "own code" },
+  "verified_with": { "hyperframes": "0.9.67", "date": "2026-11-19" },
+  "files": ["src/verify/checks.mjs", "src/verify/thresholds.mjs", "src/verify/util.mjs", "src/verify/index.mjs"],
+  "example": null,
+  "requirements": ["E2", "E3", "E4", "E5", "D6"],
+  "notes": "One card for the whole group: the checks share one report and one set of thresholds, so they are installed together."
+}

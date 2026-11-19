@@ -17,6 +17,9 @@ Commands:
                                                     compose music + cue sounds on the edit's beat grid
   music --mood "<words>" --duration <s> --out <dir> [--bpm <n>] [--source openverse] [--json]
                                                     score without cues, or find a CC0/CC BY track
+  crop <image> --out <file.png> [--auto] [--rect x,y,w,h] [--status-bar] [--json]
+                                                    crop a store screenshot to the real app screen
+  catalog check|list [--dir <catalog-dir>] [--json] validate or list the parts catalog
 
   --help, --version
 
@@ -28,6 +31,8 @@ const COMMANDS = {
   verify: ['../src/verify/index.mjs', 'runVerify'],
   refs: ['../src/refs/index.mjs', 'runRefs'],
   music: ['../src/music/index.mjs', 'runMusic'],
+  crop: ['../src/crop/index.mjs', 'runCrop'],
+  catalog: ['../src/catalog/index.mjs', 'runCatalog'],
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
