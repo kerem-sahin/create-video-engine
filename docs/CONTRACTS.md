@@ -24,8 +24,9 @@ create-video-engine/
 │   ├── verify/index.mjs    export async function runVerify(argv) → exit code
 │   ├── refs/index.mjs      export async function runRefs(argv)  → exit code
 │   ├── crop/index.mjs      export async function runCrop(argv)  → exit code
-│   └── catalog/index.mjs   export async function runCatalog(argv) → exit code
-├── catalog/                parts catalog: catalog/<kind>/<id>/part.json (see catalog/README.md)
+│   ├── catalog/index.mjs   export async function runCatalog(argv) → exit code
+│   └── add/index.mjs       export async function runAdd(argv), runRemove(argv) → exit code (format: docs/PARTS-FORMAT.md)
+├── catalog/                parts catalog: catalog/<kind>/<id>/part.json and catalog/lanes/<id>/lane.json (see catalog/README.md)
 ├── skills/                 our agent skills (SKILL.md + assets), copied into studios by init
 │   ├── setup/  make/  verify/  learn/
 ├── templates/studio/       files copied verbatim into a new studio
@@ -43,7 +44,10 @@ CLI surface (`npx create-video-engine <command>`):
 | `refs <video-file> --out <dir> [--json]` | analyse a reference video into grammar notes |
 | `music --score <cues.json> --out <video-project-dir> [--json]` (or `--mood … --duration …` for a bed without cues) | score music to the edit's beat grid (§6) |
 | `crop <image> --out <file.png> [--auto] [--rect x,y,w,h] [--status-bar] [--json]` | crop a store screenshot to the real app screen (no caption, no device frame); `--auto` exits 1 when no confident rectangle is found, and leaves an already full-bleed image unchanged |
-| `catalog check [--dir <d>] [--json]` · `catalog list` | validate the parts cards (exit 1 on invalid cards) · print id, kind, title |
+| `catalog check [--dir <d>] [--json]` | validate the part cards and lanes, schema 2 (exit 1 on invalid cards) |
+| `catalog list [--lane <id>] [--dir <d>] [--json]` | print id, kind, title of the parts, or one lane's parts |
+| `add <part-id>\|lane:<id> [--studio <dir>] [--paid] [--dry-run] [--json] [--catalog <dir>]` | install a catalog part (with its `requires`) or a whole lane into a studio; exit 1 on a refusal (link-only, paid without `--paid`) or a changed file |
+| `remove <part-id>\|lane:<id> [--studio <dir>] [--json] [--catalog <dir>]` | remove an installed part or lane; exit 1 when files were changed or another part requires it |
 | `--help`, `--version` | |
 
 Exit codes for every command: `0` ok · `1` checks ran and found errors · `2` could not run / something skipped that was required · `64` bad usage.
@@ -54,7 +58,7 @@ One person, many brands. Each brand has its own taste.
 
 ```
 <studio>/
-├── studio.json             { "schema":1, "engine":"create-video-engine@<ver>", "hyperframes":"0.9.67", "brands":[] }
+├── studio.json             { "schema":2, "engine":"create-video-engine@<ver>", "hyperframes":"0.9.67", "brands":[], "lanes":[], "paid":false, "parts":[] }  (docs/PARTS-FORMAT.md §3)
 ├── package.json            private; devDependencies { "hyperframes": "0.9.67" } exact; scripts below
 ├── AGENTS.md               entry point for any agent (what this studio is, where skills are, the golden rules)
 ├── CLAUDE.md               single line: @AGENTS.md

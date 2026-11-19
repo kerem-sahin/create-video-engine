@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-const SRC = readFileSync(new URL('../templates/studio/parts/motion/cve-motion.js', import.meta.url), 'utf8');
+const SRC = readFileSync(new URL('../catalog/motion/cve-motion/files/cve-motion.js', import.meta.url), 'utf8');
 function load() {
   const ctx = { window: {} };
   vm.createContext(ctx);

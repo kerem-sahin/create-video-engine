@@ -23,7 +23,10 @@ test('init --no-install creates the studio tree', () => {
   assert.equal(existsSync(join(dir, 'gitignore')), false);
 
   const studio = JSON.parse(readFileSync(join(dir, 'studio.json'), 'utf8'));
-  assert.equal(studio.schema, 1);
+  assert.equal(studio.schema, 2);
+  assert.deepEqual(studio.lanes, []);
+  assert.equal(studio.paid, false);
+  assert.deepEqual(studio.parts, []);
   assert.equal(studio.hyperframes, '0.9.67');
   assert.deepEqual(studio.brands, []);
   assert.match(studio.engine, /^create-video-engine@\d/);
@@ -37,11 +40,11 @@ test('init --no-install creates the studio tree', () => {
   assert.deepEqual(readdirSync(join(dir, 'brands')), []);
 });
 
-test('a fresh studio carries the motion helper', () => {
+test('a fresh studio installs nothing from the catalog', () => {
   const dir = join(tmp(), 'studio');
   assert.equal(cli('init', dir, '--no-install').status, 0);
-  assert.ok(existsSync(join(dir, 'parts', 'motion', 'cve-motion.js')));
-  assert.ok(existsSync(join(dir, 'parts', 'motion', 'example', 'index.html')));
+  assert.equal(existsSync(join(dir, 'parts')), false);
+  assert.equal(existsSync(join(dir, 'NOTICE.md')), false);
 });
 
 test('init refuses a non-empty directory with exit 64', () => {

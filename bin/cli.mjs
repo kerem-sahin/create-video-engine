@@ -19,7 +19,13 @@ Commands:
                                                     score without cues, or find a CC0/CC BY track
   crop <image> --out <file.png> [--auto] [--rect x,y,w,h] [--status-bar] [--json]
                                                     crop a store screenshot to the real app screen
-  catalog check|list [--dir <catalog-dir>] [--json] validate or list the parts catalog
+  catalog check [--dir <catalog-dir>] [--json]      validate the parts catalog
+  catalog list [--lane <id>] [--dir <catalog-dir>] [--json]
+                                                    list parts (optionally one lane's)
+  add <part-id>|lane:<id> [--studio <dir>] [--paid] [--dry-run] [--json]
+                                                    install a catalog part or lane into a studio
+  remove <part-id>|lane:<id> [--studio <dir>] [--json]
+                                                    remove an installed part or lane
 
   --help, --version
 
@@ -33,6 +39,8 @@ const COMMANDS = {
   music: ['../src/music/index.mjs', 'runMusic'],
   crop: ['../src/crop/index.mjs', 'runCrop'],
   catalog: ['../src/catalog/index.mjs', 'runCatalog'],
+  add: ['../src/add/index.mjs', 'runAdd'],
+  remove: ['../src/add/index.mjs', 'runRemove'],
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
