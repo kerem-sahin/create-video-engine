@@ -66,8 +66,8 @@ export async function runInit(argv = []) {
 
   let installed = false;
   if (install) {
-    if (!json) out('Installing HyperFrames locally (npm install)...');
-    const r = await run('npm', ['install', '--no-fund', '--no-audit'], { cwd: dir, env: HF_ENV, timeout: 600000 });
+    if (!json) out('Installing HyperFrames locally (npm install; uses the npm cache first, can take a few minutes on a first install)...');
+    const r = await run('npm', ['install', '--prefer-offline', '--no-fund', '--no-audit'], { cwd: dir, env: HF_ENV, timeout: 600000 });
     if (r.code !== 0) {
       err(`init: npm install failed (exit ${r.code}).\n${r.stderr.trim().split('\n').slice(-8).join('\n')}`);
       err(`The studio files are in ${dir}. Fix the problem and run \`npm install\` there.`);
