@@ -4,7 +4,7 @@ import { EXIT, PACKAGE_ROOT } from '../lib/constants.mjs';
 import { err, out, printJson } from '../lib/log.mjs';
 import { loadCatalog, validateCard, validateLane } from '../catalog/validate.mjs';
 import {
-  appendNotice, closure, combinedHash, copyInto, deps, fileHash, findStudio, installOrder, listFiles, missingNeeds,
+  appendNotice, closure, combinedHash, copyInto, deps, fileHash, findStudio, hashIfFile, notFileProblem, pathProblem, installOrder, listFiles, missingNeeds,
   partFiles, readStudio, removeNotice, removeTree, sha256, sourceLabel, writeStudio,
 } from './core.mjs';
 
@@ -106,13 +106,16 @@ export async function runAdd(argv = []) {
     const rec = recorded.get(id);
     const files = partFiles(card, cardDir);
     if (rec) {
-      const changed = Object.entries(rec.files ?? {}).filter(([to, h]) => !existsSync(join(dir, to)) || fileHash(join(dir, to)) !== h).map(([to]) => to);
+      for (const to of Object.keys(rec.files ?? {})) { const b = pathProblem(dir, to) ?? notFileProblem(dir, to); if (b) conflicts.push(`${b} (part ${id})`); }
+      const changed = Object.entries(rec.files ?? {}).filter(([to, h]) => hashIfFile(join(dir, to)) !== h).map(([to]) => to);
       if (changed.length) conflicts.push(...changed.map((to) => `${to} was changed after install (part ${id}); not overwritten`));
       else plan.push({ id, card, files, present: true });
       continue;
     }
     for (const f of files) {
       const dest = join(dir, f.to);
+      const bad = pathProblem(dir, f.to) ?? notFileProblem(dir, f.to);
+      if (bad) { conflicts.push(`${bad}; not overwritten`); continue; }
       if (existsSync(dest) && fileHash(dest) !== fileHash(f.from)) conflicts.push(`${f.to} already exists and differs from the catalog copy; not overwritten`);
     }
     plan.push({ id, card, files, present: false });
@@ -125,6 +128,8 @@ export async function runAdd(argv = []) {
     const known = studio.lane_recipes[laneId];
     for (const rel of recipePaths(laneId)) {
       const dest = join(dir, rel);
+      const bad = pathProblem(dir, rel) ?? notFileProblem(dir, rel);
+      if (bad) { conflicts.push(`${bad}; not overwritten`); continue; }
       if (existsSync(dest) && fileHash(dest) !== h && fileHash(dest) !== known) conflicts.push(`${rel} was changed (or is not from this catalog); not overwritten`);
     }
     recipe = { content, hash: h };
@@ -194,6 +199,8 @@ export async function runRemove(argv = []) {
     res.kept = [...candidates].filter((id) => recs.has(id) && keep.has(id));
     const known = studio.lane_recipes[laneId];
     for (const rel of recipePaths(laneId)) {
+      const bad = pathProblem(dir, rel) ?? notFileProblem(dir, rel);
+      if (bad) { problems.push(`${bad}; not deleted`); continue; }
       if (existsSync(join(dir, rel)) && fileHash(join(dir, rel)) !== known) problems.push(`${rel} was changed after install; not deleted`);
     }
   } else {
@@ -206,8 +213,14 @@ export async function runRemove(argv = []) {
     const rec = recs.get(id);
     const own = Object.keys(rec.files ?? {});
     if (own.length === 0) continue;
-    for (const [to, h] of Object.entries(rec.files)) if (existsSync(join(dir, to)) && fileHash(join(dir, to)) !== h) problems.push(`${to} was changed after install; not deleted`);
     const root = `parts/${id}`;
+    const rootBad = pathProblem(dir, `${root}/x`) ?? pathProblem(dir, root);
+    if (rootBad) { problems.push(`${rootBad}; not deleted`); continue; }
+    for (const [to, h] of Object.entries(rec.files)) {
+      const bad = pathProblem(dir, to) ?? notFileProblem(dir, to);
+      if (bad) problems.push(`${bad}; not deleted`);
+      else if (existsSync(join(dir, to)) && fileHash(join(dir, to)) !== h) problems.push(`${to} was changed after install; not deleted`);
+    }
     for (const f of listFiles(join(dir, root))) if (!(`${root}/${f}` in rec.files)) problems.push(`${root}/${f} was added after install; not deleted`);
   }
   if (problems.length) { res.errors.push(...problems); res.conflicts = problems; return report(o, EXIT.FAIL, res); }

@@ -35,7 +35,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 const r2 = (x) => Math.round(x * 100) / 100;
 
 const j = JSON.parse(readFileSync(resolve(a.words), "utf8"));
-const words = (j.words || j).map((x) => ({ w: String(x.w ?? x.text), start: +x.start, end: +x.end })).filter((x) => x.w.trim() && isFinite(x.start) && isFinite(x.end));
+const words = (j.words || j).map((x) => ({ w: x.w ?? x.text ?? x.word, start: +x.start, end: +x.end })).filter((x) => typeof x.w === "string").filter((x) => x.w.trim() && isFinite(x.start) && isFinite(x.end));
 if (!words.length) die("no words");
 words.sort((x, y) => x.start - y.start);
 
@@ -87,7 +87,7 @@ ${style === "clean" ? `    .cap-box { padding: 0; }
       -webkit-box-decoration-break: clone; box-decoration-break: clone; text-wrap: balance; }` : `    .cap-t { font-family: var(--f-display, "Montserrat", sans-serif); font-weight: var(--w-display, 800); font-size: ${sizeBase}px; line-height: 1.12; letter-spacing: var(--t-display, -0.02em);
       color: var(--c-ink, #fff); text-shadow: 0 0.04em 0.18em color-mix(in srgb, var(--c-ground, #000) 85%, transparent), 0 0 0.02em var(--c-ground, #000);${a["no-scrim"] ? "" : `
       background: color-mix(in srgb, var(--c-ground, #000) 42%, transparent); padding: 0.04em 0.4em 0.08em; border-radius: 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone;`} }
-    .cap-w { transform-origin: 50% 70%; }`}
+    .cap-w { transform-origin: 50% 70%; margin: 0 0.08em; }`}
 `;
 
 let html = "";

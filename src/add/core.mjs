@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { existsSync, lstatSync, realpathSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { findUp } from '../lib/fsx.mjs';
 import { which } from '../lib/exec.mjs';
 
@@ -38,7 +38,10 @@ export function readStudio(dir) {
 export function writeStudio(dir, s) {
   const o = { ...s };
   if (Object.keys(o.lane_recipes).length === 0) delete o.lane_recipes;
-  writeFileSync(join(dir, 'studio.json'), JSON.stringify(o, null, 2) + '\n');
+  const target = join(dir, 'studio.json');
+  const tmpFile = `${target}.${process.pid}.tmp`;
+  writeFileSync(tmpFile, JSON.stringify(o, null, 2) + '\n');
+  renameSync(tmpFile, target);
 }
 
 export const missingNeeds = (card) => (card.needs ?? []).filter((n) => !which(n)).map((n) => ({ tool: n, hint: INSTALL_HINT[n] ?? `install ${n} and put it on PATH` }));
@@ -88,9 +91,38 @@ export function partFiles(card, cardDir) {
   return list;
 }
 
+/** Why `rel` (studio-relative, '/'-separated) may not be written or deleted, or null. Refuses symlinks and directories-as-files. */
+export function pathProblem(studio, rel) {
+  const parts = rel.split('/').filter(Boolean);
+  let cur = studio;
+  for (let i = 0; i < parts.length; i++) {
+    cur = join(cur, parts[i]);
+    let st;
+    try { st = lstatSync(cur); } catch { break; }
+    if (st.isSymbolicLink()) return `${relative(studio, cur).split(sep).join('/')} is a symlink; not writing or deleting through it`;
+  }
+  const dest = join(studio, ...parts);
+  let anc = dirname(dest);
+  while (!existsSync(anc) && anc !== dirname(anc)) anc = dirname(anc);
+  const inside = (real, root) => real === root || real.startsWith(root + sep);
+  const real = realpathSync(anc);
+  const bounds = [realpathSync(studio)];
+  if (parts[0] === 'parts' && parts.length > 2 && existsSync(join(studio, 'parts', parts[1]))) bounds.push(realpathSync(join(studio, 'parts', parts[1])));
+  if (!bounds.every((b) => inside(real, b))) return `${rel} would be written outside the studio (${real})`;
+  return null;
+}
+
+/** Why the existing file at rel cannot be treated as a file, or null. */
+export const notFileProblem = (studio, rel) => { try { return lstatSync(join(studio, rel)).isDirectory() ? `${rel} is a directory where a file should be` : null; } catch { return null; } };
+
+/** sha256 of a regular file; null if missing or not a regular file. */
+export const hashIfFile = (p) => { try { return statSync(p).isFile() ? fileHash(p) : null; } catch { return null; } };
+
 export function copyInto(studio, files) {
   const hashes = {};
   for (const f of files) {
+    const bad = pathProblem(studio, f.to) ?? notFileProblem(studio, f.to);
+    if (bad) throw new Error(bad);
     const dest = join(studio, f.to);
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(f.from, dest);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmp } from './helpers.mjs';
 import { builtinCard, goodCard, goodLane, makeCatalog } from './catalog-fixture.mjs';
@@ -290,4 +290,65 @@ test('the shipped catalog installs into a fresh studio: cve-motion lands in part
   assert.equal(cli(['add', 'onetake-continuity', '--studio', s]).status, 1);
   assert.equal(cli(['remove', 'lane:product-launch', '--studio', s]).status, 0);
   assert.equal(existsSync(join(s, 'parts/cve-motion')), false);
+});
+
+test('add refuses to write through a symlinked parts/<id> and leaves the target untouched', () => {
+  const cat = makeCatalog(); const s = newStudio();
+  const outside = join(tmp('cve-out-'), 'out'); mkdirSync(outside);
+  mkdirSync(join(s, 'parts'), { recursive: true });
+  symlinkSync(outside, join(s, 'parts/demo-part'));
+  const r = add(s, cat, 'demo-part');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /symlink/);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.equal(rec(s).parts.length, 0);
+});
+
+test('add refuses a symlinked parts/ and a symlinked destination file', () => {
+  const cat = makeCatalog(); const s = newStudio();
+  const outside = tmp('cve-out-');
+  symlinkSync(outside, join(s, 'parts'));
+  let r = add(s, cat, 'demo-part');
+  assert.equal(r.status, 1); assert.match(r.stderr, /symlink/);
+  assert.deepEqual(readdirSync(outside), []);
+  const s2 = newStudio();
+  mkdirSync(join(s2, 'parts/demo-part'), { recursive: true });
+  const target = join(outside, 'victim.txt'); writeFileSync(target, 'keep');
+  symlinkSync(target, join(s2, 'parts/demo-part/demo.txt'));
+  r = add(s2, cat, 'demo-part');
+  assert.equal(r.status, 1); assert.match(r.stderr, /symlink/);
+  assert.equal(rd(target), 'keep');
+});
+
+test('remove refuses to delete through a symlinked parts/<id>', () => {
+  const cat = makeCatalog(); const s = newStudio();
+  add(s, cat, 'demo-part');
+  const outside = tmp('cve-out-'); writeFileSync(join(outside, 'demo.txt'), 'x');
+  const real = join(s, 'parts/demo-part');
+  const moved = join(tmp('cve-mv-'), 'm');
+  spawnSync('mv', [real, moved]);
+  symlinkSync(outside, real);
+  const r = remove(s, cat, 'demo-part');
+  assert.equal(r.status, 1); assert.match(r.stderr, /symlink/);
+  assert.ok(existsSync(join(outside, 'demo.txt')));
+});
+
+test('a directory where a file should be is a conflict (exit 1), not a crash', () => {
+  const cat = makeCatalog(); const s = newStudio();
+  mkdirSync(join(s, 'parts/demo-part/demo.txt'), { recursive: true });
+  let r = add(s, cat, 'demo-part');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /parts\/demo-part\/demo\.txt/);
+  assert.doesNotMatch(r.stderr, /EISDIR/);
+  const cat2 = makeCatalog({ lanes: [goodLane()] }); const s2 = newStudio();
+  mkdirSync(join(s2, 'skills/make/lanes/demo-lane.md'), { recursive: true });
+  r = add(s2, cat2, 'lane:demo-lane');
+  assert.equal(r.status, 1);
+  assert.doesNotMatch(r.stderr, /EISDIR/);
+});
+
+test('studio.json is written atomically: no temp file is left behind', () => {
+  const cat = makeCatalog(); const s = newStudio();
+  add(s, cat, 'demo-part');
+  assert.deepEqual(readdirSync(s).filter((f) => f.includes('.tmp')), []);
 });

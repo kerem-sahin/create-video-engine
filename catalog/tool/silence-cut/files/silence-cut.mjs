@@ -37,6 +37,7 @@ function parseArgs(argv) {
   }
   return a;
 }
+const DURATION_TOLERANCE_FRAMES = 2;
 function die(msg, code = 2) { console.error("silence-cut: " + msg); process.exit(code); }
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...opts });
@@ -66,12 +67,14 @@ function readWords(file) {
 // ---- fillers -------------------------------------------------------------------------------
 const TR_FILLER = /^(ı{1,}h*|e{2,}h*|ee+m*|ıh+m*|hm+|mm+|öö+|aa+h*|ıımm*|eem+)$/u;
 const EN_FILLER = /^(u+m+|u+h+|uh+m+|e+r+m*|hm+|mm+|ah+|er)$/u;
+let warnedLang = false;
 function fillerTest(opt, lang, sey, extra) {
   const set = new Set(extra.map(norm));
   let tr = false, en = false;
   const o = opt === true || opt === undefined ? "auto" : String(opt);
-  if (o === "auto") { const l = (lang || "").slice(0, 2); tr = l === "tr"; en = l === "en"; if (!tr && !en) { tr = en = true; } }
+  if (o === "auto") { const l = (lang || "").slice(0, 2); tr = l === "tr"; en = l === "en"; }
   else if (o !== "none") { tr = /tr/.test(o); en = /en/.test(o); }
+  if (o === "auto" && !tr && !en && !warnedLang) { warnedLang = true; console.error(`silence-cut: no filler list for language "${lang || "unknown"}"; not cutting fillers (use --fillers tr|en|tr,en or --extra-fillers)`); }
   return (w) => {
     const n = norm(w);
     if (!n) return false;
@@ -261,6 +264,7 @@ function apply(a) {
   writeFileSync(wp, JSON.stringify({ schema: 1, language: edl.params?.language ?? null, engine: edl.params?.engine ?? null, edited: true, duration: r3(outInfo.duration), words: out }, null, 2) + "\n");
   console.log(`  retimed words: ${out.length} of ${srcWords?.length ?? 0} kept -> ${wp}`);
   console.log(`cut: ${edl.source_duration}s -> ${r3(outInfo.duration)}s (expected ${r3(total)}s), ${keep.length} segments -> ${resolve(a.out)}`);
+  if (Math.abs(outInfo.duration - total) > DURATION_TOLERANCE_FRAMES / fps) die(`output duration ${r3(outInfo.duration)}s differs from expected ${r3(total)}s by more than ${DURATION_TOLERANCE_FRAMES} frames (${r3(DURATION_TOLERANCE_FRAMES / fps)}s)`, 1);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);

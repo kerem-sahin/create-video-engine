@@ -5,7 +5,8 @@
 //   node frame-vars.mjs <frame.md> [--out assets/brand.css]
 // Link it from index.html:  <link rel="stylesheet" href="assets/brand.css">
 // Own code. Zero dependencies. Reads only the YAML frontmatter, and only the simple shapes frame.md uses.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 export function parseFrame(text) {
@@ -48,7 +49,7 @@ export function toCss({ colors, type, safe }) {
   return out.join("\n") + "\n";
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]))) {
   const [file, flag, out] = process.argv.slice(2);
   if (!file) { console.error("usage: frame-vars.mjs <frame.md> [--out assets/brand.css]"); process.exit(64); }
   const css = toCss(parseFrame(readFileSync(resolve(file), "utf8")));

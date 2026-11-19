@@ -15,6 +15,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { join, resolve, dirname } from "node:path";
 
 function parseArgs(argv) {
@@ -28,7 +29,8 @@ function parseArgs(argv) {
   }
   return a;
 }
-const die = (m, c = 2) => { console.error("transcribe-local: " + m); process.exit(c); };
+let tmpDir = null;
+const die = (m, c = 2) => { console.error("transcribe-local: " + m); if (tmpDir) rmSync(tmpDir, { recursive: true, force: true }); process.exit(c); };
 
 // ffmpeg silencedetect -> [[start, end], ...]
 function detectSilences(file, noise, minDur) {
@@ -105,7 +107,7 @@ if (!existsSync(src)) die(`no such file: ${src}`);
 function findHf() {
   if (typeof a.hf === "string") return a.hf;
   if (process.env.HYPERFRAMES_BIN) return process.env.HYPERFRAMES_BIN;
-  for (const start of [process.cwd(), dirname(new URL(import.meta.url).pathname)]) {
+  for (const start of [process.cwd(), dirname(fileURLToPath(import.meta.url))]) {
     let d = resolve(start);
     for (;;) {
       const p = join(d, "node_modules", ".bin", "hyperframes");
@@ -125,6 +127,7 @@ const model = typeof a.model === "string" ? a.model : lang === "en" ? "small.en"
 const env = { ...process.env, HYPERFRAMES_TELEMETRY: "0", DO_NOT_TRACK: "1" };
 
 const tmp = mkdtempSync(join(tmpdir(), "transcribe-"));
+tmpDir = tmp;
 try {
   // 16 kHz mono wav: what whisper wants, and it keeps the tool independent of the container/codec.
   const wav = join(tmp, "audio.wav");

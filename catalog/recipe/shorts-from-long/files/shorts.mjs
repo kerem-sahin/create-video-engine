@@ -154,10 +154,12 @@ function cut() {
     const y = Math.max(0, Math.round((ih - ch) / 2));
     vf = `[0:v]crop=${cw}:${ch}:${x}:${y},scale=${tw}:${th}:flags=lanczos,setsar=1[v]`;
   }
+  const ap = run("ffprobe", ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", video]);
+  const hasAudio = ap.stdout.trim() !== "";
   const args = ["-hide_banner", "-nostats", "-loglevel", "error", "-y", "-ss", String(start), "-i", video, "-t", String(r3(dur)),
-    "-filter_complex", vf + `;[0:a]afade=t=in:d=0.04,afade=t=out:st=${Math.max(0, r3(dur - 0.2))}:d=0.2[a]`, "-map", "[v]", "-map", "[a]",
+    "-filter_complex", vf + (hasAudio ? `;[0:a]afade=t=in:d=0.04,afade=t=out:st=${Math.max(0, r3(dur - 0.2))}:d=0.2[a]` : ""), "-map", "[v]", ...(hasAudio ? ["-map", "[a]"] : []),
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "veryfast", "-r", String(r3(fps)), "-g", String(Math.round(fps)),
-    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", resolve(a.out)];
+    ...(hasAudio ? ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : ["-an"]), "-movflags", "+faststart", resolve(a.out)];
   const r = run("ffmpeg", args);
   if (r.status !== 0) die("ffmpeg failed:\n" + r.stderr.slice(-1200));
   const { words, language, engine } = readWords(a.words);
