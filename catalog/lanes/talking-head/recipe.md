@@ -26,12 +26,15 @@ Put the answers in `BRIEF.md`. The structure of a talking video is the person's 
 ## 2. Transcribe
 
 ```
+# first: make step 3 (init <dir>, copy frame.md); then
 node parts/transcribe-local/transcribe.mjs <recording> --language <code> --out <dir>/words.raw.json
 ```
 
 Free and local. The first run downloads whisper and its model (minutes); say so before starting. Read the words before using them (HyperFrames' captions.md): a transcript full of `♪` or nonsense means retry with `--model medium`. Names and brand words are often wrong; fix them in the JSON by hand now, once.
 
 ## 3. The cuts: EDL first, the person approves
+
+The transcriber marks words it is unsure of (`"unsure": true`) and lists them. Show the person each one with its sentence and ask what was said; if they can't be asked, keep the word, flag it in `BRIEF.md`, and never put an unsure word on a card.
 
 ```
 node parts/silence-cut/silence-cut.mjs plan --video <recording> --words <dir>/words.raw.json --out <dir>/edl.json
@@ -76,7 +79,7 @@ Then the lane's own questions, answered with a measurement or a still, never fro
 - Is the face clear of every card and caption in every snapshot?
 - Is the loudness of the voice acceptable (verify's audio measurement; speech around -16 to -14 LUFS)? Is there a click at any cut join?
 - Do cuts feel natural: no word clipped at its start or end, no 0 s gap between a sentence and the next.
-- Is the first second worth watching: a face and speech from frame 0, the first caption inside 0.5 s.
+- Is the first second worth watching: a face and speech from frame 0, and frame 0 already designed as the thumbnail (the name card or the first caption on screen at t = 0, not fading in), so verify's `poster` passes.
 
 Fix, re-render, re-verify; deliver with make step 6.
 
@@ -92,7 +95,7 @@ Read `shorts.md` and choose with the person: whole thoughts, a hook in the first
 node parts/shorts-from-long/shorts.mjs cut --video <dir>/assets/cut.mp4 --words <dir>/words.json --from <dir>/shorts.json --id N --out brands/<brand>/videos/<slug>-short-N/assets/short.mp4 [--face-x ..]
 ```
 
-Each short is its own HyperFrames project (`init --resolution portrait`, `frame.md` copied): 9:16, `short-N.words.json` into captions in `pop` style, the name card only if the short stands alone, cards in the upper band. Same check, render and verify as the long video, with make's 9:16 rules (text inside the band 168-1330 px, frame 0 is the thumbnail: the face and the hook caption already on screen). Each short gets its own ledger entry and `share-copy.txt` in the person's language.
+Each short is its own HyperFrames project (`init --resolution portrait`, `frame.md` copied): 9:16, `short-N.words.json` into captions in `pop` style, the name card only if the short stands alone, cards in the upper band. Same check, render and verify as the long video, with make's 9:16 rules (text out of the top 270 px, the bottom 420 px and the right 130 px, frame 0 is the thumbnail: the face and the hook caption already on screen). Each short gets its own ledger entry and `share-copy.txt` in the person's language.
 
 ## 7. Ledger and hand-over
 

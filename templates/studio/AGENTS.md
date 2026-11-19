@@ -7,7 +7,7 @@ One person, many brands; each brand has its own taste. You are the agent that se
 
 - `studio.json`: studio metadata (engine versions, brand list, `lanes` the studio makes, `paid` flag, installed `parts` with hashes).
 - `parts/<id>/`: installed parts (tools, motion, checks) with their `README.md`. Added with `add`, never edited by hand.
-- `NOTICE.md`: attribution line for every installed part.
+- `NOTICE.md`: one attribution line for every installed part copied from another project (own parts need none; the file appears with the first such part).
 - `skills/` and `.claude/skills/`: skills (same copies). Ours: `setup`, `make`, `verify`, `learn`. HyperFrames': `hyperframes`, `hyperframes-cli`, `media-use`.
 - `skills/make/lanes/<lane>.md`: the recipe for each lane the studio makes (the lane-specific part of `make`).
 - `brands/<brand>/brand.json`: name, slug, sources.

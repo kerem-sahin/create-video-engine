@@ -44,6 +44,8 @@ Show all three. The person picks one (or merges). Record the choice in `BRIEF.md
 
 ## 3. Create the project
 
+Create the project **before** any lane step writes files into `<dir>` (`hyperframes init` refuses a folder that is not empty).
+
 ```
 npx hyperframes init <dir> --example blank --resolution <landscape|portrait|square> --skip-skills --non-interactive
 cp brands/<brand>/taste/STYLE.md <dir>/frame.md
@@ -87,7 +89,7 @@ npx hyperframes check <dir> --json
 
 until there are **no errors**. Read the warnings; fix the ones that a viewer would see (overflow, unreadable text, dead stretches).
 
-**No empty frames.** The subject fills the frame; how big and how it is framed is the lane's rule. No empty band bigger than about 15 % of the frame outside the end card (verify's `empty-area` and `subject-scale` measure this; the recipe says what a legitimate pass looks like). Platform safe zones (from HyperFrames' check or `vertical.md`) apply to **text and the call to action only**; the subject may run under the platform's buttons. Never shrink the subject to make the text fit; shorten the text.
+**No empty frames.** The subject fills the frame; how big and how it is framed is the lane's rule. No empty band bigger than about 15 % of the frame outside the end card (verify's `empty-area` and `subject-scale` measure this; the recipe says what a legitimate pass looks like). Platform safe zones apply to **text and the call to action only**: at 9:16 keep text out of the top 14 % (270 px of 1920), the bottom 22 % (420 px) and the right 12 % (130 px, the platform's buttons); at 16:9 keep 5 % margins. Where HyperFrames' check or `vertical.md` gives other numbers, these win; the subject may run under the platform's buttons. Never shrink the subject to make the text fit; shorten the text.
 
 **Big, short headlines.** One headline per shot, at most two lines, at least 2 × `format.min_text_px` (≥ 80 px at 9:16, ≥ 96 px at 16:9), the brand's display face. One or two words of it may carry the accent colour.
 
@@ -114,7 +116,12 @@ The music is written **with** the video, not laid under it afterwards. A track f
 
 1. **Tempo first.** Pick a BPM inside `STYLE.md` `sound.bpm`. One beat = 60/BPM s. Choose the length as a whole number of bars (e.g. 84 BPM × 28 beats = 20.0 s) inside `format.length`, and set the root `data-duration` to it.
 2. **Every scene change lands on a beat**, ideally on the first beat of a bar; every highlight, stamp or confirmation lands on a beat or half-beat. Write the beat number of each into `SPEC.md` next to its time. Timings in the composition are those beat times, exactly.
-3. **Write `<dir>/cues.json`** from the SPEC: `duration`, `bpm`, `beats_per_bar`, `key`, `mode`, `palette`, `energy` from `STYLE.md` `sound`, and one cue per moment (`cut`, `highlight`, `impact`, `confirm`, `type` with `beats`, `tick`, `end`) at its beat. Cue kinds come from `STYLE.md` `sound.cues`; a moment the brand's product has its own sound for gets the closest kind (a bell → `confirm` or `end`, a stamp → `impact`).
+3. **Write `<dir>/cues.json`** from the SPEC: `duration`, `bpm`, `beats_per_bar`, `key`, `mode`, `palette`, `energy` from `STYLE.md` `sound`, and one cue per moment (`cut`, `highlight`, `impact`, `confirm`, `type` with `beats`, `tick`, `end`) at its beat:
+   ```json
+   { "duration": 20, "bpm": 84, "beats_per_bar": 4, "key": "C", "mode": "major", "palette": "felt-piano", "energy": 0.3,
+     "cues": [ { "kind": "cut", "beat": 4 }, { "kind": "highlight", "beat": 6 }, { "kind": "type", "beat": 8, "beats": 2 }, { "kind": "confirm", "beat": 20.5 }, { "kind": "end", "beat": 26 } ] }
+   ```
+   Beats count from 0 at the first frame; half-beats (20.5) are allowed. Cue kinds come from `STYLE.md` `sound.cues`; a moment the brand's product has its own sound for gets the closest kind (a bell → `confirm` or `end`, a stamp → `impact`).
 4. Compose:
    ```
    npx create-video-engine music --score <dir>/cues.json --out <dir>
