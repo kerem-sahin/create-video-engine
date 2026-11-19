@@ -15,6 +15,7 @@ Sort each piece into:
 
 - **Rule for this brand**: about pace, colour use, type, motion, structure, voice, sound. → goes to `STYLE.md`.
 - **Fix for this video only**: a typo, a wrong screenshot, a fact. → fix the video; do not touch `STYLE.md`.
+- **A missing capability or kind of video**: "I also want captions", "I'll make Reels from photos too", "I never use this". → not a taste rule: `npx create-video-engine add <part-id>` or `add lane:<id>` (or `remove`), after the person says yes; log it in `CHANGES.md` and tell them what was installed and what tools are missing. Check `catalog list` first.
 - **Praise**: what to keep. → becomes a `Do` rule or an approved example.
 
 ## 2. Translate to concrete changes

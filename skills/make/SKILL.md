@@ -1,6 +1,6 @@
 ---
 name: make
-description: Make a new video for a brand that already has a taste file — brief, three story options, a numeric spec, the HyperFrames build, verification and hand-over. Use when the person asks for a video, a launch video, a demo, a Reel/TikTok/Short or a promo for a brand in this studio.
+description: Make a new video for a brand that already has a taste file — pick the lane, brief, three story options, a numeric spec, the HyperFrames build, verification and hand-over. Use when the person asks for a video, a launch video, a demo, a talking-head edit, a photo Reel/TikTok/Short or a promo for a brand in this studio.
 ---
 
 # Make: a video in this brand's taste, not a template's
@@ -9,10 +9,13 @@ The `hyperframes` skill (in `skills/hyperframes/`) is the authority on **how** t
 
 All commands run from the studio root. `<dir>` below is `brands/<brand>/videos/<slug>`.
 
+This file is the lane-agnostic core. What is specific to one kind of video (product launch, talking head, photo social) lives in the lane's recipe, `skills/make/lanes/<lane>.md`. Where this file says "the lane says", follow the recipe.
+
 ## 0. Preconditions
 
 - `brands/<brand>/taste/STYLE.md` exists. If not, run the `setup` skill first.
 - Read, in this order: `STYLE.md` (all of it), `taste/CHANGES.md` (last 10 entries), `taste/ledger.json` (last 5 videos), the `.txt` reasons in `taste/examples/rejected/` and `approved/`. These are the person's taste so far; do not re-ask what they already answered.
+- Read `studio.json` `lanes` (the kinds of video this studio was set up for). Pick the lane from the brief. If two fit or none does, ask once ("a launch video or a photo Reel?"). If the wanted kind is not in `lanes`, say so and offer `npx create-video-engine add lane:<id>` (see `catalog list`); do not improvise a lane. Then read `skills/make/lanes/<lane>.md` and follow it wherever this file says "the lane says". Parts installed under `parts/<id>/` have a `README.md`; read the ones the recipe names.
 
 ## 1. Brief (one message, prefilled)
 
@@ -20,19 +23,20 @@ Ask in **one** message, each item with your best guess so the person can say "ye
 
 1. **What this video is for**: a launch, one feature, an update, a how-to. One sentence.
 2. **Destination** → aspect and length. Default: `STYLE.md` `format`.
-3. **The facts it must show**: real numbers, real feature names, real UI. Every number on screen must come from the person or the product, never from you.
-4. **The ending**: what the viewer should do (download, star, visit) and the exact words.
-5. **Real material**: which screenshots, screen recordings or capture pages to use. Product shots must be the real product UI, never a mock-up you invented.
+3. **The facts it must show**: real numbers, real names, real prices. Every number on screen must come from the person or their material, never from you.
+4. **The ending**: what the viewer should do (download, star, visit, buy, subscribe) and the exact words.
+5. **Real material**: which footage, photos, screenshots or recordings to use. Never a mock-up or stock you invented.
+6. **The lane's extra brief questions** (the recipe lists them; fold them into the same message).
 
 Write the answers to `<dir>/BRIEF.md`.
 
-Use only the product's own material. No personal data, no real users' names, photos or content, nothing showing other people, unless the person gives it to you for this video. Sample data in screenshots must be clearly fake or the person's own; if a screenshot shows someone else's data, crop it out or ask for another.
+Use only the person's own material. No personal data, no real people's names, faces or content, nothing showing other people, unless the person gives it to you for this video. If material shows someone else's data or face, crop it out or ask for another.
 
 ## 2. Three stories, the person picks
 
-Before writing them, answer for yourself in `BRIEF.md`: what is it (one sentence), who is it for and what does it do for them, what sets it apart, what is the visual hook, which real flow shows it in use (entry → key action → result), and the one-line share caption. A stranger who sees the video once must know what it does, who it is for and how to get it.
+Before writing them, answer for yourself in `BRIEF.md`: what is it (one sentence), who is it for and what does it do for them, what sets it apart, what is the visual hook, and the one-line share caption, plus the lane's own questions (the recipe lists them). A stranger who sees the video once must know what it is, who it is for and what to do next.
 
-Write three different storylines, three to five lines each, in the brand's voice. They must differ in **structure**, not only in wording: e.g. problem → product → proof; one continuous product walk-through; a single bold claim proven three ways.
+Write three different storylines, three to five lines each, in the brand's voice. They must differ in **structure**, not only in wording: e.g. problem → subject → proof; one continuous walk-through; a single bold claim proven three ways. The recipe gives example structures for its lane.
 
 Avoid the structures, transitions and accent use of the last videos in `ledger.json`. If a story repeats the previous video's structure, say so next to it.
 
@@ -54,14 +58,14 @@ Write `<dir>/SPEC.md` (HyperFrames' `references/spec.md` format) before any scen
 - **LOOK**: from `frame.md` only — hex values, families, weights. No new colours.
 - **RHYTHM**: shot lengths and cut rate inside `STYLE.md` `rhythm`. Total length inside `format.length`.
 - **MOTION**: eases and durations from `STYLE.md` `motion`, as numbers.
-- **SHOTS**: a table — start, end, what is on screen, the real asset used, the line of copy, the transition out.
+- **SHOTS**: a table — start, end, what is on screen, the real asset used, the line of copy, the transition out. Shot types come from the lane's recipe.
 - **BANNED**: everything in `never`, plus the transitions and structure of the previous video from `ledger.json`.
 - **SIGNATURE**: where the brand's signature element appears.
 
-- **SOUND**: BPM, bars, and the cue list — beat, time, the visible action, the cue kind (from `STYLE.md` `sound`).
+- **SOUND**: BPM, bars, and the cue list — beat, time, the visible action, the cue kind (from `STYLE.md` `sound`). For footage-led videos see "Sound under voice" below.
 - **TYPE**: every on-screen text ≥ `format.min_text_px` (default 48 px at 16:9). Small labels may go to 32 px only if they are decoration, not information.
 
-- **POSTER**: frame 0 is the platform thumbnail. It is a designed still: the product and the hook line are fully on screen at t = 0 (entrances start from their final pose or later, not from empty). verify's `poster` check measures it.
+- **POSTER**: frame 0 is the platform thumbnail. It is a designed still: the subject (product, face, photo) and the hook line are fully on screen at t = 0 (entrances start from their final pose or later, not from empty). verify's `poster` check measures it.
 
 Also write `<dir>/shots.json` from the SHOTS table, the transitions and structure in the same words you will use in the ledger:
 
@@ -71,7 +75,7 @@ Also write `<dir>/shots.json` from the SHOTS table, the transitions and structur
 ```
  verify's `variety` check compares it with the ledger, and `on-beat` checks the cuts against `cues.json`.
 
-Every adjective in the spec becomes a number. If a value isn't in `STYLE.md`, write `chosen:` next to it so `learn` can confirm or reject it later.
+Add the lane's spec rows (the recipe names them). Every adjective in the spec becomes a number. If a value isn't in `STYLE.md`, write `chosen:` next to it so `learn` can confirm or reject it later.
 
 ## 5. Build
 
@@ -83,13 +87,13 @@ npx hyperframes check <dir> --json
 
 until there are **no errors**. Read the warnings; fix the ones that a viewer would see (overflow, unreadable text, dead stretches).
 
-**Fill the frame with the product.** The real UI is the hero, so it is big: in 9:16 the phone screen is at least 80 % of the frame width, in 16:9 at least 55 % of the height. When the line talks about one part of the screen (a card, a button, a story box), push in on it or crop to it rather than showing the whole phone small. No empty band bigger than about 15 % of the frame outside the end card (verify's `empty-area` and `subject-scale` measure this). Platform safe zones (from HyperFrames' check or `vertical.md`) apply to **text and the call to action only**; the product may run under the platform's buttons. Never shrink the product to make the text fit; shorten the text.
+**No empty frames.** The subject fills the frame; how big and how it is framed is the lane's rule. No empty band bigger than about 15 % of the frame outside the end card (verify's `empty-area` and `subject-scale` measure this; the recipe says what a legitimate pass looks like). Platform safe zones (from HyperFrames' check or `vertical.md`) apply to **text and the call to action only**; the subject may run under the platform's buttons. Never shrink the subject to make the text fit; shorten the text.
 
 **Big, short headlines.** One headline per shot, at most two lines, at least 2 × `format.min_text_px` (≥ 80 px at 9:16, ≥ 96 px at 16:9), the brand's display face. One or two words of it may carry the accent colour.
 
-**Something happens on every beat that matters.** Each shot has at least one visible action on its highlight beat: the brand signature (ring, underline, stamp) landing on the element the headline names, a simulated tap, a card sliding in, a push-in. Every `highlight`/`confirm` cue in `cues.json` has a visible action at that exact time.
+**Something happens on every beat that matters.** Each shot has at least one visible action on its highlight beat: the brand signature (ring, underline, stamp) landing on the element the headline names, a card sliding in, a push-in, or whatever action the lane's recipe lists. Every `highlight`/`confirm` cue in `cues.json` has a visible action at that exact time.
 
-**Make it alive.** The product is shown **in use**, not as a slide: things appear one by one, a tap or swipe is simulated on the real screen, text is typed, a state changes (empty → filled, draft → published). A screenshot that only pans is the weakest shot; at most one per video, and something on it must still happen (a highlight on the beat, a card sliding in). Store screenshots are cropped to the real UI (`crop`) and put in a new, thin frame of the brand's own, never shown with their marketing caption.
+**Make it alive.** Nothing is a static slide: the lane's recipe says what "in use" means for its subject, and what the weakest shot is (at most one per video, and something on it must still happen).
 
 **Readable.** Every line meant to be read stays fully visible and settled for at least 0.3 s per word (minimum 1 s), counted from when the whole line is on screen, not from when it starts moving in. Pace comes from motion and cuts, not from pulling text away early.
 
@@ -99,11 +103,10 @@ until there are **no errors**. Read the warnings; fix the ones that a viewer wou
 
 ### Motion
 
-Copy `parts/motion/cve-motion.js` to `<dir>/assets/` and load it before the composition script (`<script src="assets/cve-motion.js">`; a working two-scene example is in `parts/motion/example/`). It gives `window.CVE`: `CVE.ease.snappy | soft | settle` (springs), `CVE.settleIn(tl, el, at)` and `CVE.carry(tl, fromEl, toEl, at, duration)`.
+If `parts/cve-motion/` is installed, copy `parts/cve-motion/cve-motion.js` to `<dir>/assets/` and load it before the composition script (`<script src="assets/cve-motion.js">`; its README and example show a working two-scene build). It gives `window.CVE`: `CVE.ease.snappy | soft | settle` (springs), `CVE.settleIn(tl, el, at)` and `CVE.carry(tl, fromEl, toEl, at, duration)`.
 
-- Use the `CVE` ease named in `STYLE.md` `motion.spring` for everything that enters. Never `linear` or `none` for entering UI; linear stays for rotation, progress and constant speed.
-- Every scene change has a continuity link: an element carried across the cut (`CVE.carry`), or a colour or shape that sits in the same place on both sides. Name it in the SHOTS column "transition out". A hard cut is still allowed; say so there.
-- `CVE.carry` needs both elements in the one timeline that registers `window.__timelines`, and the outgoing scene ends where the incoming one starts.
+- Use the `CVE` ease named in `STYLE.md` `motion.spring` for everything that enters. Never `linear` or `none` for entering elements; linear stays for rotation, progress and constant speed.
+- Every scene change has a continuity link: an element carried across the cut, or a colour or shape that sits in the same place on both sides. Name it in the SHOTS column "transition out". A hard cut is still allowed; say so there. How to carry (`CVE.carry`) is in the lane's recipe.
 
 ### Sound: composed with the edit
 
@@ -119,6 +122,8 @@ The music is written **with** the video, not laid under it afterwards. A track f
    It writes `assets/music/track.wav` (music and cue sounds together, in key, one room) and `assets/music/score.json` with every cue's time in seconds.
 5. Mount it once: `<audio id="music" class="clip" src="assets/music/track.wav" data-start="0" data-duration="<length>" data-volume="1" data-track-index="<own lane>">`. No separate effect files are needed; use a bundled effect from `skills/media-use/audio/assets/sfx/` only for a non-musical real sound the score can't make, and keep it quiet.
 6. Check that the cue times in `score.json` match the moments on screen (snapshot a few cue times).
+
+**Sound under voice.** In a video led by speech, the voice is the sound. Music is the lane's decision: none, or a bed ducked to −20…−24 LUFS short-term under speech and raised only in speech-free stretches; either way cue sounds stay out of the way of words. Cuts then follow the speech, not the beat; `on-beat` applies only to the beats you wrote in `cues.json`. If there is no `cues.json`, verify skips `on-beat`.
 
 Never ask the person for music. `music: none` in `STYLE.md` means silent. `--source openverse` exists but is not the default, for the reason above; if used, its CC BY attribution must go into the hand-over and the post. Never MusicGen (CC-BY-NC weights), never NC/SA/ND tracks. No trailer sounds (booms, whooshes, risers, glitches) unless `STYLE.md` names them.
 
@@ -151,15 +156,15 @@ The delivered file is only the one that passed verify.
 Append to `brands/<brand>/taste/ledger.json` `videos`:
 
 ```json
-{ "slug": "<slug>", "date": "YYYY-MM-DD", "aspect": "16:9", "length": 24,
-  "structure": ["hook: …", "product walk", "proof", "end card"],
+{ "slug": "<slug>", "lane": "<lane>", "date": "YYYY-MM-DD", "aspect": "16:9", "length": 24,
+  "structure": ["hook: …", "main part", "proof", "end card"],
   "transitions": ["hard cut", "push", "mask wipe"],
   "accent": "#hex", "music": null, "verified": true, "feedback": null }
 ```
 
 ## 8. Hand over
 
-Write `<dir>/share-copy.txt`: 1–3 sentences, postable as-is, specific to this product, in the brand's voice and the person's language (no "excited to share", no generic SaaS phrases). If any music or asset needs attribution (CC BY), the credit line goes at its end.
+Write `<dir>/share-copy.txt`: 1–3 sentences, postable as-is, specific to this video, in the brand's voice and the person's language (no "excited to share", no generic SaaS phrases). If any music or asset needs attribution (CC BY), the credit line goes at its end.
 
 Give the person: the file path, the share copy, one line per verify layer, the `MOMENTS` list from verify, and the five questions from the `verify` skill. Their answers are the input of the `learn` skill — start it as soon as they reply.
 
