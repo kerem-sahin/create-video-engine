@@ -41,3 +41,7 @@ Rule for all rows: from MIT/Apache repos we take ideas and write our own code un
 | 31 | Questions before the plan: what, for whom, why different, hook, share caption; "clear to a stranger" | brag-slim | MIT | taken (rule) | make skill §2 | C2 |
 | 32 | Share copy delivered with the video | brag-slim | MIT | taken | make skill §8 `share-copy.txt` | E11 |
 | 33 | Calibrate our checks on a video the person approved (it must not be flagged) | own (found 2 bugs on brag's SweetSpot video) | — | taken once; planned as a test fixture | verify | E1–E10 |
+
+## Real part harvest (19 November, requirement G7)
+
+22 repos + the HyperFrames registry (210 blocks, 238 components) inspected; licences read from LICENSE files. 106 draft cards in `catalog-drafts/` (talking-head 38, explainer 48, launch 20), each with a decision; summaries in each folder's `SUMMARY.md`. Decisions: install 59, idea 23, link-only 6, skip 18. Key sources: herk-edit-kit (MIT, the only talking-head kit built on HyperFrames; its AIS brand assets are excluded), ffmpeg-skill (MIT, local transcription and silence cut), HyperFrames registry (Apache-2.0), hyperframes-launches (Apache-2.0, logos/media excluded by NOTICE), Barty-Bart sound effects (CC0). Drafts are not yet in `catalog/`: each install card still needs a test on 0.9.67 before it becomes a part.
