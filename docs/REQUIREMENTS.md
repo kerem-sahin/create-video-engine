@@ -2,6 +2,8 @@
 
 *19 Kasım 2026. Bu belge işin "bitti" tanımıdır. Her iş bir şarta bağlanır; şartı olmayan iş yapılmaz. Durum işaretleri: ✅ var ve denendi · ⚠️ kısmen / denenmedi · ❌ yok.*
 
+**Üstünde:** [`PRODUCT.md`](PRODUCT.md) — üç kişi (Ayşe/Kerem/Mert) ve kapsam kontrolü. Bu belge ondan türetilir; çelişkide PRODUCT.md geçerlidir.
+
 ---
 
 ## 0. Hedef ve "başardık" tanımı
@@ -155,7 +157,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | I1 | Ürün tanıtımı (uygulama, site, repo) | SweetSpot | evet | ✅ |
 | I2 | Konuşan kafa (YouTube/Reels): yazıya dökme, boşluk kesme, marka altyazısı, araya grafik | Kerem'in 1–2 dk çekimi | evet | ❌ çekim bekleniyor |
 | I3 | Anlatım / motion grafik (ürün ekranı yok: şema, rakam, hareketli yazı) | Fiziyoo, yalnız örnek veri | evet | ❌ |
-| I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) | subitz | sonra | ❌ |
+| I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) — Mert | subitz | evet (19 Kasım kararı) | ❌ |
 | I5 | Nasıl yapılır (ekran kaydı) | Plainday | sonra | ❌ |
 | I6 | `make` skill'i hat-bağımsız çekirdek + hat tarifi olarak bölünür (bugünkü make = I1 tarifi) | 3 hatta aynı çekirdek | evet | ❌ |
 
