@@ -181,7 +181,9 @@ Kerem'in uyarısı: "çok eksiği varken test yapma hatasını yapmayalım." Tes
 | H1 | Kontroller beğenilen bir videoyu haksız yere kırmamalı (brag'in SweetSpot videosuyla kalibrasyon) | ✅ 2 hata bulundu, düzeltildi (bitiş anı, ses alt sınırı) |
 | H2 | brag'in skill'indeki her kuralın karşılığı bizde var mı (satır satır karşılaştırma) | ✅ 5 eksik kural eklendi (HARVEST 28–32) |
 | H3 | Müzik besteleyicinin sesi Kerem'in kulağından geçti (D7) | ✅ 19 Kasım: piyano (felt) daha iyi, iki enstrüman arası fark küçük; brag'e göre son söz isimsiz karşılaştırmada |
-| H4 | Ben önce kendi kuru denememi yaparım; Kerem'e yalnız verify'dan geçmiş, eleştirmen bulguları çözülmüş video gider | ❌ aşama 2'nin ilk adımı |
+| H4 | Ben önce kendi kuru denememi yaparım; Kerem'e yalnız verify'dan geçmiş, eleştirmen bulguları çözülmüş video gider | ✅ deneme 1 elendi (ürün küçük, alt %30 boş; verify geçirmişti → `empty-area`, `subject-scale`, kareyi doldur kuralı); deneme 2 isimsiz karşılaştırmaya gitti (`output/k1/karsilastirma/`) |
+
+Deneme 2'den kalan sistem eksikleri (sonraki tur): `crop --auto` çerçeve kırıntısı bırakıyor; HyperFrames `sound.md` "kodla müzik yazma" ile bizim besteleyici çelişiyor (AGENTS'te açıkça geçersiz kılınmalı); `STYLE.md` `sound.cues`'ta damga/zil gibi ürün sesini eşleyecek anahtar yok; Reels güvenli bölge sayıları HyperFrames içinde tutarsız; maliyet: ≈225k Sonnet token, 65 araç çağrısı, 15 dk, 5 render.
 
 ## 3. Kalite çıtası: "paylaşılabilir" ne demek
 
