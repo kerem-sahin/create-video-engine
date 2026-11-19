@@ -47,6 +47,9 @@ export async function runVerify(argv) {
   let mp4Path = args.mp4 ? resolve(args.mp4) : findNewestMp4(project);
   let mp4Layer;
   let contactSheet = null;
+  let frames = [];
+  let moments = [];
+  const soundCues = listSoundCues(project, findSfxManifest(project));
   if (!mp4Path) {
     mp4Layer = { status: 'skipped', reason: 'no --mp4 given and no .mp4 found under renders/ or out/', checks: [] };
   } else if (!existsSync(mp4Path)) {
@@ -63,9 +66,11 @@ export async function runVerify(argv) {
     } else {
       mkdirSync(join(project, '.cve'), { recursive: true });
       const res = await runMp4Checks({
-        mp4: mp4Path, project, probe, root: readRoot(project), audio: scanAudioDeclared(project), ffmpegVersion: ffv,
+        mp4: mp4Path, project, probe, root: readRoot(project), audio: scanAudioDeclared(project), ffmpegVersion: ffv, soundCues,
       });
       contactSheet = res.contactSheet;
+      frames = res.frames;
+      moments = res.moments;
       const blocked = res.checks.filter((c) => c.required && c.status === 'skipped');
       const st = res.checks.some((c) => c.status === 'fail') ? 'fail'
         : res.checks.some((c) => c.status === 'error') ? 'error'
@@ -100,7 +105,9 @@ export async function runVerify(argv) {
     notes: hf.notes ?? [],
     layers: { hfCheck: hf.layer, mp4: mp4Layer },
     contactSheet,
-    soundCues: listSoundCues(project, findSfxManifest(project)),
+    frames,
+    moments,
+    soundCues,
     skipped,
   };
   mkdirSync(join(project, '.cve'), { recursive: true });
@@ -131,6 +138,10 @@ function humanReport(r, reportPath) {
   if (r.soundCues?.length) {
     L.push(`SOUND   ${r.soundCues.length} cue(s) — check each against the action on screen and STYLE.md sound:`);
     for (const c of r.soundCues) L.push(`  ${String(c.start).padStart(6)}s  ${c.src.split('/').pop()}  gain ${c.volume}${c.described ? `  (${c.described.split(' — ')[0]})` : ''}`);
+  }
+  if (r.moments?.length) {
+    L.push(`MOMENTS ${r.moments.length} moment(s) for you to watch or listen to, nothing here replaces your own eyes and ears:`);
+    for (const x of r.moments) L.push(`  ${String(x.t).padStart(6)}s  ${x.why}`);
   }
   L.push(r.ok ? 'RESULT ok (everything that ran passed; see skipped list)' : 'RESULT not ok');
   if (r.skipped.length) L.push(`skipped: ${r.skipped.join(' | ')}`);

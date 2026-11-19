@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a rendered video before it is shown or delivered — HyperFrames' own check plus measurements on the MP4 (blank or frozen stretches, empty first frame, wrong duration, missing audio, loudness), then a fresh-eyes review of the frames and a short human checklist. Use after every render, and whenever the person asks "is it ready?" or "check this video".
+description: Check a rendered video before it is shown or delivered — HyperFrames' own check plus measurements on the MP4 (blank, frozen or motionless stretches, empty first frame, wrong duration, missing audio, loudness, cuts off the beat, repeated transitions, numbers not in the brief), then a fresh-eyes review of the frames and a short human checklist. Use after every render, and whenever the person asks "is it ready?" or "check this video".
 ---
 
 # Verify: never hand over a broken video
@@ -19,17 +19,19 @@ npx create-video-engine verify brands/<brand>/videos/<slug> --mp4 <rendered.mp4>
 
 `near-empty` and `loudness` are warnings, but treat them seriously: `near-empty` means a viewer sees an almost blank frame between scenes (fix the transition); `loudness` on effects-only audio is judged by true peak, and "too quiet" means the effects will not be heard on a phone.
 
+The other warnings, briefly: `on-beat` (a cut more than 1.5 frames from a beat of `cues.json`: move the cut or the music), `variety` (needs `shots.json`; same transition 3+ times in a row, or the same transitions or structure as the last video in the ledger), `stillness` (more than 3 s with no movement but a slow drift: add motion or cut it), `poster` (frame 0 is a weak thumbnail: put the hook on it; the still is `.cve/poster.png`), `numbers` (a number on screen that `BRIEF.md` does not contain: fix the copy or the brief, never wave it through), and `loudness` on effects-only audio is also capped at −9 LUFS short-term. A `skipped` new check means its input file is missing: write `shots.json` and `cues.json` in the make step so they can run.
+
 Read `.cve/verify-report.json`. Quote failing checks with their time in the video (e.g. *"blank stretch at 6.2–7.0 s"*). Warnings (`warn`) don't block, but mention them.
 
 ## 2. Fresh-eyes review
 
-Whoever built the video must not be the one who grades it. **Start a sub-agent for this whenever your tool can** — it is part of the job, not an optional extra. Give it **only**: `.cve/contact-sheet.png`, the brief, and `brands/<brand>/taste/STYLE.md` — not the code, not your reasoning. Also give it the `SOUND` cue list from the verify output (time, file, what the file is) — the reviewer can't hear, but it can check each sound against what is on screen at that second and against `STYLE.md` `sound`. Ask for at most 5 defects, ranked, each tied to a frame and to a STYLE.md rule (`never`, `do`, rhythm, signature). If you cannot start a sub-agent, do this yourself from the contact sheet alone and say so.
+Whoever built the video must not be the one who grades it. **Start a sub-agent for this whenever your tool can** — it is part of the job, not an optional extra. Give it **only**: `.cve/frames/*.png` (one readable frame per shot start, named by time), `.cve/contact-sheet.png` for the overall rhythm, the brief, and `brands/<brand>/taste/STYLE.md` — not the code, not your reasoning. Also give it the `SOUND` cue list from the verify output (time, file, what the file is) — the reviewer can't hear, but it can check each sound against what is on screen at that second and against `STYLE.md` `sound`. Ask for at most 5 defects, ranked, each tied to a frame and to a STYLE.md rule (`never`, `do`, rhythm, signature). If you cannot start a sub-agent, do this yourself from the frames and the contact sheet alone and say so.
 
 Fix real defects. Ignore pure taste opinions that contradict STYLE.md.
 
 ## 3. Hand over with the human checklist
 
-Show the person the video, the verify summary (one line per layer) and these five questions:
+Show the person the video, the verify summary (one line per layer), the `MOMENTS` list from the verify output (at most 5 timestamps, each with why: tell them to watch and listen at exactly those times) and these five questions:
 
 1. Do the first two seconds make you stop scrolling?
 2. Does the pace feel right — too fast, too slow, or right?

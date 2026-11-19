@@ -1,5 +1,9 @@
 import { join } from 'node:path';
+import { detectCuts, motionEnergy } from '../refs/analyze.mjs';
 import * as T from './thresholds.mjs';
+import {
+  checkNumbers, checkOnBeat, checkPoster, checkStillness, checkVariety, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
+} from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 
 const REQUIRED = new Set(['probe', 'duration', 'first-frame', 'blank-stretch', 'frozen-stretch', 'audio-present', 'contact-sheet']);
@@ -92,10 +96,16 @@ async function freezeIntervals(mp4, duration) {
 async function loudness(mp4) {
   const r = await run('ffmpeg', [
     '-hide_banner', '-nostdin', '-nostats', '-i', mp4, '-vn',
-    '-af', `ebur128=peak=true:framelog=quiet,silencedetect=n=${T.SPARSE_SILENCE_DB}dB:d=0.05`, '-f', 'null', '-',
+    '-af', `ebur128=peak=true:framelog=info,silencedetect=n=${T.SPARSE_SILENCE_DB}dB:d=0.05`, '-f', 'null', '-',
   ]);
   if (r.code !== 0) return { ok: false, error: text(r.stderr).trim().split('\n').pop() };
   const s = text(r.stderr);
+  let shortTermMax = null;
+  let shortTermAt = null;
+  for (const m of s.matchAll(/ebur128[^\]]*\]\s*t:\s*([\d.]+)\s.*?\bS:\s*(-?[\d.]+|-inf)/g)) {
+    const v = m[2] === '-inf' ? -Infinity : Number(m[2]);
+    if (Number.isFinite(v) && (shortTermMax === null || v > shortTermMax)) { shortTermMax = v; shortTermAt = Number(m[1]); }
+  }
   const sum = s.slice(s.lastIndexOf('Summary:'));
   const i = /\bI:\s+(-?[\d.]+|-inf)\s+LUFS/.exec(sum);
   const p = /True peak:\s*Peak:\s+(-?[\d.]+|-inf)\s+dBFS/.exec(sum);
@@ -114,7 +124,7 @@ async function loudness(mp4) {
   }
   if (open !== null && audioDur) silent += audioDur - open;
   const nonSilentShare = audioDur ? Math.min(1, Math.max(0, 1 - silent / audioDur)) : NaN;
-  return { ok: true, lufs: num(i[1]), truePeak: p ? num(p[1]) : NaN, lra: lra ? Number(lra[1]) : NaN, nonSilentShare };
+  return { ok: true, lufs: num(i[1]), truePeak: p ? num(p[1]) : NaN, lra: lra ? Number(lra[1]) : NaN, nonSilentShare, shortTermMax, shortTermAt };
 }
 
 function mergeIntervals(list) {
@@ -129,7 +139,7 @@ function mergeIntervals(list) {
 }
 
 /** Run all layer-2 checks. Returns array of check objects. */
-export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVersion }) {
+export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVersion, soundCues = [] }) {
   const checks = [];
   const add = (id, status, message, extra = {}) => checks.push({ id, status, required: REQUIRED.has(id), message, ...extra });
   const dur = probe.duration;
@@ -159,12 +169,15 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
   }
 
   // parallel ffmpeg passes
-  const [samples, black, freeze, loud, cover] = await Promise.all([
+  const [samples, black, freeze, loud, cover, cuts, energy, motion] = await Promise.all([
     sampleFrames(mp4),
     blackIntervals(mp4),
     freezeIntervals(mp4, dur),
     probe.hasAudio ? loudness(mp4) : Promise.resolve(null),
     contentCoverage(mp4),
+    detectCuts(mp4),
+    motionEnergy(mp4, probe.width, probe.height, dur),
+    motionBins(mp4, probe.width, probe.height),
   ]);
 
   // first-frame
@@ -287,6 +300,9 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     if (sparse) {
       if (loud.truePeak < T.SPARSE_TRUE_PEAK_MIN_DBTP) issues.push(`effects too quiet: true peak ${fmtN(loud.truePeak)} dBTP below ${T.SPARSE_TRUE_PEAK_MIN_DBTP}`);
       else if (loud.truePeak > T.SPARSE_TRUE_PEAK_MAX_DBTP) issues.push(`may clip: true peak ${fmtN(loud.truePeak)} dBTP above ${T.SPARSE_TRUE_PEAK_MAX_DBTP}`);
+      if (loud.shortTermMax !== null && loud.shortTermMax > T.SPARSE_SHORT_TERM_MAX_LUFS) {
+        issues.push(`too loud for sparse effects: short-term loudness reaches ${loud.shortTermMax} LUFS at ${fmtT(loud.shortTermAt)}, above ${T.SPARSE_SHORT_TERM_MAX_LUFS}`);
+      }
     } else {
       if (!(loud.lufs >= T.LOUDNESS_MIN_LUFS && loud.lufs <= T.LOUDNESS_MAX_LUFS)) {
         issues.push(`integrated ${fmtN(loud.lufs)} LUFS outside ${T.LOUDNESS_MIN_LUFS}..${T.LOUDNESS_MAX_LUFS}`);
@@ -297,11 +313,48 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     }
     const share = Number.isNaN(loud.nonSilentShare) ? null : r2(loud.nonSilentShare);
     const rule = sparse ? 'sparse-true-peak' : 'integrated';
-    const data = { rule, lufs: loud.lufs, lra: Number.isNaN(loud.lra) ? null : loud.lra, truePeak: loud.truePeak, nonSilentShare: share, ffmpeg: ffmpegVersion };
-    const desc = `${fmtN(loud.lufs)} LUFS, LRA ${fmtN(data.lra)}, true peak ${fmtN(loud.truePeak)} dBTP, ${share === null ? '?' : Math.round(share * 100)}% non-silent, ${rule} rule`;
+    const data = { rule, lufs: loud.lufs, lra: Number.isNaN(loud.lra) ? null : loud.lra, truePeak: loud.truePeak, nonSilentShare: share, shortTermMax: loud.shortTermMax, shortTermAt: loud.shortTermAt, ffmpeg: ffmpegVersion };
+    const desc = `${fmtN(loud.lufs)} LUFS, LRA ${fmtN(data.lra)}, true peak ${fmtN(loud.truePeak)} dBTP, ${share === null ? '?' : Math.round(share * 100)}% non-silent, ${loud.shortTermMax === null ? 'short-term max unreadable' : `short-term max ${loud.shortTermMax} LUFS`}, ${rule} rule`;
     if (issues.length) add('loudness', 'warn', `${issues.join('; ')} (${desc}; ${caveat})`, { data });
     else add('loudness', 'pass', `${desc} (${caveat})`, { data });
   }
+
+  // on-beat, variety, stillness, poster, numbers: not required, a missing input is a skip
+  const plan = readMusicPlan(project);
+  const addResult = (id, res) => {
+    const { status, message, ...extra } = res;
+    add(id, status, message, extra);
+  };
+  const onBeat = checkOnBeat({ plan, cuts, fps: probe.fps || T.DEFAULT_FPS });
+  addResult('on-beat', onBeat);
+  addResult('variety', checkVariety({ project }));
+  addResult('stillness', checkStillness({ motion, duration: dur }));
+  addResult('poster', await checkPoster({ mp4, project }));
+  addResult('numbers', checkNumbers({ project }));
+
+  // critic frames
+  let frames = [];
+  const fr = await writeCriticFrames({ mp4, project, cuts: cuts.ok ? cuts.cuts : [], duration: dur });
+  if (fr.ok) {
+    frames = fr.files;
+    add('critic-frames', 'pass', `wrote ${fr.files.length} frame(s) at ${T.CRITIC_FRAME_WIDTH}px to .cve/frames/ (${fr.times.map((t) => `${t}s`).join(', ')})`, { data: { times: fr.times } });
+  } else {
+    frames = fr.files;
+    add('critic-frames', 'error', `wrote ${fr.files.length} of ${fr.wanted} critic frame(s)`);
+  }
+
+  // human moments
+  const holdIv = freeze.ok ? freeze.intervals.find((s) => dur - s.end <= T.FREEZE_END_TOLERANCE_SECONDS) : null;
+  const moments = pickMoments({
+    duration: dur,
+    cuts: cuts.ok ? cuts.cuts : [],
+    energy: energy.ok ? energy.energy : null,
+    soundCues,
+    score: plan.score,
+    offGrid: onBeat.data?.offGrid ?? [],
+    endHoldStart: holdIv ? holdIv.start : null,
+    loudAt: loud?.ok ? loud.shortTermAt : null,
+  });
 
   // contact-sheet
   let contactSheet = null;
@@ -314,5 +367,5 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     add('contact-sheet', 'error', `could not write contact sheet: ${sheet.error}`);
   }
 
-  return { checks, contactSheet };
+  return { checks, contactSheet, frames, moments };
 }

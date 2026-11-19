@@ -56,3 +56,53 @@ export const SHEET_MAX_FRAMES = 96;
 
 // layer 1
 export const HF_CHECK_TIMEOUT_MS = 10 * 60 * 1000;
+
+// on-beat (warn only): a cut counts as on the grid when it is within this many video frames of the
+// nearest beat or half-beat. Scene detection reports the first new frame, so one frame of
+// rounding plus half a frame of grid jitter is the honest measurement error.
+export const ON_BEAT_TOLERANCE_FRAMES = 1.5;
+export const ON_BEAT_LIST_MAX = 5;      // worst offenders named in the message
+
+// variety (warn only)
+export const VARIETY_MAX_REPEAT = 3;    // the same transition this many times in a row is a tic
+
+// stillness (warn only). Measured on 128 px wide gray samples at SAMPLE_FPS, 16 px cells, mean
+// absolute luma difference between consecutive samples (0-255 scale). Measured on a real map
+// screenshot: a drift of 3 px/s at 1080 px width gives a frame mean of 0.64 and 6 px/s of 0.94
+// (both still); 12 px/s gives 1.74 (motion). A blinking cursor, a moving cursor or typing give a
+// frame mean under 0.1 but one cell at 3-6, and under 3 % of the cells change. A drift changes 80-97 %.
+export const STILL_MIN_SECONDS = 3;          // a still stretch longer than this warns
+export const STILL_BIN_SECONDS = 0.5;        // resolution of the stretch
+export const STILL_GLOBAL_MAX = 1.2;         // bin mean above this = real movement (between 6 and 12 px/s)
+export const STILL_LOCAL_PEAK = 1.0;         // one 16 px cell changing by more than this = something happened there
+export const STILL_LOCAL_MAX_SHARE = 0.25;   // ...as long as it is local (a drift touches most cells)
+export const STILL_CELL = 16;
+export const STILL_W = 128;
+export const STILL_CELL_ACTIVE = 0.3;        // a cell counts as changed above this mean difference
+
+// poster (warn only): frame 0 doubles as the thumbnail. Measured on 320 px wide gray: a designed
+// hook frame covers 55 % of the pixels, edge share 0.16; a single line of text on a dark ground
+// (a weak thumbnail) 3 % and 0.04.
+export const POSTER_W = 320;
+export const POSTER_MIN_COVERAGE = 0.05;  // share of pixels differing from the background luma by more than NEAR_EMPTY_LUMA_DELTA
+export const POSTER_MIN_EDGE = 0.01;      // share of pixels with a gradient (|dx|+|dy|) above POSTER_EDGE_DELTA
+export const POSTER_EDGE_DELTA = 24;
+
+// loudness: short-term (3 s) cap for sparse audio, where integrated loudness is not judged.
+// Platforms normalise to about -14 LUFS integrated; the music range tops out at -12, and a sparse
+// mix may legitimately carry 3 LU more in its loudest 3 s. Above that, a few loud effects are
+// being heard as shouting.
+export const SPARSE_SHORT_TERM_MAX_LUFS = -9;
+
+// critic frames
+export const CRITIC_FRAME_WIDTH = 960;
+export const CRITIC_FRAME_MAX = 16;
+export const CRITIC_FRAME_MIN = 6;               // scene detection misses soft cuts; below this, evenly spaced frames fill in
+export const CRITIC_FRAME_EARLY_SECONDS = 0.2;   // first frame after the opening
+export const CRITIC_FRAME_AFTER_CUT_SECONDS = 0.1; // shot start: past the transition's first frame
+export const CRITIC_FRAME_TAIL_SECONDS = 1;      // the last second
+
+// human moments
+export const MOMENTS_MAX = 5;
+export const MOMENT_MIN_GAP_SECONDS = 1;         // two moments closer than this are one
+export const HOOK_SECONDS = 2;

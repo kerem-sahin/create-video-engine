@@ -127,9 +127,21 @@ Rules: every value traceable to a source (capture, screenshot, reference, interv
     "mp4":     { "status": "pass|fail|skipped|error", "reason": "", "checks": [ { "id": "first-frame", "status": "pass|fail|warn|skipped|error", "message": "", "at": 0.0, "data": {} } ] }
   },
   "contactSheet": "<abs path or null>",
+  "frames": ["<abs path of .cve/frames/NN-<time>s.png>", "..."],
+  "moments": [ { "t": 0, "why": "hook: the first 2 s. Would this stop a scroll?" } ],
+  "soundCues": [],
   "skipped": ["<id>: <reason>"]
 }
 ```
+
+`moments` is up to 5 `{t, why}` for the person to watch or listen to, sorted by time, moments closer than 1 s merged: first 2 s (hook), the end card (start of the final still, else the last cut), the loudest sound cue (`soundCues` by gain; else the strongest cue in `score.json`; else the loudest short-term passage), the second with most on-screen change, then cuts flagged by `on-beat`. The human output prints them as a `MOMENTS` block.
+
+`shots.json` (written by the make skill next to `index.html`):
+```json
+{ "shots": [ { "start": 0, "end": 2.5, "transition_out": "hard cut" }, { "start": 2.5, "end": 6, "transition_out": "mask wipe up" }, { "start": 6, "end": 9 } ],
+  "structure": [ "hook: store caption + map on frame 0", "capture screen", "end card" ] }
+```
+`transition_out` is the way a shot ends, in the same words as the ledger's `transitions` (the last shot has none; whatever it says is ignored). `structure` is the ordered beat list, in the ledger's words. Missing file: `variety` is skipped; malformed file: `error`.
 
 `ok` is true only if every required layer has `status: "pass"` and no check is `fail`/`error`. `warn` does not fail. Exit code follows §1.
 
@@ -146,7 +158,13 @@ Layer 2 checks on the rendered MP4 (ffprobe/ffmpeg only):
 | `near-empty` | content coverage (share of pixels differing from the background luma by > 12) under 0.4 % for ≥ 0.2 s, outside the first 0.1 s / last 0.5 s (background plus a tiny label) | warn |
 | `frozen-stretch` | mid-video: warn 2–3 s, fail ≥ 3 s. A still that runs to the end (end card): fail only ≥ 5 s | warn / fail |
 | `audio-present` | if the composition contains `<audio>` or `data-has-audio="true"`, the MP4 has an audio stream | fail |
-| `loudness` | sparse audio (< 40 % of time above −50 dB): true peak −6…−1 dBTP ("effects too quiet" / "may clip"); otherwise integrated −16…−12 LUFS and true peak ≤ −1 dBTP. `data` carries LUFS, LRA, true peak, non-silent share and the rule used (note: only comparable on ffmpeg 8.0.1) | warn |
+| `loudness` | sparse audio (< 40 % of time above −50 dB): true peak −6…−1 dBTP ("effects too quiet" / "may clip") and max short-term (3 s) loudness ≤ −9 LUFS ("too loud for sparse effects": the platform ceiling −12 plus 3 LU for a sparse mix's loudest 3 s; an effects-only video measured −5.9 LUFS integrated and −7 short-term); otherwise integrated −16…−12 LUFS and true peak ≤ −1 dBTP. `data` carries LUFS, LRA, true peak, non-silent share and the rule used (note: only comparable on ffmpeg 8.0.1) | warn |
+| `on-beat` | needs `<project>/cues.json` (`bpm`; `assets/music/score.json` is used for `bpm` if missing). Cuts found by scene detection (`detectCuts`) must lie within 1.5 frames of a beat or half-beat. Message names the worst offenders with times. `skipped` without cues.json or without cuts | warn |
+| `variety` | needs `<project>/shots.json` (below). Warn if the same `transition_out` occurs 3+ times in a row, or the transition list equals the previous ledger video's (same items, same order, case-insensitive), or `structure` equals the previous video's. Ledger = `<project>/../../taste/ledger.json` (`{videos:[{slug, structure:[], transitions:[]}]}`), previous = last entry whose slug is not this project's folder name. `skipped` without shots.json; a missing ledger only skips the comparison | warn |
+| `stillness` | a stretch longer than 3 s without movement. Sampled at 10 fps on 128 px gray, 16 px cells: a half-second counts as moving if its frame mean difference is ≥ 1.2, or one cell changes by ≥ 1.0 while under 25 % of the cells change (cursor, typing, a UI element). A slow drift (about ≤ 6 px/s at 1080 wide) is still. The last 5 s (`FREEZE_END_HOLD_FAIL_SECONDS`, the end card) are excluded; `skipped` when the video is too short for that | warn |
+| `poster` | frame 0 must be usable as a thumbnail: content coverage ≥ 5 % and edge share ≥ 1 % (320 px gray). Always writes `.cve/poster.png` | warn |
+| `numbers` | every number in the visible text of `index.html` and `compositions/*.html` (no `<head>`, script, style, comments, tags, attributes) must appear in `BRIEF.md`. `1.200` = `1,200` = 1200, `4,8` = `4.8`, `%`/`%50`/`50%` = 50, dates and times split into parts (`07.10.2026` → 7, 10, 2026). Nothing is ignored silently: a year not in the brief is listed. `skipped` without BRIEF.md | warn |
+| `critic-frames` | write one PNG, at most 960 px wide, per shot start (cut + 0.1 s), plus t = 0.2 s and the last second, to `.cve/frames/NN-<time>s.png`, at most 16 (first and last kept, the rest spread evenly). If scene detection finds fewer than 6 frames' worth (soft cuts, wipes, typing), evenly spaced frames fill in. Listed in `frames` | — |
 | `contact-sheet` | write `.cve/contact-sheet.png` (one frame per second, tiled) for the critic and the human | — |
 
 ## 5. `refs` output (`<out>/`)
