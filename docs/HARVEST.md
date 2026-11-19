@@ -35,3 +35,9 @@ Rule for all rows: from MIT/Apache repos we take ideas and write our own code un
 | 25 | Trailer sounds (boom, whoosh, riser) | many repos | — | rejected (Kerem: irrelevant sounds) | `never` rule | D5 |
 | 26 | Talking-head lane: transcript, silence cut, branded captions, cards | Avenox video audience; opus-video-skills | MIT | planned | stage 5 | I2 |
 | 27 | No personal data / other users' photos in videos | SweetSpot test instruction | — | taken | setup + make skills | J4 |
+| 28 | "Make it alive": product shown in use (taps, swipes, typing, state changes), not panned screenshots | brag-slim SKILL.md (creative laws) | MIT | taken (rule) | make skill §5 | C4, C15 |
+| 29 | Reading time: 0.3 s per word after the line has settled | brag-slim | MIT | taken (rule); measurement planned | make skill §5; verify later | E8 |
+| 30 | Stills mid-transition; no muddy crossfade between busy layouts | brag-slim | MIT | taken (rule) | make skill §5 snapshots | C6 |
+| 31 | Questions before the plan: what, for whom, why different, hook, share caption; "clear to a stranger" | brag-slim | MIT | taken (rule) | make skill §2 | C2 |
+| 32 | Share copy delivered with the video | brag-slim | MIT | taken | make skill §8 `share-copy.txt` | E11 |
+| 33 | Calibrate our checks on a video the person approved (it must not be flagged) | own (found 2 bugs on brag's SweetSpot video) | — | taken once; planned as a test fixture | verify | E1–E10 |

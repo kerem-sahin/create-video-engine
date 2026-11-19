@@ -39,7 +39,7 @@ export const DEFAULT_FPS = 30;
 export const FRAME_COUNT_TOLERANCE = 1;
 
 // loudness (warn only). Only comparable on ffmpeg 8.0.1.
-export const LOUDNESS_MIN_LUFS = -16;
+export const LOUDNESS_MIN_LUFS = -17;   // -16 target with 1 LU measurement tolerance: the approved brag reference measured -16.3 and our scorer normalises to -16
 export const LOUDNESS_MAX_LUFS = -12;
 export const TRUE_PEAK_MAX_DBTP = -1;
 // Sparse sound (effects only): when the audio above SPARSE_SILENCE_DB is less than

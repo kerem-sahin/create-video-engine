@@ -30,6 +30,8 @@ Use only the product's own material. No personal data, no real users' names, pho
 
 ## 2. Three stories, the person picks
 
+Before writing them, answer for yourself in `BRIEF.md`: what is it (one sentence), who is it for and what does it do for them, what sets it apart, what is the visual hook, which real flow shows it in use (entry → key action → result), and the one-line share caption. A stranger who sees the video once must know what it does, who it is for and how to get it.
+
 Write three different storylines, three to five lines each, in the brand's voice. They must differ in **structure**, not only in wording: e.g. problem → product → proof; one continuous product walk-through; a single bold claim proven three ways.
 
 Avoid the structures, transitions and accent use of the last videos in `ledger.json`. If a story repeats the previous video's structure, say so next to it.
@@ -81,6 +83,12 @@ npx hyperframes check <dir> --json
 
 until there are **no errors**. Read the warnings; fix the ones that a viewer would see (overflow, unreadable text, dead stretches).
 
+**Make it alive.** The product is shown **in use**, not as a slide: things appear one by one, a tap or swipe is simulated on the real screen, text is typed, a state changes (empty → filled, draft → published). A screenshot that only pans is the weakest shot; at most one per video, and something on it must still happen (a highlight on the beat, a card sliding in). Store screenshots are cropped to the real UI (`crop`) and put in a new, thin frame of the brand's own, never shown with their marketing caption.
+
+**Readable.** Every line meant to be read stays fully visible and settled for at least 0.3 s per word (minimum 1 s), counted from when the whole line is on screen, not from when it starts moving in. Pace comes from motion and cuts, not from pulling text away early.
+
+**No muddy crossfades.** A crossfade between two busy layouts makes a double exposure; stagger it (old content out, then new content in on the beat) or carry one element across.
+
 **Transitions never pass through an empty frame.** The next scene's main content is on screen on its first frame (it may still be moving in); never fade one scene fully out before the next fades in. A cut is better than a gap.
 
 ### Motion
@@ -111,10 +119,10 @@ Never ask the person for music. `music: none` in `STYLE.md` means silent. `--sou
 Look at it before rendering the whole thing:
 
 ```
-npx hyperframes snapshot <dir> --at <the start of every shot> -o <dir>/snapshots
+npx hyperframes snapshot <dir> --at <the start of every shot, the middle of every transition, and the moment each text line settles> -o <dir>/snapshots
 ```
 
-Compare each still with `SPEC.md` and `STYLE.md`. Fix what doesn't match.
+Compare each still with `SPEC.md` and `STYLE.md`: overflow, collisions, low contrast, double exposure mid-transition, text that is still moving when it should be read. Every frame should be worth posting as a still. Fix what doesn't match.
 
 ## 6. Render and verify
 
@@ -145,6 +153,8 @@ Append to `brands/<brand>/taste/ledger.json` `videos`:
 
 ## 8. Hand over
 
-Give the person: the file path, one line per verify layer, and the five questions from the `verify` skill. Their answers are the input of the `learn` skill — start it as soon as they reply.
+Write `<dir>/share-copy.txt`: 1–3 sentences, postable as-is, specific to this product, in the brand's voice and the person's language (no "excited to share", no generic SaaS phrases). If any music or asset needs attribution (CC BY), the credit line goes at its end.
+
+Give the person: the file path, the share copy, one line per verify layer, the `MOMENTS` list from verify, and the five questions from the `verify` skill. Their answers are the input of the `learn` skill — start it as soon as they reply.
 
 Do not describe the video as great, cinematic or stunning. Say what it is and what was checked.

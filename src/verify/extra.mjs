@@ -347,7 +347,11 @@ export function pickMoments({ duration, cuts, energy, soundCues, score, offGrid,
   cands.push({ t: 0, why: `hook: the first ${T.HOOK_SECONDS} s. Would this stop a scroll?` });
 
   let end = endHoldStart;
-  if (end === null || end === undefined) end = cuts.length ? cuts[cuts.length - 1] : Math.max(0, duration - 2);
+  if (end === null || end === undefined) {
+    // The last detected cut is the end card only if it is near the end; soft transitions often go undetected.
+    const last = cuts.length ? cuts[cuts.length - 1] : null;
+    end = last !== null && last >= duration * 0.6 ? last : Math.max(0, duration - 2);
+  }
   cands.push({ t: end, why: 'end card: is the last thing on screen what you want remembered?' });
 
   const cues = (soundCues ?? []).filter((c) => Number.isFinite(c.start));

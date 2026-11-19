@@ -84,6 +84,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | C12 | Kapak karesi 0. kareye gömülü | platform küçük resmi doğru | ✅ `poster` ölçümü + make kuralı |
 | C13 | Ekrandaki her rakam brief'te var | rakam listesi karşılaştırılır | ✅ `numbers` (ekran metni ↔ BRIEF.md) |
 | C14 | Dikey/yatay/kare formatlar | 9:16 ve 16:9 denendi | ✅ |
+| C15 | **Canlı:** ürün kullanılırken gösterilir (dokunma, kaydırma, yazma, durum değişimi); yalnız kayan ekran görüntüsü en fazla 1 | kritik + insan | ✅ kural (brag'den), ⚠️ ölçümü yok |
 
 ### D. Ses
 | ID | Şart | Test | Durum |
@@ -93,7 +94,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | D3 | Efektler müziğin içinde, aynı tonda, aynı odada | score cue'ları | ✅ araç |
 | D4 | Marka enstrümanı; iki marka aynı sesi paylaşmaz | palette | ✅ araç |
 | D5 | Fragman sesleri yasak (bas darbesi, whoosh) | | ✅ |
-| D6 | Seviye: müzikli −16…−12 LUFS, tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ✅ kısa süreli tavan −9 LUFS (SweetSpot v1'in −5,9'unu yakaladı) |
+| D6 | Seviye: müzikli −17…−12 LUFS (hedef −16), tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ✅ kısa süreli tavan −9 LUFS (SweetSpot v1'in −5,9'unu yakaladı) |
 | D7 | Kalite çıtası: brag'in müziğine kulakta yetişir | Kerem dinler | ❌ beklemede |
 
 ### E. Kontrol (verify) — "ölçülmemiş başarı yok"
@@ -170,6 +171,17 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | L4 | Duyuru planı: X, Reddit, HN, Türkçe video; Avenox'a ulaşma | ❌ |
 
 ---
+
+## 2.5 Aşama 2'ye girmeden önce (hazırlık denetimi, 19 Kasım)
+
+Kerem'in uyarısı: "çok eksiği varken test yapma hatasını yapmayalım." Test ancak bunlar tamamsa başlar:
+
+| # | Ön şart | Durum |
+|---|---|---|
+| H1 | Kontroller beğenilen bir videoyu haksız yere kırmamalı (brag'in SweetSpot videosuyla kalibrasyon) | ✅ 2 hata bulundu, düzeltildi (bitiş anı, ses alt sınırı) |
+| H2 | brag'in skill'indeki her kuralın karşılığı bizde var mı (satır satır karşılaştırma) | ✅ 5 eksik kural eklendi (HARVEST 28–32) |
+| H3 | Müzik besteleyicinin sesi Kerem'in kulağından geçti (D7) | ❌ Kerem'in 1 dakikalık dinlemesi bekleniyor |
+| H4 | Ben önce kendi kuru denememi yaparım; Kerem'e yalnız verify'dan geçmiş, eleştirmen bulguları çözülmüş video gider | ❌ aşama 2'nin ilk adımı |
 
 ## 3. Kalite çıtası: "paylaşılabilir" ne demek
 
