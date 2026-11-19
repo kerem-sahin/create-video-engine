@@ -37,9 +37,17 @@ Learn everything you can **before** asking anything else. Never ask what the mat
 
 Write down what you found as a short list, each item with its source. This list is the start of `STYLE.md`.
 
-## 3. The interview (one message, at most six questions)
+## 3. What do you make, and the interview
 
-Ask everything in **one** message. Prefill each question with your best inference from step 2 so the person can answer "yes" instead of writing — e.g. *"It looks like a calm day planner for people who hate busy calendars — right?"*
+### 3a. What do you make? (lanes)
+
+Run `npx create-video-engine catalog list --json` and read the `ask` of every lane in it (for example talking-head, product-launch, social-photo). Ask them as one short question, "What do you make?", listing the asks in the person's words; they pick one or more (a studio can have several). Prefill your guess from step 2 (a repo with screenshots suggests product-launch). For each pick run `npx create-video-engine add lane:<id>`. Then tell the person what was installed (the new lines in `NOTICE.md`, the lane's recipe) and which tools are missing (`add` prints them with how to install; you never install system tools yourself). If a lane or part is refused, say why. Later, adding a lane is `add lane:<id>`; adding or removing one part is `add <part-id>` or `remove <part-id>`.
+
+Ask once, after the lanes: *"For better results some parts can use a paid service (for example synthetic voice, better transcription). Do you want that?"* The default is **no**, and on no you never ask again. On yes, set `paid: true` in `studio.json`, say which parts are paid and what data they send (the part card's `paid_api.sends`: audio, text), and explain that the keys live only in the person's environment variables or `.env`, never in files you write, logs or videos. Every paid part keeps a free fallback; without a key the studio uses the free one and says so.
+
+### 3b. The interview (one message, at most six questions in total)
+
+The lanes question and the paid question are not part of these six; they come first. Ask everything below in **one** message. Prefill each question with your best inference from step 2 so the person can answer "yes" instead of writing — e.g. *"It looks like a calm day planner for people who hate busy calendars — right?"*
 
 1. **What it is and who it's for**, in one sentence.
 2. **Where the videos go**: App Store preview, X/LinkedIn launch post, Reels/TikTok/Shorts, YouTube, a README. (This sets aspect ratio and length; see the table below.)
@@ -113,7 +121,7 @@ npx hyperframes check brands/<slug>/style-frame --json
 npx hyperframes snapshot brands/<slug>/style-frame --at 2 -o brands/<slug>/style-frame/snapshots
 ```
 
-The style frame follows the same layout rules as a video (`make` §5): the product fills the frame (9:16: phone screen ≥ 80 % of the width), the headline is at least 2 × `format.min_text_px`, no empty band bigger than about 15 % of the frame. A small product in a big empty frame is the most common failure; it is not a style. Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
+The style frame follows the same layout rules as a video (`make` §5 and the primary lane's recipe): the subject fills the frame (product lane, 9:16: phone screen ≥ 80 % of the width), the headline is at least 2 × `format.min_text_px`, no empty band bigger than about 15 % of the frame. A small product in a big empty frame is the most common failure; it is not a style. Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why. If not, ask what is off, fix `STYLE.md`, and log the change in `CHANGES.md`. Two rounds at most; then move on and let the first video teach the rest.
 
 ## 8. Finish
 
