@@ -46,6 +46,7 @@ sound:
   key: "G"               # tonal centre
   mode: major            # major | minor
   palette: nylon         # nylon | felt-piano | marimba | kalimba | soft-synth — the brand's instrument
+  styles: [acoustic-strum, piano-ballad, ambient]   # 2–4 arrangements that suit the brand, rotated across videos: acoustic-strum | lofi | ambient | pop-pluck | piano-ballad | minimal-pulse | warm-groove | classic
   energy: 0.35           # 0 = pad only … 1 = driving
   cues:                  # which moments get a musical cue (cut, highlight, impact, confirm, type, tick, end)
     scene_change: cut

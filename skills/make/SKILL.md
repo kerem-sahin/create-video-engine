@@ -116,9 +116,9 @@ The music is written **with** the video, not laid under it afterwards. A track f
 
 1. **Tempo first.** Pick a BPM inside `STYLE.md` `sound.bpm`. One beat = 60/BPM s. Choose the length as a whole number of bars (e.g. 84 BPM × 28 beats = 20.0 s) inside `format.length`, and set the root `data-duration` to it.
 2. **Every scene change lands on a beat**, ideally on the first beat of a bar; every highlight, stamp or confirmation lands on a beat or half-beat. Write the beat number of each into `SPEC.md` next to its time. Timings in the composition are those beat times, exactly.
-3. **Write `<dir>/cues.json`** from the SPEC: `duration`, `bpm`, `beats_per_bar`, `key`, `mode`, `palette`, `energy` from `STYLE.md` `sound`, and one cue per moment (`cut`, `highlight`, `impact`, `confirm`, `type` with `beats`, `tick`, `end`) at its beat:
+3. **Write `<dir>/cues.json`** from the SPEC: `duration`, `bpm`, `beats_per_bar`, `key`, `mode`, `palette`, `energy` from `STYLE.md` `sound`, a `style` from `sound.styles` that is **not** the one of the previous video in `ledger.json` (rotate; a brand's music should not be the same song every time), a `seed` that is new for this video (e.g. the sum of the slug's character codes), and one cue per moment (`cut`, `highlight`, `impact`, `confirm`, `type` with `beats`, `tick`, `end`) at its beat:
    ```json
-   { "duration": 20, "bpm": 84, "beats_per_bar": 4, "key": "C", "mode": "major", "palette": "felt-piano", "energy": 0.3,
+   { "duration": 20, "bpm": 84, "beats_per_bar": 4, "key": "C", "mode": "major", "palette": "felt-piano", "style": "piano-ballad", "seed": 731, "energy": 0.3,
      "cues": [ { "kind": "cut", "beat": 4 }, { "kind": "highlight", "beat": 6 }, { "kind": "type", "beat": 8, "beats": 2 }, { "kind": "confirm", "beat": 20.5 }, { "kind": "end", "beat": 26 } ] }
    ```
    Beats count from 0 at the first frame; half-beats (20.5) are allowed. Cue kinds come from `STYLE.md` `sound.cues`; a moment the brand's product has its own sound for gets the closest kind (a bell → `confirm` or `end`, a stamp → `impact`).
@@ -166,7 +166,7 @@ Append to `brands/<brand>/taste/ledger.json` `videos`:
 { "slug": "<slug>", "lane": "<lane>", "date": "YYYY-MM-DD", "aspect": "16:9", "length": 24,
   "structure": ["hook: …", "main part", "proof", "end card"],
   "transitions": ["hard cut", "push", "mask wipe"],
-  "accent": "#hex", "music": null, "verified": true, "feedback": null }
+  "accent": "#hex", "music": <the "music" object from assets/music/score.json, or null if silent>, "verified": true, "feedback": null }
 ```
 
 ## 8. Hand over
