@@ -7,7 +7,13 @@
 // "w" keeps the punctuation Whisper wrote ("arkadaşlar,") so sentence ends can be found later.
 //
 //   node transcribe.mjs <audio-or-video> --language tr --out talk.words.json
-//        [--model small|medium|large-v3|small.en|...]  [--hf <path to the hyperframes binary>]
+//        [--model small|medium|large-v3|small.en|...]  [--hf <path to the hyperframes binary>] [--unsure-below 0.5]
+//
+// --model is passed to whisper (default small; small.en for English). Words that may be wrong are marked "unsure": true
+// in the output and listed on screen, so the agent asks the person what was said. A word is unsure when the engine gives
+// a probability below --unsure-below (0.5), or, because hyperframes' transcript file may carry no probabilities, when it
+// looks suspect: digits mixed with letters, 3+ letters with no vowel, a letter repeated 3 times, or a capitalised word in
+// the middle of a sentence (a name, which whisper often misspells).
 //
 // First run downloads the whisper runtime and the model (small: ~470 MB) - several minutes. Later runs of
 // "small" take roughly 1/8 of the audio length on an Apple-silicon laptop (48 s of speech: 6 s).
@@ -95,6 +101,21 @@ function alignToSilences(words, silences, duration) {
   return touched;
 }
 
+// Marks suspect words in `reasons` (Map word-object -> why). Probability if the engine gave one, else simple heuristics.
+function markUnsure(words, reasons, below) {
+  const SENT = /[.!?…]["”')]*$/u;
+  words.forEach((x, i) => {
+    const core = x.w.replace(/[^\p{L}\p{N}]/gu, "");
+    let why = null;
+    if (typeof x.p === "number" && x.p < below) why = `low confidence ${x.p.toFixed(2)}`;
+    else if (/\d/.test(core) && /\p{L}/u.test(core)) why = "digits mixed with letters";
+    else if (core.length >= 3 && !/[aeıioöuüâîû]/iu.test(core) && /^\p{L}+$/u.test(core) && !/^(hm+|mm+|shh+|psst|brr+)$/iu.test(core)) why = "no vowel";
+    else if (/(\p{L})\1\1/iu.test(core)) why = "a letter repeated 3 times";
+    else if (core.length >= 3 && /^\p{Lu}\p{Ll}+$/u.test(core) && i > 0 && !SENT.test(words[i - 1].w)) why = "capitalised mid-sentence: a name? check the spelling";
+    if (why) reasons.set(x, why);
+  });
+}
+
 const a = parseArgs(process.argv.slice(2));
 const input = a._[0];
 if (!input || !a.out || typeof a.language !== "string") {
@@ -147,9 +168,11 @@ try {
 
   const raw = JSON.parse(readFileSync(res.transcriptPath, "utf8"));
   const words = raw
-    .map((x) => ({ w: String(x.text ?? "").trim(), start: +x.start, end: +x.end }))
+    .map((x) => ({ w: String(x.text ?? "").trim(), start: +x.start, end: +x.end, p: [x.p, x.probability, x.confidence, x.prob].find((v) => typeof v === "number") }))
     .filter((x) => x.w && !/^[♪�\s]+$/u.test(x.w) && isFinite(x.start) && isFinite(x.end) && x.end > x.start)
-    .map((x) => ({ w: x.w, start: Math.round(x.start * 1000) / 1000, end: Math.round(x.end * 1000) / 1000 }));
+    .map((x) => ({ w: x.w, start: Math.round(x.start * 1000) / 1000, end: Math.round(x.end * 1000) / 1000, p: x.p }));
+  const reasons = new Map();
+  markUnsure(words, reasons, typeof a["unsure-below"] === "string" ? +a["unsure-below"] : 0.5);
   const bad = raw.filter((x) => /[♪�]/u.test(x.text)).length;
   if (!words.length) die("no speech found (silent file, or the wrong --language)", 2);
   if (bad / raw.length > 0.2) console.error("transcribe-local: warning: over 20% of tokens are non-words; try --model medium");
@@ -163,10 +186,15 @@ try {
     aligned = sil.length > 0;
     if (moved) console.error(`transcribe-local: re-placed ${moved} word(s) that whisper had timed inside a pause`);
   }
-  const out = { schema: 1, language: lang, engine: `whisper:${model}`, aligned, duration, words };
+  const outWords = words.map((x) => ({ w: x.w, start: x.start, end: x.end, ...(reasons.has(x) ? { unsure: true } : {}) }));
+  const out = { schema: 1, language: lang, engine: `whisper:${model}`, aligned, duration, words: outWords };
   writeFileSync(resolve(a.out), JSON.stringify(out, null, 2) + "\n");
   const secs = (Date.now() - t0) / 1000;
   console.log(`transcribe-local: ${words.length} words, ${duration}s of audio, ${secs.toFixed(1)}s (${model}) -> ${resolve(a.out)}`);
+  if (reasons.size) {
+    console.log(`unsure: ${reasons.size} word(s) marked "unsure": true. Ask the person what was said (they are never put on cards unchecked):`);
+    words.forEach((x, i) => { if (reasons.has(x)) console.log(`  ${x.start.toFixed(2)}s  "${x.w}"  (${reasons.get(x)})  ...${words.slice(Math.max(0, i - 3), i + 4).map((y) => y.w).join(" ")}...`); });
+  } else console.log("unsure: none marked (this is a heuristic, not a guarantee: read the text once)");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

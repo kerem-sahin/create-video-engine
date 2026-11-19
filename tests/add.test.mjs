@@ -197,6 +197,15 @@ test('a missing system tool is a warning, not a failure', () => {
   assert.match(r.stdout, /needs definitely-not-a-tool/);
 });
 
+test('a needed tool in <studio>/node_modules/.bin is found', () => {
+  const cat = makeCatalog({ cards: [goodCard({ needs: ['cve-local-tool'] })] });
+  const s = newStudio();
+  assert.match(add(s, cat, 'demo-part', '--dry-run').stdout, /needs cve-local-tool/);
+  mkdirSync(join(s, 'node_modules', '.bin'), { recursive: true });
+  writeFileSync(join(s, 'node_modules', '.bin', 'cve-local-tool'), '#!/bin/sh\n', { mode: 0o755 });
+  assert.doesNotMatch(add(s, cat, 'demo-part').stdout, /needs cve-local-tool/);
+});
+
 test('remove deletes unchanged files, the record and the NOTICE line', () => {
   const cat = makeCatalog(); const s = newStudio();
   add(s, cat, 'demo-part');

@@ -4,14 +4,19 @@
 //
 //   node build-captions.mjs --words cut.words.json --style clean|pop --aspect 16:9|9:16 --out compositions/captions.html
 //        [--id captions] [--duration <s>] [--bottom <px>] [--max-words n] [--keep-punct] [--no-scrim]
+//        [--accent] [--chip-opacity 0.92]
 //
 // Colours and fonts come from CSS variables (see frame-vars.mjs, which writes assets/brand.css from frame.md):
 //   --c-ink --c-ground --c-accent   --f-display --w-display --t-display   --f-body --w-body
 // Each has a plain fallback so the scene still renders without a brand file.
 //
 // Styles
-//   clean  sentence lines: the whole group fades in on a soft scrim, two lines at most.
-//   pop    word by word: 2-3 words per group, the word being spoken turns accent and grows 12 %.
+//   clean  sentence lines: the whole group fades in on a chip of --c-ground (92 % opaque), two lines at most.
+//          --accent turns the word being spoken --c-accent (colour only, no size change).
+//   pop    word by word: 2-4 words per group, the word being spoken turns accent and grows (up to 12 %, less on long words).
+// Spacing: words are inline-blocks with an explicit margin-right, the last one has none; the text nodes between them are
+// <wbr> (a line-break chance, no width). A scaled word grows around its centre and would eat a fixed gap, so the pop
+// scale is limited per word so the growth never exceeds 0.12em on a side.
 // Rules followed (HyperFrames captions.md): one group visible at a time; a group opens at or just before its first
 // word and closes after its last; never at exactly 0 s; hard kill after each exit; groups break at a sentence end,
 // a pause or the word limit; captions sit inside the 80 % title-safe box (16:9) and the platform band (9:16).
@@ -72,6 +77,10 @@ for (let i = 0; i < gs.length - 1; i++) if (gs[i].end > gs[i + 1].start) gs[i].e
 const bottom = +(a.bottom ?? (portrait ? 700 : 130));       // px from the frame bottom: 9:16 text stays above the platform's caption zone
 const boxW = portrait ? 800 : 1536;                          // 80 % title-safe width
 const sizeBase = style === "pop" ? (portrait ? 80 : 84) : (portrait ? 60 : 56);
+const chipOpacity = a["chip-opacity"] && a["chip-opacity"] !== true ? Math.min(1, Math.max(0, +a["chip-opacity"])) : 0.92;
+if (!isFinite(chipOpacity)) die("--chip-opacity must be a number between 0 and 1", 64);
+const chip = `color-mix(in srgb, var(--c-ground, #000) ${Math.round(chipOpacity * 100)}%, transparent)`;
+const popScale = (text) => Math.min(1.12, Math.round((1 + 0.24 / Math.max(1, text.length * 0.7)) * 1000) / 1000);   // 0.7em per glyph: wide-face upper estimate
 const strip = (s) => (a["keep-punct"] || style === "clean" ? s : s.replace(/[.,;:]+$/u, ""));
 
 const css = `
@@ -80,14 +89,15 @@ const css = `
     .cap-g { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
     .cap-box { text-align: center; max-width: ${boxW}px; overflow: visible; }
     .cap-t { display: inline; }
-    .cap-w { display: inline-block; }
+    .cap-w { display: inline-block; margin-right: 0.3em; }
+    .cap-w:last-child { margin-right: 0; }
 ${style === "clean" ? `    .cap-box { padding: 0; }
-    .cap-t { font-family: var(--f-body, "Inter", sans-serif); font-weight: var(--w-body, 600); font-size: ${sizeBase}px; line-height: 1.28; letter-spacing: -0.01em;
-      color: var(--c-ink, #fff); background: color-mix(in srgb, var(--c-ground, #000) 58%, transparent); padding: 0.08em 0.5em; border-radius: 0.3em;
-      -webkit-box-decoration-break: clone; box-decoration-break: clone; text-wrap: balance; }` : `    .cap-t { font-family: var(--f-display, "Montserrat", sans-serif); font-weight: var(--w-display, 800); font-size: ${sizeBase}px; line-height: 1.12; letter-spacing: var(--t-display, -0.02em);
+    .cap-t { font-family: var(--f-body, "Inter", sans-serif); font-weight: var(--w-body, 600); font-size: ${sizeBase}px; line-height: 1.5; letter-spacing: -0.01em;
+      color: var(--c-ink, #fff); background: ${chip}; padding: 0.06em 0.5em; border-radius: 0.3em;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone; text-wrap: balance; }` : `    .cap-t { font-family: var(--f-display, "Montserrat", sans-serif); font-weight: var(--w-display, 800); font-size: ${sizeBase}px; line-height: 1.45; letter-spacing: var(--t-display, -0.02em);
       color: var(--c-ink, #fff); text-shadow: 0 0.04em 0.18em color-mix(in srgb, var(--c-ground, #000) 85%, transparent), 0 0 0.02em var(--c-ground, #000);${a["no-scrim"] ? "" : `
-      background: color-mix(in srgb, var(--c-ground, #000) 42%, transparent); padding: 0.04em 0.4em 0.08em; border-radius: 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone;`} }
-    .cap-w { transform-origin: 50% 70%; margin: 0 0.08em; }`}
+      background: ${chip}; padding: 0.04em 0.4em 0.06em; border-radius: 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone;`} }
+    .cap-w { transform-origin: 50% 70%; }`}
 `;
 
 let html = "";
@@ -96,14 +106,21 @@ gs.forEach(({ g, start, end }, gi) => {
   const gid = `${id}-g${gi}`;
   const dur = r2(end - start);
   html += `      <div class="clip cap-g" id="${gid}" data-start="${start}" data-duration="${dur}">\n        <div class="cap-box" id="${gid}-box"><span class="cap-t">`;
-  html += g.map((w, wi) => `<span class="cap-w" id="${gid}-w${wi}">${esc(strip(w.w))}</span>`).join(" ");
+  html += g.map((w, wi) => `<span class="cap-w" id="${gid}-w${wi}">${esc(strip(w.w))}</span>`).join("<wbr>");
   html += `</span></div>\n      </div>\n`;
   // times inside the scene are absolute (the host starts at 0 of the video)
   js += `    tl.fromTo("#${gid}-box", { opacity: 0, y: ${portrait ? 14 : 10} }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, ${start});\n`;
+  if (style === "clean" && a.accent) {
+    g.forEach((w, wi) => {
+      const ws = r2(Math.max(start + 0.02, w.start)), we = r2(Math.max(ws + 0.12, Math.min(w.end, end - 0.05)));
+      js += `    tl.fromTo("#${gid}-w${wi}", { color: "var(--c-ink, #fff)" }, { color: "var(--c-accent, #ffd84d)", duration: 0.09, ease: "power2.out", immediateRender: false }, ${ws});\n`;
+      js += `    tl.to("#${gid}-w${wi}", { color: "var(--c-ink, #fff)", duration: 0.1, ease: "power2.in" }, ${r2(we)});\n`;
+    });
+  }
   if (style === "pop") {
     g.forEach((w, wi) => {
       const ws = r2(Math.max(start + 0.02, w.start)), we = r2(Math.max(ws + 0.12, Math.min(w.end, end - 0.05)));
-      js += `    tl.fromTo("#${gid}-w${wi}", { color: "var(--c-ink, #fff)", scale: 1 }, { color: "var(--c-accent, #ffd84d)", scale: 1.12, duration: 0.09, ease: "power2.out", immediateRender: false }, ${ws});\n`;
+      js += `    tl.fromTo("#${gid}-w${wi}", { color: "var(--c-ink, #fff)", scale: 1 }, { color: "var(--c-accent, #ffd84d)", scale: ${popScale(strip(w.w))}, duration: 0.09, ease: "power2.out", immediateRender: false }, ${ws});\n`;
       js += `    tl.to("#${gid}-w${wi}", { color: "var(--c-ink, #fff)", scale: 1, duration: 0.1, ease: "power2.in" }, ${r2(we)});\n`;
     });
   }

@@ -4,10 +4,16 @@
 // the silence/filler options in ffmpeg-skill (both MIT); no upstream code is copied.
 //
 //   node silence-cut.mjs plan  --video talk.mp4 --words talk.words.json --out edl.json [options]
-//   node silence-cut.mjs apply --edl edl.json --out cut.mp4 [--words-out cut.words.json]   (words come from the EDL)
+//   node silence-cut.mjs apply --edl edl.json --out cut.mp4 [--words <words.json>] [--words-out cut.words.json]
+//        words: the copy embedded in the EDL unless --words is given (then that file is used, and a warning says if it
+//        differs from the embedded copy: edits made to the words file after `plan` are NOT seen otherwise).
+//        words-out: where the retimed words go (default: <out without extension>.words.json); the path is printed.
 //
 // plan options
-//   --min-pause 0.5     pauses (no speech) at least this long are shortened (seconds)
+//   --mode tight|normal tight (default): pauses of 0.5 s or more are cut down to 0.25 s; normal: pauses of 0.8 s or more
+//                       are cut down to 0.4 s. A pause is shortened, never removed.
+//   --keep-pause 0.25   how much of each shortened pause stays (seconds; overrides the mode)
+//   --min-pause 0.5     pauses (no speech) at least this long are shortened (seconds; overrides the mode)
 //   --pad 0.12          audio kept on each side of speech (0.1-0.15 s sounds natural)
 //   --noise -35dB       silencedetect threshold; --no-silence-check skips ffmpeg silencedetect (then word gaps decide)
 //   --word-gaps         also cut word gaps >= 1 s that ffmpeg did not hear as silence (noisy room)
@@ -59,7 +65,7 @@ function norm(w) {
 }
 function readWords(file) {
   const j = JSON.parse(readFileSync(file, "utf8"));
-  const words = (j.words || j).map((x) => ({ w: x.w ?? x.text ?? x.word, start: +x.start, end: +x.end }));
+  const words = (j.words || j).map((x) => ({ w: x.w ?? x.text ?? x.word, start: +x.start, end: +x.end, ...(x.unsure === true ? { unsure: true } : {}) }));
   if (!words.every((x) => typeof x.w === "string" && isFinite(x.start) && isFinite(x.end))) die("word file is not {words:[{w,start,end}]}", 1);
   return { words, language: j.language || null, engine: j.engine || null };
 }
@@ -100,12 +106,18 @@ function detectSilences(video, noise, minDur) {
 }
 
 // ---- plan ------------------------------------------------------------------------------------
+const pad0 = (a) => +(a.pad ?? 0.12);
 function plan(a) {
   if (!a.video || !a.words || !a.out) die("usage: plan --video <file> --words <words.json> --out <edl.json>", 64);
   const video = resolve(a.video);
   if (!existsSync(video)) die(`no such video: ${video}`);
   const info = probe(video);
-  const minPause = +(a["min-pause"] ?? 0.5);
+  const mode = a.mode === undefined || a.mode === true ? "tight" : String(a.mode);
+  if (!["tight", "normal"].includes(mode)) die("--mode must be tight or normal", 64);
+  const minPause = +(a["min-pause"] ?? (mode === "tight" ? 0.5 : 0.8));
+  const keepPause = +(a["keep-pause"] ?? (mode === "tight" ? 0.25 : 0.4));
+  if (!isFinite(minPause) || !isFinite(keepPause) || keepPause < 0) die("--min-pause and --keep-pause must be numbers (seconds)", 64);
+  const half = Math.max(pad0(a), keepPause / 2);   // audio kept on each side of a cut gap: pad, or half the pause to keep
   const pad = +(a.pad ?? 0.12);
   const noise = a.noise ?? "-35dB";
   const { words: all, language, engine } = readWords(resolve(a.words));
@@ -143,23 +155,23 @@ function plan(a) {
   addCut(0, speech[0].start - pad, "leading", { reason: "dead air before the first word" });
   addCut(speech[speech.length - 1].end + pad, info.duration, "trailing", { reason: "dead air after the last word" });
 
-  // pauses: what ffmpeg hears as silence for at least --min-pause, minus the padding on both sides.
+  // pauses: what ffmpeg hears as silence for at least --min-pause; --keep-pause of it stays (half on each side).
   // (Whisper times words loosely around pauses; the audio is the better witness.)
   if (silences) {
     for (const [s, e] of silences) {
       if (e - s < minPause - 1e-6) continue;
-      addCut(s + pad, Math.min(e, info.duration) - pad, "pause", { reason: `silence ${r3(e - s)} s` });
+      addCut(s + keepPause / 2, Math.min(e, info.duration) - keepPause / 2, "pause", { reason: `silence ${r3(e - s)} s, ${r3(keepPause)} s kept` });
     }
   }
   // fillers: cut each one (and the pause around it) between the neighbouring speech words
   for (let i = 0; i < speech.length - 1; i++) {
     const A = speech[i], B = speech[i + 1];
     const inside = fillers.filter((f) => f.start >= A.end - 0.02 && f.end <= B.start + 0.02);
-    if (inside.length) addCut(A.end + pad, B.start - pad, "filler", { text: inside.map((f) => f.w).join(" "), reason: `filler word(s)` });
+    if (inside.length) addCut(A.end + half, B.start - half, "filler", { text: inside.map((f) => f.w).join(" "), reason: `filler word(s)` });
     else if (a["word-gaps"] || !silences) {
       // no usable silence detection (noisy room): trust word gaps, but only from 1 s up
       const gap = B.start - A.end;
-      if (gap >= Math.max(minPause, silences ? 1.0 : minPause)) addCut(A.end + pad, B.start - pad, "pause", { reason: `word gap ${r3(gap)} s` });
+      if (gap >= Math.max(minPause, silences ? 1.0 : minPause)) addCut(A.end + half, B.start - half, "pause", { reason: `word gap ${r3(gap)} s, ${r3(keepPause)} s kept` });
     }
   }
   cuts.sort((x, y) => x.start - y.start);
@@ -177,10 +189,10 @@ function plan(a) {
     source: video,
     source_duration: r3(info.duration),
     fps: r3(info.fps),
-    params: { min_pause: minPause, pad, noise, fillers: a.fillers === undefined || a.fillers === true ? "auto" : String(a.fillers), sey: !!a.sey, language, engine },
+    params: { mode, min_pause: minPause, keep_pause: keepPause, pad, noise, fillers: a.fillers === undefined || a.fillers === true ? "auto" : String(a.fillers), sey: !!a.sey, language, engine },
     cuts: merged,
     dropped_words: dropped,
-    words: words.map((w) => ({ w: w.w, start: r3(w.start), end: r3(w.end) })),
+    words: words.map((w) => ({ w: w.w, start: r3(w.start), end: r3(w.end), ...(w.unsure ? { unsure: true } : {}) })),
   };
   edl.stats = stats(edl);
   writeFileSync(resolve(a.out), JSON.stringify(edl, null, 2) + "\n");
@@ -248,7 +260,12 @@ function apply(a) {
   let acc = 0;
   for (const [s, e] of keep) { offsets.push(acc); acc += e - s; }
   const total = acc;
-  const srcWords = a.words ? readWords(resolve(a.words)).words : edl.words;
+  let srcWords = edl.words;
+  if (a.words) {
+    srcWords = readWords(resolve(a.words)).words;
+    const key = (l) => JSON.stringify((l || []).map((w) => [w.w, r3(w.start), r3(w.end)]));
+    if (Array.isArray(edl.words) && key(edl.words) !== key(srcWords)) console.error(`silence-cut: warning: ${resolve(a.words)} differs from the words embedded in the EDL; using the file (cuts were planned on the embedded copy, so check the joins if you changed times)`);
+  } else if (Array.isArray(edl.words)) console.error("silence-cut: words come from the copy embedded in the EDL; edits made to the words file after plan are ignored (pass --words <file> to use them)");
   const out = [];
   for (const w of srcWords || []) {
     const mid = (w.start + w.end) / 2;
@@ -258,11 +275,11 @@ function apply(a) {
     const ns = offsets[seg] + Math.max(w.start, s) - s;
     const ne = offsets[seg] + Math.min(w.end, e) - s;
     if (ne - ns < 0.02) continue;
-    out.push({ w: w.w, start: r3(ns), end: r3(ne) });
+    out.push({ w: w.w, start: r3(ns), end: r3(ne), ...(w.unsure ? { unsure: true } : {}) });
   }
   const wp = resolve(a["words-out"] || String(a.out).replace(/\.[^.]+$/, "") + ".words.json");
   writeFileSync(wp, JSON.stringify({ schema: 1, language: edl.params?.language ?? null, engine: edl.params?.engine ?? null, edited: true, duration: r3(outInfo.duration), words: out }, null, 2) + "\n");
-  console.log(`  retimed words: ${out.length} of ${srcWords?.length ?? 0} kept -> ${wp}`);
+  console.log(`  retimed words: ${out.length} of ${srcWords?.length ?? 0} kept\n  words-out: ${wp}`);
   console.log(`cut: ${edl.source_duration}s -> ${r3(outInfo.duration)}s (expected ${r3(total)}s), ${keep.length} segments -> ${resolve(a.out)}`);
   if (Math.abs(outInfo.duration - total) > DURATION_TOLERANCE_FRAMES / fps) die(`output duration ${r3(outInfo.duration)}s differs from expected ${r3(total)}s by more than ${DURATION_TOLERANCE_FRAMES} frames (${r3(DURATION_TOLERANCE_FRAMES / fps)}s)`, 1);
 }

@@ -6,12 +6,15 @@
 //   node shorts.mjs pick --words cut.words.json --out shorts.json [--min 15] [--max 45] [--count 5] [--keywords a,b] [--lang tr|en]
 //   node shorts.mjs cut  --video cut.mp4 --words cut.words.json (--from shorts.json --id 1 | --start 12.3 --end 41.2)
 //                        --out short-1.mp4 [--mode crop|fit] [--face-x 0.5] [--size 1080x1920]
+//                        with --from, --start and/or --end override that candidate's times (no hand-editing of the JSON)
 //
 // Pick rules (each is checked, flagged in the output, and explained in shorts.md):
 //   1. whole sentences only: a segment starts at a sentence start and ends at a sentence end;
 //   2. a hook in the first 2 s: the opening sentence is a question, contains a number, uses a hook word, or is short
 //      and punchy (<= 9 words); a segment that opens with "and/but/because..." is penalised (starts mid-thought);
-//   3. length 15-45 s, pace 2-3.6 words/s preferred, few filler words, optional keyword hits.
+//   3. up to --count candidates that do not overlap, anywhere in the --min..--max range: the set with the best total score
+//      is chosen (more candidates beat one long one; at equal score the shorter wins);
+//   4. length 15-45 s, pace 2-3.6 words/s preferred, few filler words, optional keyword hits.
 // cut: --mode crop (default) fills 9:16 from a centre crop (x centre at --face-x of the width, 0..1); --mode fit keeps the
 // whole picture over a blurred copy. Writes <out>.words.json: the words of the segment with times starting at 0, for captions.
 import { spawnSync } from "node:child_process";
@@ -77,6 +80,7 @@ function pick() {
       if (/\d/.test(firstText)) { hook += 1; reasons.push("a number in the first sentence"); }
       if (hookWords.some((h) => norm(opening).includes(norm(h)))) { hook += 2; reasons.push("hook word in the first 2 s"); }
       if (first.words.length <= 9) { hook += 1; reasons.push("short opening sentence"); }
+      // a hook needs a question or a hook word, or two weaker signals; one weak signal alone is only noted
       const flags = [];
       if (CONT.has(norm(first.words[0].w))) { hook -= 3; flags.push("starts mid-thought (\"" + first.words[0].w + "\")"); }
       const fillers = ws.filter((w) => FILL.test(norm(w.w))).length;
@@ -87,18 +91,25 @@ function pick() {
       score += Math.min(3, hits);
       cands.push({
         start: first.start, end: S[j].end, sentences: j - i + 1, hook_ok: hook >= 2 && !flags.some((f) => f.startsWith("starts")),
-        hook_reasons: reasons, flags, fillers, keywords: hits, score: r2(score), opening, text: ws.map((w) => w.w).join(" "),
+        hook: hook >= 2 && !flags.some((f) => f.startsWith("starts")), hook_reasons: reasons, flags, fillers, keywords: hits, score: r2(score), opening, text: ws.map((w) => w.w).join(" "),
       });
     }
   }
-  // best first, no overlaps; prefer hook-ok segments
-  cands.sort((x, y) => (y.hook_ok - x.hook_ok) || (y.score - x.score) || (x.start - y.start));
-  const chosen = [];
-  for (const c of cands) {
-    if (chosen.length >= count) break;
-    if (chosen.some((o) => c.start < o.end && c.end > o.start)) continue;
-    chosen.push(c);
+  // up to `count` non-overlapping candidates with the best total weight (weighted interval scheduling, k <= count).
+  // weight = score + 4 (+1 with a hook) - tiny length term, so more candidates win over one long one and the shorter wins a tie.
+  const wt = (c) => c.score + 4 + (c.hook_ok ? 1 : 0) - 0.001 * (c.end - c.start);
+  const byEnd = cands.filter((c) => wt(c) > 0).sort((x, y) => x.end - y.end || x.start - y.start);
+  const n = byEnd.length;
+  const prevIdx = byEnd.map((c) => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (byEnd[m].end <= c.start + 1e-9) lo = m + 1; else hi = m; } return lo; });   // how many end before c starts
+  const K = Math.max(0, Math.floor(count));
+  const dp = Array.from({ length: K + 1 }, () => new Float64Array(n + 1));
+  const take = Array.from({ length: K + 1 }, () => new Uint8Array(n + 1));
+  for (let k = 1; k <= K; k++) for (let i = 1; i <= n; i++) {
+    const skip = dp[k][i - 1], use = wt(byEnd[i - 1]) + dp[k - 1][prevIdx[i - 1]];
+    if (use > skip + 1e-12) { dp[k][i] = use; take[k][i] = 1; } else dp[k][i] = skip;
   }
+  const chosen = [];
+  for (let k = K, i = n; k > 0 && i > 0;) { if (take[k][i]) { chosen.push(byEnd[i - 1]); i = prevIdx[i - 1]; k--; } else i--; }
   chosen.sort((x, y) => x.start - y.start);
   // padding: a breath before the first word and after the last, never into a neighbour word
   const all = words;
@@ -114,7 +125,7 @@ function pick() {
   const res = { schema: 1, source_words: resolve(a.words), params: { min: minD, max: maxD, count, keywords: kws }, candidates: chosen };
   writeFileSync(resolve(a.out), JSON.stringify(res, null, 2) + "\n");
   const md = resolve(a.out).replace(/\.json$/, "") + ".md";
-  writeFileSync(md, `# Short candidates\n\nThe picker proposes; read the text, adjust the times if a sentence should start or end elsewhere, then cut with \`cut --from <this json> --id N\`.\n\n` + chosen.map((c) => `## ${c.id}. ${c.cut_start}s - ${c.cut_end}s (${c.duration}s), score ${c.score}\n- hook in first 2 s: ${c.hook_ok ? "yes (" + c.hook_reasons.join(", ") + ")" : "NO"}${c.flags.length ? "\n- flags: " + c.flags.join("; ") : ""}\n- opening: ${c.opening}\n- text: ${c.text}\n`).join("\n"));
+  writeFileSync(md, `# Short candidates\n\nThe picker proposes; read the text, adjust the times if a sentence should start or end elsewhere, then cut with \`cut --from <this json> --id N\`.\n\n` + chosen.map((c) => `## ${c.id}. ${c.cut_start}s - ${c.cut_end}s (${c.duration}s), score ${c.score}\n- hook in first 2 s: ${c.hook_ok ? "yes (" + c.hook_reasons.join(", ") + ")" : "no" + (c.hook_reasons.length ? ` (only a weak signal: ${c.hook_reasons.join(", ")})` : " (no hook signal)")}${c.flags.length ? "\n- flags: " + c.flags.join("; ") : ""}\n- opening: ${c.opening}\n- text: ${c.text}\n`).join("\n"));
   console.log(`shorts: ${chosen.length} candidate(s) of ${cands.length} windows -> ${resolve(a.out)}\n  review: ${md}`);
   if (!chosen.length) { console.error("shorts-from-long: no window of 15-45 s made of whole sentences; check the transcript has sentence punctuation or lower --min"); process.exit(1); }
   if (!chosen.some((c) => c.hook_ok)) console.log("  note: none of them has a clear hook in the first 2 s; consider whether the source has a short at all");
@@ -127,9 +138,9 @@ function cut() {
     const j = JSON.parse(readFileSync(resolve(a.from), "utf8"));
     const c = j.candidates.find((x) => String(x.id) === String(a.id));
     if (!c) die(`no candidate ${a.id} in ${a.from}`, 1);
-    start = c.cut_start; end = c.cut_end;
+    start = a.start !== undefined ? +a.start : c.cut_start; end = a.end !== undefined ? +a.end : c.cut_end;
   }
-  if (!(end > start)) die("need --from + --id, or --start and --end", 64);
+  if (!(end > start) || start < 0) die("need --from + --id, or --start and --end (end after start, start not negative)", 64);
   const video = resolve(a.video);
   if (!existsSync(video)) die("no such video: " + video);
   const pr = run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate", "-of", "json", video]);

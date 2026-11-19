@@ -36,8 +36,16 @@ export async function runCatalog(argv) {
       const inLane = new Set(Array.isArray(def.lane?.parts) ? def.lane.parts : []);
       parts = all.filter(({ card }) => inLane.has(card?.id) || (Array.isArray(card?.lanes) && card.lanes.includes(lane)));
     }
-    if (json) printJson(parts.map(({ card }) => ({ id: card.id, kind: card.kind, title: card.title, lanes: card.lanes ?? [], builtin: card.builtin === true, how: card.source?.how ?? null, paid: !!card.paid_api })));
-    else for (const { card } of parts) out(`${String(card.id).padEnd(28)} ${String(card.kind).padEnd(7)} ${card.title}`);
+    const laneRows = (lane ? lanes.filter((l) => l.id === lane) : lanes).map(({ id, lane: d }) => ({ id, title: d?.title ?? null, for: d?.for ?? null, ask: d?.ask ?? null, parts: Array.isArray(d?.parts) ? d.parts : [] }));
+    if (json) printJson({ lanes: laneRows, parts: parts.map(({ card }) => ({ id: card.id, kind: card.kind, title: card.title, lanes: card.lanes ?? [], builtin: card.builtin === true, how: card.source?.how ?? null, paid: !!card.paid_api })) });
+    else {
+      if (laneRows.length) {
+        out('lanes:');
+        for (const l of laneRows) { out(`  ${l.id}: ${l.title ?? ''}`); if (l.ask) out(`    ask: ${l.ask}`); }
+        out('');
+      }
+      for (const { card } of parts) out(`${String(card.id).padEnd(28)} ${String(card.kind).padEnd(7)} ${card.title}`);
+    }
     return 0;
   }
 

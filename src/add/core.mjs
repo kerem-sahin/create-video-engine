@@ -44,7 +44,12 @@ export function writeStudio(dir, s) {
   renameSync(tmpFile, target);
 }
 
-export const missingNeeds = (card) => (card.needs ?? []).filter((n) => !which(n)).map((n) => ({ tool: n, hint: INSTALL_HINT[n] ?? `install ${n} and put it on PATH` }));
+const inStudioBin = (studio, n) => {
+  if (!studio) return false;
+  try { const p = join(studio, 'node_modules', '.bin', n); return statSync(p).isFile(); } catch { return false; }
+};
+/** Tools a part needs that are on neither PATH nor <studio>/node_modules/.bin. */
+export const missingNeeds = (card, studio = null) => (card.needs ?? []).filter((n) => !which(n) && !inStudioBin(studio, n)).map((n) => ({ tool: n, hint: INSTALL_HINT[n] ?? `install ${n} and put it on PATH` }));
 
 export const sourceLabel = (card) => {
   const s = card.source;

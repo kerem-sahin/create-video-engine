@@ -15,7 +15,7 @@ copyFileSync(frame, join(proj, "frame.md"));
 sh(join(caps, "frame-vars.mjs"), [frame, "--out", join(proj, "assets/brand.css")]);
 const dur = JSON.parse(readFileSync(words, "utf8")).duration;
 sh(join(caps, "build-captions.mjs"), ["--words", words, "--style", process.env.CAPTION_STYLE || "pop", "--aspect", aspect, "--duration", String(dur), "--out", join(proj, "compositions/captions.html")]);
-sh(join(cards, "build-card.mjs"), ["--kind", "lower-third", "--text", "Ayşe Demir", "--detail", "Eğitmen, örnek marka", "--aspect", aspect, "--duration", "4", "--id", "card-name", "--out", join(proj, "compositions/card-name.html")]);
+sh(join(cards, "build-card.mjs"), ["--kind", "lower-third", "--text", "Ayşe Demir", "--detail", "Eğitmen, örnek marka", "--aspect", aspect, "--frame", frame, "--face-x", process.env.FACE_X || "0.5", "--duration", "4", "--id", "card-name", "--out", join(proj, "compositions/card-name.html")]);
 const video_style = P ? `object-fit: cover;` : `object-fit: cover;`;
 writeFileSync(join(proj, "index.html"), `<!doctype html>
 <html lang="tr">

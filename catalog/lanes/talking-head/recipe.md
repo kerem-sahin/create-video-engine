@@ -14,7 +14,7 @@ The footage is the hero and it is the person's. You do not invent a face, a voic
 Ask these inside make's one brief message, each with your guess:
 
 1. **The recording**: the file(s), the language spoken (`tr`, `en`, ...), one person or several, the face position (centred or off to one side: it sets `--face-x` and where cards may go).
-2. **Cut style**: tight (pauses to about 0.25 s, fillers out) or natural (only long pauses and fillers). Default tight for YouTube lessons, tight for Reels.
+2. **Cut style**: `--mode tight` (pauses shortened to 0.25 s, fillers out) or `--mode normal` (pauses shortened to 0.4 s); `--keep-pause <s>` sets it exactly. Default tight for YouTube lessons and Reels.
 3. **Fillers**: Turkish "ıı, eee" always out; "şey" stays unless the person says it is a tic. English "um, uh" out.
 4. **Captions**: on or off, `pop` (word highlight, short-form) or `clean` (sentence lines, long-form). Default: long video `clean`, shorts `pop`.
 5. **Cards**: which moments deserve one (a name at the start, a number, the takeaway). Default: a name card at the first sentence, a card only where the person says a number or a rule.
@@ -37,7 +37,7 @@ Free and local. The first run downloads whisper and its model (minutes); say so 
 The transcriber marks words it is unsure of (`"unsure": true`) and lists them. Show the person each one with its sentence and ask what was said; if they can't be asked, keep the word, flag it in `BRIEF.md`, and never put an unsure word on a card.
 
 ```
-node parts/silence-cut/silence-cut.mjs plan --video <recording> --words <dir>/words.raw.json --out <dir>/edl.json
+node parts/silence-cut/silence-cut.mjs plan --video <recording> --words <dir>/words.raw.json --out <dir>/edl.json --mode <tight|normal>
 ```
 
 Open `edl.md`. Show the person the totals and the unusual cuts: what was removed (seconds, count), every filler with its context, and any pause longer than 2 s. Nothing is cut before they say yes. They may keep a cut (`"approved": false`) or ask for a different `--min-pause`; re-plan, do not hand-edit times. Then:

@@ -143,7 +143,7 @@ export async function runAdd(argv = []) {
     if (present) { res.present.push(id); continue; }
     res.installed.push(id);
     res.lines.push(`${o.dryRun ? 'would add' : 'added'} ${id}${card.builtin ? ' (builtin: a command of this CLI)' : ''}${files.length ? `: ${files.map((f) => f.to).join(', ')}` : ''}`);
-    for (const n of missingNeeds(card)) res.warnings.push(`${id} needs ${n.tool}, which was not found. Install it: ${n.hint}`);
+    for (const n of missingNeeds(card, dir)) res.warnings.push(`${id} needs ${n.tool}, which was not found. Install it: ${n.hint}`);
     if (card.source.how === 'registry') res.next.push(`${id} is a HyperFrames registry block: run \`npx hyperframes add ${card.registry}\` in the studio to fetch it`);
     if (o.dryRun) continue;
     const hashes = copyInto(dir, files);

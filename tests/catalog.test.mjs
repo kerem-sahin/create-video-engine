@@ -140,10 +140,15 @@ test('shipped catalog is valid, lanes exist, and list shows the parts', () => {
   const l = cli('catalog', 'list');
   assert.equal(l.status, 0);
   for (const id of ['music-scorer', 'openverse-source', 'refs-analyzer', 'mp4-checks', 'onetake-continuity', 'cve-motion']) assert.match(l.stdout, new RegExp(id));
-  const pl = JSON.parse(cli('catalog', 'list', '--lane', 'product-launch', '--json').stdout).map((p) => p.id);
+  const pl = JSON.parse(cli('catalog', 'list', '--lane', 'product-launch', '--json').stdout).parts.map((p) => p.id);
   for (const id of ['screenshot-crop', 'cve-motion', 'music-scorer', 'mp4-checks']) assert.ok(pl.includes(id), id);
-  const th = JSON.parse(cli('catalog', 'list', '--lane', 'social-photo', '--json').stdout).map((p) => p.id);
+  const th = JSON.parse(cli('catalog', 'list', '--lane', 'social-photo', '--json').stdout).parts.map((p) => p.id);
   assert.ok(th.includes('cve-motion') && !th.includes('screenshot-crop'));
+  const all = JSON.parse(cli('catalog', 'list', '--json').stdout);
+  const tl = all.lanes.find((x) => x.id === 'talking-head');
+  assert.ok(tl && tl.ask && tl.title && tl.for && Array.isArray(tl.parts) && tl.parts.includes('captions'));
+  assert.match(l.stdout, /ask: Do you record yourself/);
+  assert.ok(l.stdout.indexOf('talking-head') < l.stdout.indexOf('music-scorer'));
   assert.equal(cli('catalog', 'list', '--lane', 'nope').status, 1);
   assert.equal(cli('catalog', 'list', '--lane').status, 64);
 });
