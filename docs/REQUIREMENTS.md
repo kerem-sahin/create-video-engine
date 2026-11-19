@@ -105,7 +105,8 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | D4 | Marka enstrümanı; iki marka aynı sesi paylaşmaz | palette | ✅ araç |
 | D5 | Fragman sesleri yasak (bas darbesi, whoosh) | | ✅ |
 | D6 | Seviye: müzikli −17…−12 LUFS (hedef −16), tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ✅ kısa süreli tavan −9 LUFS (SweetSpot v1'in −5,9'unu yakaladı) |
-| D7 | Kalite çıtası: brag'in müziğine kulakta yetişir | Kerem dinler | ❌ beklemede |
+| D7 | Kalite çıtası: brag'in müziğine kulakta yetişir | Kerem dinler | ⚠️ SweetSpot'ta berabere |
+| D8 | **Müzik çeşitliliği:** videolar aynı şarkının başka enstrümanla çalınmışı gibi duyulmaz (Kerem 19 Kasım: "müzikler hep aynı gibi"). Farklı akor dizileri, ritim kalıpları, tarzlar (akustik tıngırtı, lo-fi vuruş, ambient, pop pluck…); marka + video için tohumlu seçim; ledger müzik parametrelerini kaydeder ve `variety` aynı müziği tekrar edince uyarır | Aynı marka 3 video + 3 marka: kör dinlemede "aynı şarkı" denmez | ❌ |
 
 ### E. Kontrol (verify) — "ölçülmemiş başarı yok"
 | ID | Şart | Durum |
