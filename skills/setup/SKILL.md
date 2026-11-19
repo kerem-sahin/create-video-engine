@@ -84,7 +84,7 @@ Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` a
 
 - **colors / typography**: only real brand values from step 2. Use the role names (`ground`, `ink`, `accent`, …). If a font isn't bundled with HyperFrames, note that it needs `@font-face` and a `.woff2` in the video's `assets/fonts/`.
 - **System or licensed fonts**: if the brand uses Apple system fonts (SF Pro, New York, SF Mono), Windows/Android system fonts or a paid font you have no file for, you cannot ship them in a video. Pick the closest freely licensed family — first HyperFrames' bundled fonts (see `skills/hyperframes/references/format.md`), otherwise an OFL family from Google Fonts downloaded as `.woff2` — say which one replaces which, and mark it `substitute for <font>` in `typography`.
-- **Language check**: if on-screen text includes Turkish, German, Polish or any non-ASCII Latin script, confirm every chosen font has those glyphs (ğ ş ı İ ç ö ü for Turkish). If not, pick the closest family that does and say so.
+- **Language check**: if on-screen text includes Turkish, German, Polish or any non-ASCII Latin script, confirm every chosen font has those glyphs (ğ ş ı İ ç ö ü Ğ Ş Ç Ö Ü for Turkish): put that line in the style frame in each font and look at the snapshot; a box, a different-looking letter or a fallback face means the glyph is missing. Many bundled fonts are Latin-only; from Google Fonts take the `latin-ext` subset. If a font fails, pick the closest family that passes and say so.
 - **rhythm**: the median of the measured references; set `source: measured`. With no references, derive from the destination and the three words and set `source: interview`. Never present an interview guess as measured.
 - **motion**: numbers. Calm words → longer enters (0.6–0.9 s), fewer cuts. Energetic words → shorter (0.25–0.4 s). Mark the origin in the prose.
 - **motion.spring**: choose the preset from the product's own feel, as the person describes it: a snappy UI → `snappy` (300/30), a calm one → `soft` (120/20), a friendly, physical one → `settle` (180/16). Mark the origin in the prose.
@@ -114,7 +114,7 @@ Ask what is wrong. Apply corrections. Then write the rest:
 
 ## 7. Style frame (strongly recommended)
 
-Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` as a minimal HyperFrames project (one 3-second scene: the brand's real product UI or icon, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then run from the studio root:
+Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` with `npx hyperframes init brands/<slug>/style-frame --example blank --resolution <landscape|portrait|square> --skip-skills --non-interactive` **first** (it refuses a folder that is not empty), then add fonts and assets: a minimal HyperFrames project (one 3-second scene: the brand's real product UI or icon, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then run from the studio root:
 
 ```
 npx hyperframes check brands/<slug>/style-frame --json
