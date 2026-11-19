@@ -157,7 +157,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | I1 | Ürün tanıtımı (uygulama, site, repo) | SweetSpot | evet | ✅ |
 | I2 | Konuşan kafa (YouTube/Reels): yazıya dökme, boşluk kesme, marka altyazısı, araya grafik | Kerem'in 1–2 dk çekimi | evet | ❌ çekim bekleniyor |
 | I3 | Anlatım / motion grafik (ürün ekranı yok: şema, rakam, hareketli yazı) | Fiziyoo, yalnız örnek veri | evet | ❌ |
-| I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) — Mert | subitz | evet (19 Kasım kararı) | ❌ |
+| I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) — Mert | CC0 test markası "Mert Kahve" (subitz malzemesi yok) | evet (19 Kasım kararı) | ⚠️ uçtan uca çalışıyor, kalite zayıf. Eksikler: küçük/düşük çözünürlüklü fotoğraf için sahne tipleri (kolaj, kesip zemine oturtma, kart), sosyal hatta başlık ≥ 3× min_text_px, her çekimde hareket (push-in/pan), test için stok fotoğraf istisnası, müzik paletleri skill'de listelenmeli, stil karesi klasörü init sırası, GSAP'ın CDN yerine yerelden yüklenmesi, Türkçe glif kontrol aracı |
 | I5 | Nasıl yapılır (ekran kaydı) | Plainday | sonra | ❌ |
 | I6 | `make` skill'i hat-bağımsız çekirdek + hat tarifi olarak bölünür (bugünkü make = I1 tarifi) | 3 hatta aynı çekirdek | evet | ✅ |
 

@@ -49,6 +49,7 @@ Her aşama sonunda Kerem'e tek tablo: **"Ayşe / Kerem / Mert bugün sistemi kul
 |---|---|---|---|
 | 19 Kasım | ❌ konuşma videosu hattı yok | ✅ tanıtım videosu (brag ayarında) · ❌ anlatım | ❌ fotoğraf hattı yok |
 | 19 Kasım akşam | ⚠️ hat kuruluyor ve çalışıyor (temiz ajan: 50→41 sn ders + 17,5 sn kesit, verify geçti) — yalnız sentetik kayıtla; gerçek çekim bekleniyor | ✅ tanıtım hattı, temiz ajanla 2 markada (SweetSpot, Plainday) | ⚠️ tarif yazıldı, malzeme yok (subitz klasörü bulunamadı) |
+| 19 Kasım gece | ⚠️ hat çalışıyor (sentetik kayıtla); gerçek çekim bekleniyor | ✅ tanıtım hattı, 2 markada | ⚠️ hat çalışıyor (temiz ajan, CC0 fotoğraflı test markası, verify geçti) ama kalite zayıf: düşük çözünürlüklü fotoğrafla iki panelli durgun düzen, küçük başlık |
 
 ## Neden bu sayfa var
 
