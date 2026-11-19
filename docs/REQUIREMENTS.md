@@ -6,13 +6,21 @@
 
 ## 0. Hedef ve "başardık" tanımı
 
-**Hedef:** İnsanlar repoyu indirir, ajanına "markamı kur" der; sistem onu tanır, ona özel bir video stüdyosu kurar, şablon gibi durmayan ve olduğu gibi paylaşılabilecek videolar üretir, her geri bildirimle o kişiye biraz daha yaklaşır.
+**Hedef:** İnsanlar repoyu indirir, ajanına "stüdyomu kur" der. Sistem **üç şeyi** yapar:
+1. **Seni tanır** — markanı, zevkini (STYLE.md).
+2. **Ne yaptığını bilir** — hangi tür videolar yaptığını sorar (YouTube konuşma, Reels, ürün tanıtımı, anlatım…) ve araştırılmış repolardan/HyperFrames bloklarından **o ihtiyaca uyan parçaları seçip stüdyoya kurar**. Herkesin stüdyosu farklı parçalardan oluşur. Sonradan `add` ile parça eklenir.
+3. **Seninle gelişir** — her geri bildirim kurala döner.
+
+Bir marka zevki, bütün video türlerinde (hatlarda) ortak çalışır. "16 repodan şunu bundan bunu al" işini kişi değil sistem yapar.
+
+*Düzeltme (19 Kasım): ilk sürümde başarı "brag'den kötü olmasın" diye tek bir tanıtım videosu üzerinden tanımlanmıştı; bu, işi brag'in alanına (ürün tanıtımı) daralttı ve parça seçimini kenara itti. Kerem fark etti. Aşağıdaki tanım bunu düzeltir.*
 
 **Başardık demek için üç kanıt gerekir** (ölçülebilir, sırayla):
 
 | # | Kanıt | Nasıl ölçülür |
 |---|---|---|
-| K1 | **Kalite:** aynı ürün için bizim videomuz brag'inkinden kötü değil | SweetSpot için bizim videomuz ile brag'in videosu, Kerem + en az 2 kişiye isimsiz gösterilir; "hangisini paylaşırdın?" sorusunda en az berabere |
+| K1 | **Kalite, her hatta:** her hattın videosu o alandaki en iyi araçtan kötü değil | Hat başına isimsiz karşılaştırma (Kerem + en az 2 kişi). Ürün tanıtımı: brag ile ✅ Kerem berabere dedi (2 kişi bekleniyor). Diğer hatlar: o hattın en iyi reposuyla |
+| K0 | **İhtiyaca göre parça:** farklı ihtiyaç söyleyen iki kişi farklı parça setli stüdyo alır | 2 temiz kurulum: "YouTube konuşma videoları" vs "uygulama tanıtımı" → kurulan parçalar ve skill'ler farklı, ikisi de video üretir |
 | K2 | **Kişisellik:** üç farklı marka üç farklı video, ikinci video birinciden iyi | 3 markanın videoları yan yana birbirine benzemez; her markada 2. videonun düzeltme sayısı 1.'den az |
 | K3 | **Bağımsızlık:** sistem bizsiz çalışır | Bu konuşmayı hiç görmemiş bir ajan, yalnız repo + README ile kurulumdan teslime kadar gider; en az 2 farklı ajanda (Claude Code + bir başkası) ve en az 1 dış kullanıcıda |
 
@@ -127,7 +135,9 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 |---|---|---|
 | G1 | Parça kartı formatı: ne işe yarar, kaynak, lisans, doğrulandığı sürüm, örnek | ✅ `catalog/` + `catalog check` (8 kart) |
 | G2 | Parça türleri: sahne blokları (HyperFrames kayıt formatı), hareket, kontrol, ses paleti | ❌ |
-| G3 | setup ihtiyaca göre parça seçer ve stüdyoya kurar | ❌ |
+| G3 | setup ihtiyaca göre parça seçer ve stüdyoya kurar (K0) | ❌ |
+| G7 | **Gerçek toplama:** araştırılan 22 repo + HyperFrames blokları tek tek: kurulabilir parça / yalnız fikir / alınamaz; her biri kartlı | ❌ |
+| G8 | `add <parça>` / `remove`: sonradan parça ekleme, kartı ve atfı ile | ❌ |
 | G4 | Lisansı kapalı repolar yalnız bağlantı + uyarı | ✅ doğrulayıcı NC lisansta dosyaya izin vermez |
 | G5 | Dışarıdan katkı rehberi + kartı doğrulayan CI | ❌ |
 | G6 | **Toplama listesi:** araştırılan her fikrin durumu takip edilir (`docs/HARVEST.md`) | ✅ 27 fikir |
@@ -139,11 +149,15 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | H2 | Markanın kendi şablonları: onaylı sahneler değişkenli bloğa döner | ❌ (fikir, Faz 2) |
 | H3 | Taslak render ve az tur: gereksiz render yok | ⚠️ |
 
-### I. Hatlar
-| ID | Şart | Durum |
-|---|---|---|
-| I1 | Tanıtım/demo videosu (ürün, uygulama, repo) | ✅ (K1 bekleniyor) |
-| I2 | Konuşan kafa + grafik (YouTube/Reels): yazıya çevirme, boşluk kesme, marka altyazısı, kartlar | ❌ (Kerem'den çekim bekleniyor) |
+### I. Hatlar (her hat = bir parça seti + kendi tarifi + kendi kontrolleri + bir gerçek test)
+| ID | Hat | Test | İlk yayında | Durum |
+|---|---|---|---|---|
+| I1 | Ürün tanıtımı (uygulama, site, repo) | SweetSpot | evet | ✅ |
+| I2 | Konuşan kafa (YouTube/Reels): yazıya dökme, boşluk kesme, marka altyazısı, araya grafik | Kerem'in 1–2 dk çekimi | evet | ❌ çekim bekleniyor |
+| I3 | Anlatım / motion grafik (ürün ekranı yok: şema, rakam, hareketli yazı) | Fiziyoo, yalnız örnek veri | evet | ❌ |
+| I4 | Marka / sosyal gönderi (fiziksel ürün, fotoğraf) | subitz | sonra | ❌ |
+| I5 | Nasıl yapılır (ekran kaydı) | Plainday | sonra | ❌ |
+| I6 | `make` skill'i hat-bağımsız çekirdek + hat tarifi olarak bölünür (bugünkü make = I1 tarifi) | 3 hatta aynı çekirdek | evet | ❌ |
 
 ### J. Hukuk ve güvenlik
 | ID | Şart | Durum |
@@ -199,23 +213,21 @@ Bir video ancak şunların hepsi sağlanınca teslim edilir:
 
 ---
 
-## 4. Yol haritası (kapılı)
+## 4. Yol haritası (kapılı) — 19 Kasım'da yeniden yazıldı
 
-Her kapı geçilmeden sonrakine geçilmez. Kapıda Kerem'e yalnız bir soru sorulur.
+Tamamlanan: 1. Toplama (fikirler) ✅ · 2. Ürün tanıtımı kalitesi (K1-I1) ✅ Kerem: berabere; 2 dış oy bekleniyor.
 
 | Aşama | İş (şartlar) | Kapı |
 |---|---|---|
-| **1. Toplama** | `HARVEST.md` (G6); eksik parçalar: geçiş çeşitliliği + ledger ölçümü (C8, F6), yay hareketi ve süreklilik (C9, C10), hareket enerjisi (C11, E7), kapak karesi (C12), rakam kontrolü (C13, E9), insana 5 an (E10), seyrek ses tavanı (D6), okunur eleştirmen kareleri (E6), kırpma aracı (B7), J4 kuralı | Testler geçer; her parça kartlı |
-| **2. Kalite kanıtı (K1)** | Temiz ajan SweetSpot'u bütün parçalarla baştan yapar | Kerem + 2 kişi: brag ile isimsiz karşılaştırma, en az berabere |
-| **3. Katalog** | Parça kartları ve seçimi (G1–G5); setup parça seçer (B11) | Farklı ihtiyaçlı 2 markada farklı parça seti kurulur |
-| **4. Üçüncü marka + kişisellik (K2)** | Temiz ajan 3. markayı (ör. Plainday) baştan yapar; öğrenme turu | 3 video birbirine benzemez; 2. videolarda düzeltme azalır |
-| **5. İkinci hat** | Konuşan kafa (I2) | Kerem'in çekiminden paylaşılabilir bir video |
-| **6. Bağımsızlık (K3)** | İkinci ajan (A4), maliyet tahmini (A5), `upgrade` (K1), Linux CI (A6) | Codex/Antigravity'de uçtan uca; 1 dış kullanıcı yardımsız kurar |
-| **7. Yayın** | README, demo, npm, duyuru (L1–L4) | Kerem'in "yayınla" onayı |
+| **A. Gerçek parça toplama** | 22 repo + HyperFrames blokları incelenir, kart taslakları (G7) | Her repo için karar ve kart; lisans dosyasından doğrulanmış |
+| **B. Parça seçimi** | setup ihtiyaç sorar, parça seçer (G3, B11); `add`/`remove` (G8); make çekirdek + hat tarifi (I6) | K0: iki farklı ihtiyaç → iki farklı stüdyo, ikisi de çalışır |
+| **C. Anlatım hattı** | I3 parçaları + tarif + kontroller | Fiziyoo anlatım videosu, o alanın en iyi reposuyla isimsiz karşılaştırma |
+| **D. Konuşan kafa hattı** | I2 | Kerem'in çekiminden paylaşılabilir video |
+| **E. Kişisellik (K2)** | 3. marka, 2. videoda düzeltme azalır | 3 marka × farklı hatlar yan yana benzemez |
+| **F. Bağımsızlık (K3)** | ikinci ajan, maliyet tahmini, `upgrade`, Linux CI | Codex/Antigravity'de uçtan uca; 1 dış kullanıcı |
+| **G. Yayın** | README, demo ("bir kişi, üç marka, üç hat"), npm, duyuru | Kerem'in "yayınla" onayı |
 
-Süre tahmini (dürüst, belirsiz): 1–2 gün, 1 gün, 2–3 gün, 1 gün, 3–5 gün, 2–3 gün, 1–2 gün → yaklaşık **2–3 hafta**.
-
----
+Süre tahmini (belirsiz): A 1–2 gün, B 2–3 gün, C 2–3 gün, D 3–5 gün, E 1 gün, F 2–3 gün, G 1–2 gün → yaklaşık **3 hafta**.
 
 ## 5. Çalışma kuralları (bundan sonra)
 
