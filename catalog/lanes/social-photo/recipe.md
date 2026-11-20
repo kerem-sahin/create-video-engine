@@ -38,7 +38,7 @@ The person's `STYLE.md` `rhythm` wins over this table when it is measured.
 8. **Collage on the beat** (several small photos): 2–3 photos enter one by one on consecutive beats at slight angles (±2–4°), overlapping like prints on a table, the last one on top with the line; each keeps a drift. One collage per video at most.
 9. **Detail-to-whole** (small photo): start inside a sharp detail crop at native size, pull back to the whole photo card on the beat.
 
-6. **Price / offer card**: the last 1.5–3 s: the product photo stays, one card with the offer and the call to action in the brand's accent, fully settled for ≥ 1 s per word of the line (minimum 2 s). Contents only what the person gave.
+6. **Price / offer card**: the last 1.5–3 s: the product photo stays, one card with the offer and the call to action in the brand's accent, with the price/offer settled ≥ 2 s and any other line ≥ 0.3 s per word (core rule). Contents only what the person gave. The end card's lines follow the same size rule as headlines (brand name ≥ 2 × `format.min_text_px`, details such as hours ≥ `format.min_text_px`); split into two lines rather than shrink.
 
 Something happens on every beat that matters: a cut, a push-in landing, the name or price arriving, the signature element. **Every photo keeps moving for its whole shot** (push, pan, drift or parallax), not only during its entrance; a photo held still for more than 1 s is a defect, and verify's `static-shots` warns when half the shots are still. Two photos stacked as fixed panels is a slideshow, not a shot.
 

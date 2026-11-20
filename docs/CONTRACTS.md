@@ -25,7 +25,8 @@ create-video-engine/
 │   ├── refs/index.mjs      export async function runRefs(argv)  → exit code
 │   ├── crop/index.mjs      export async function runCrop(argv)  → exit code
 │   ├── catalog/index.mjs   export async function runCatalog(argv) → exit code
-│   └── add/index.mjs       export async function runAdd(argv), runRemove(argv) → exit code (format: docs/PARTS-FORMAT.md)
+│   ├── add/index.mjs       export async function runAdd(argv), runRemove(argv) → exit code (format: docs/PARTS-FORMAT.md)
+│   └── upgrade.mjs         export async function runUpgrade(argv) → exit code
 ├── catalog/                parts catalog: catalog/<kind>/<id>/part.json and catalog/lanes/<id>/lane.json (see catalog/README.md)
 ├── skills/                 our agent skills (SKILL.md + assets), copied into studios by init
 │   ├── setup/  make/  verify/  learn/
@@ -48,6 +49,7 @@ CLI surface (`npx create-video-engine <command>`):
 | `catalog list [--lane <id>] [--dir <d>] [--json]` | print id, kind, title of the parts, or one lane's parts |
 | `add <part-id>\|lane:<id> [--studio <dir>] [--paid] [--dry-run] [--json] [--catalog <dir>]` | install a catalog part (with its `requires`) or a whole lane into a studio; exit 1 on a refusal (link-only, paid without `--paid`) or a changed file |
 | `remove <part-id>\|lane:<id> [--studio <dir>] [--json] [--catalog <dir>]` | remove an installed part or lane; exit 1 when files were changed or another part requires it |
+| `upgrade [--studio <dir>] [--dry-run] [--json] [--catalog <dir>]` | bring a studio to this package's version: our skills (both copies), `AGENTS.md` (and `CLAUDE.md` while it is still ours), installed lane recipes and installed parts. A file the person edited is never lost: skills, `AGENTS.md` and recipes are backed up as `<file>.bak-<date>` and replaced; an edited part (or a `CLAUDE.md` that is not ours) is kept and listed. Edit detection uses `studio.json` `skills_hash` (written by `init` and `upgrade`; sha256 per studio-relative file), `lane_recipes` and each part's `files`; with no recorded hash a file is current only if identical to the new one, otherwise it counts as edited. Never touches `brands/`, `NOTICE.md` lines of parts not updated, or `package.json`; a differing HyperFrames pin is printed, not changed. Updates `studio.json` `engine`. `--dry-run` writes nothing. Exit 0 (also when files were kept), 2 when no readable studio |
 | `--help`, `--version` | |
 
 Exit codes for every command: `0` ok · `1` checks ran and found errors · `2` could not run / something skipped that was required · `64` bad usage.
@@ -58,7 +60,7 @@ One person, many brands. Each brand has its own taste.
 
 ```
 <studio>/
-├── studio.json             { "schema":2, "engine":"create-video-engine@<ver>", "hyperframes":"0.9.67", "brands":[], "lanes":[], "paid":false, "parts":[] }  (docs/PARTS-FORMAT.md §3)
+├── studio.json             { "schema":2, "engine":"create-video-engine@<ver>", "hyperframes":"0.9.67", "brands":[], "lanes":[], "paid":false, "parts":[], "skills_hash":{ "<studio-relative file>": "<sha256>" } }  (docs/PARTS-FORMAT.md §3; `skills_hash` is written by init and upgrade)
 ├── package.json            private; devDependencies { "hyperframes": "0.9.67" } exact; scripts below
 ├── AGENTS.md               entry point for any agent (what this studio is, where skills are, the golden rules)
 ├── CLAUDE.md               single line: @AGENTS.md

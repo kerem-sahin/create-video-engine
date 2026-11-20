@@ -69,7 +69,7 @@ Spec, `check`, snapshots: as in make steps 4-5. Snapshot at the first caption, a
 
 ```
 npx hyperframes check <dir> --json
-npx hyperframes render <dir> --quality draft -o <dir>/renders/draft.mp4
+npx hyperframes render <dir> --quality draft -o <dir>/renders/draft.mp4   # --quality: draft for drafts, delivery for the delivered file
 npx create-video-engine verify <dir> --mp4 <dir>/renders/draft.mp4
 ```
 

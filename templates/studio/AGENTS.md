@@ -48,4 +48,5 @@ One person, many brands; each brand has its own taste. You are the agent that se
 - `npx create-video-engine crop <image> --auto --out <file>`: cut a store screenshot down to the real app screen.
 - `npx create-video-engine music --score <dir>/cues.json --out <dir>`: compose the music and cue sounds on the edit's beat grid.
 - `npx create-video-engine add <part-id>|lane:<id>`: install a part or a whole lane (recipe included); `remove` undoes it; `catalog list [--lane <id>] [--json]`: what can be added.
+- `npx create-video-engine upgrade [--dry-run]`: take the new version's skills, recipes and parts; files you edited are backed up as `<file>.bak-<date>` (skills, recipes) or kept (parts) and listed.
 - `npx hyperframes <command>`: the render engine (pinned version in `studio.json`).

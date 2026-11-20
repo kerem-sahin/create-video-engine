@@ -4,6 +4,7 @@ import { HYPERFRAMES_VERSION, PACKAGE_ROOT, PACKAGE_VERSION, HF_ENV, EXIT } from
 import { run, which } from './lib/exec.mjs';
 import { isNonEmptyDir, listDirs, copyDir, exists } from './lib/fsx.mjs';
 import { out, err, printJson } from './lib/log.mjs';
+import { installedHashes } from './upgrade.mjs';
 
 const HF_SKILLS = ['hyperframes', 'hyperframes-cli', 'media-use'];
 
@@ -63,6 +64,10 @@ export async function runInit(argv = []) {
   const ourNames = listDirs(ours);
   if (ourNames.length === 0) warnings.push('this package has no skills/ folder yet; our skills were not copied');
   else skills.push(...copySkills(ours, ourNames, '', dir, warnings, 'our'));
+
+  const st = JSON.parse(readFileSync(join(dir, 'studio.json'), 'utf8'));
+  st.skills_hash = installedHashes(dir);
+  writeFileSync(join(dir, 'studio.json'), JSON.stringify(st, null, 2) + '\n');
 
   let installed = false;
   if (install) {

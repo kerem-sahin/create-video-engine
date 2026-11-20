@@ -22,6 +22,8 @@ Commands:
   catalog check [--dir <catalog-dir>] [--json]      validate the parts catalog
   catalog list [--lane <id>] [--dir <catalog-dir>] [--json]
                                                     list parts (optionally one lane's)
+  upgrade [--studio <dir>] [--dry-run] [--json]     bring a studio's skills, lane recipes and parts up to this version
+                                                    (your edits are kept or backed up as <file>.bak-<date>)
   add <part-id>|lane:<id> [--studio <dir>] [--paid] [--dry-run] [--json]
                                                     install a catalog part or lane into a studio
   remove <part-id>|lane:<id> [--studio <dir>] [--json]
@@ -41,6 +43,7 @@ const COMMANDS = {
   catalog: ['../src/catalog/index.mjs', 'runCatalog'],
   add: ['../src/add/index.mjs', 'runAdd'],
   remove: ['../src/add/index.mjs', 'runRemove'],
+  upgrade: ['../src/upgrade.mjs', 'runUpgrade'],
 };
 
 const [cmd, ...rest] = process.argv.slice(2);

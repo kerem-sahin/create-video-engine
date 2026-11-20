@@ -13,6 +13,8 @@ A video is ready only when it has been **measured**, not when it looks finished 
 npx create-video-engine verify brands/<brand>/videos/<slug> --mp4 <rendered.mp4>
 ```
 
+Render names for `hyperframes render --quality`: `draft` for a draft, `delivery` for the file to deliver (verify the delivery render too); `looks` is the default, `high` equals `delivery`.
+
 - Exit `0`: every required check ran and passed. Continue to step 2.
 - Exit `1`: checks found errors. Fix them in the composition, re-render, run verify again. Do not show the video as "done" in between.
 - Exit `2`: something could not run (missing binary, no MP4, a check errored). That is **not** a pass. Fix the cause or tell the person exactly what was not checked.

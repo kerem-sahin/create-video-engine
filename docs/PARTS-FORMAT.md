@@ -72,6 +72,7 @@ Lanes in the first release: `product-launch` (Kerem), `talking-head` (Ayşe), `s
 
 ```json
 { "schema": 2, "lanes": ["talking-head"], "paid": false,
+  "skills_hash": { "skills/make/SKILL.md": "<sha256>" },
   "parts": [ { "id": "silence-cut", "source": "kajisho5/ffmpeg-skill@<ref>", "hash": "<sha256 of installed files>", "added": "2026-11-19" } ] }
 ```
 

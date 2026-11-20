@@ -58,7 +58,7 @@ Copy only the assets you will use into `<dir>/assets/` (from `brands/<brand>/cap
 Write `<dir>/SPEC.md` (HyperFrames' `references/spec.md` format) before any scene:
 
 - **LOOK**: from `frame.md` only — hex values, families, weights. No new colours.
-- **RHYTHM**: shot lengths and cut rate inside `STYLE.md` `rhythm`. Total length inside `format.length`.
+- **RHYTHM**: shot lengths and cut rate inside `STYLE.md` `rhythm`. Total length inside `format.length`. The end card is exempt from `rhythm.shot_length` (2–5 s): it runs as long as its lines need to settle and be read (see the lane's recipe).
 - **MOTION**: eases and durations from `STYLE.md` `motion`, as numbers.
 - **SHOTS**: a table — start, end, what is on screen, the real asset used, the line of copy, the transition out. Shot types come from the lane's recipe.
 - **BANNED**: everything in `never`, plus the transitions and structure of the previous video from `ledger.json`.
@@ -143,6 +143,8 @@ npx hyperframes snapshot <dir> --at <the start of every shot, the middle of ever
 Compare each still with `SPEC.md` and `STYLE.md`: overflow, collisions, low contrast, double exposure mid-transition, text that is still moving when it should be read. Every frame should be worth posting as a still. Fix what doesn't match.
 
 ## 6. Render and verify
+
+`--quality` takes exactly these names: `draft` (fast, for checking), `looks` (the default), `delivery` (the highest; `high` is the same thing), `standard`. Use `draft` for drafts and `delivery` for the file you deliver; never any other word.
 
 ```
 npx hyperframes render <dir> --quality draft -o <dir>/renders/draft.mp4

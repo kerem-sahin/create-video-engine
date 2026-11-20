@@ -175,7 +175,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 ### K. Bakım
 | ID | Şart | Durum |
 |---|---|---|
-| K1 | `upgrade`: stüdyonun skill'leri yenilenir, zevk dosyaları korunur | ❌ |
+| K1 | `upgrade`: stüdyonun skill'leri yenilenir, zevk dosyaları korunur | ✅ `upgrade` (testli) |
 | K2 | Haftalık otomatik test: HyperFrames'in yeni sürümüyle örnek render | ❌ |
 | K3 | Sürüm notları | ❌ |
 | K4 | Testler (şu an 108) her değişiklikte geçer | ✅ |
