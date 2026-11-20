@@ -75,7 +75,7 @@ Honest list, from our own tests:
 
 ## Credits
 
-[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) does the rendering. Ideas were studied from many open repos, recorded with licence and status in [docs/HARVEST.md](docs/HARVEST.md); copied code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Inspired by a review of HyperFrames video repos by Avenox.
+[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) does the rendering. Ideas were studied from many open repos, recorded with licence and status in [docs/HARVEST.md](docs/HARVEST.md); copied code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 MIT licence.
 

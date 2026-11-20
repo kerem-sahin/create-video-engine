@@ -186,7 +186,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | L1 | İngilizce README (Türkçe ikinci): fark, kurulum, demo, dürüst maliyet | ❌ (eski taslak var) |
 | L2 | Demo: "bir kişi, üç marka" + "1. video → geri bildirim → 2. video" | ⚠️ 2 marka hazır, müzikli sürümler yok |
 | L3 | GitHub'a yayın, npm paketi | ❌ (Kerem onayıyla) |
-| L4 | Duyuru planı: X, Reddit, HN, Türkçe video; Avenox'a ulaşma | ❌ |
+| L4 | Duyuru planı: X, Reddit, HN, Türkçe video | ❌ |
 
 ---
 

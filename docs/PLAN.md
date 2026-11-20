@@ -165,7 +165,7 @@ Claude Code + macOS, tanıtım videosu. setup → make → verify → learn baş
 - **SweetSpot**: fotoğraflı gizli yerler haritası (App Store'da)
 - **plainparse**: açık kaynak Swift kütüphanesi (GitHub kitlesinin yapacağı tür video)
 Kerem her ürün için röportajı o markanın sahibi gibi cevaplar, videoları izleyip geri bildirim verir. Yapay "persona" ajanlarıyla sahte kullanıcı üretilmez; kanıt olarak kullanılamaz. Fiziyoo kullanılırsa yalnız örnek veri (`isSample`) ekranları, gerçek hasta verisi asla.
-Dışarıdan kullanıcı ihtiyacı Faz 2'ye kayar: açık beta çağrısıyla (X, Reddit, Avenox yorumları) 5-10 yabancı kişi yalnızca **kurulum ve ilk video** testini yapar.
+Dışarıdan kullanıcı ihtiyacı Faz 2'ye kayar: açık beta çağrısıyla (X, Reddit) 5-10 yabancı kişi yalnızca **kurulum ve ilk video** testini yapar.
 
 **Çıkış:**
 1. Üç ürünün videoları birbirinden ve HyperFrames'in hazır örneklerinden açıkça farklı; Kerem her birini "bu o marka" diye onaylıyor.
@@ -188,7 +188,7 @@ Bizim stüdyo her markada onaylanmış sahneler biriktiriyor. Onaylanan bir sahn
 ### Faz 3 — Lansman (1-2 hafta)
 - README (İngilizce, Türkçe ikinci): en üstte **"Aynı ürün, 3 kişi, 3 video"** + **"1. video → geri bildirim → 2. video"** demosu. Tanıtım videosu aracın kendisiyle yapılır.
 - Kurulum tek satır, ilk video 15 dakikanın altında.
-- Paylaşım: X, Reddit (r/ClaudeAI, r/ClaudeCode), Hacker News (Show HN), Türkçe YouTube videosu. Avenox'a doğrudan ulaşmak bir seçenek.
+- Paylaşım: X, Reddit (r/ClaudeAI, r/ClaudeCode), Hacker News (Show HN), Türkçe YouTube videosu.
 **Çıkış:** Dışarıdan ilk 10 kişi kurulumu yardım almadan bitiriyor.
 
 ### Faz 4 — Bakım (sürekli)
@@ -209,7 +209,7 @@ Bu üçü gerçek değilse lansman yapılmaz.
 - Lansmandan 30 gün sonra: issue'lardan gelen gerçek kullanım; yıldız sayısı hedef değil sonuçtur
 
 ## 8. Riskler (dürüst)
-1. **Avenox kendi sistemini yayınlar.** Muhtemel. Farkımız: o kendi zevkini veriyor, biz kişinin zevkini kuruyoruz. Belki rakip değil ortak.
+1. **Başka bir içerik üreticisi kendi sistemini yayınlar.** Muhtemel. Farkımız: o kendi zevkini veriyor, biz kişinin zevkini kuruyoruz. Belki rakip değil ortak.
 2. **brag / lemo-opuscar "öğrenme" ekler.** Hızlı hareket etmeliyiz; asıl savunma güvenilirlik ve ajan bağımsızlığı.
 3. **Öğrenme vaadi tutmazsa** (2. video daha iyi değilse) ürünün ana iddiası çöker. Faz 1 çıkış koşulu bunu erken yakalamak için var.
 4. **Model video zevkini insan gibi yargılayamaz.** Ben (Claude) hataları yakalarım, "güzel mi" kararını veremem. Bu yüzden insan kontrol listesi kaldırılmaz.
@@ -227,7 +227,7 @@ Silinmedi: `antigravity-draft` dalında (2983384). `main` sıfırdan başladı. 
 ---
 
 ### Kaynaklar (Faz 0)
-- Avenox videosu ve açıklaması (16 repo), 20 yorum (ana istekler: "kendi repomuzu nasıl kurarız", "skill'leri birleştirmeyi denedim saçmaladı", "Antigravity'de de çalışsın", "telif?")
+- İlham veren YouTube incelemesi ve açıklaması (16 repo), 20 yorum (ana istekler: "kendi repomuzu nasıl kurarız", "skill'leri birleştirmeyi denedim saçmaladı", "Antigravity'de de çalışsın", "telif?")
 - GitHub verileri (18 Kasım): HyperFrames 86k★ Apache-2.0; brag 21,9k MIT; lemo-opuscar 18,3k MIT kod + CC BY-NC metin; rea-video 10,6k Apache; ffmpeg-skill 7,9k MIT; onetake 4,2k PolyForm Noncommercial
 - Issue kanıtları: brag #1 #4 #14 #33 #38 (başka ajan), #35 (token), #64 (skill/araç çelişkisi); HyperFrames #1231 (macOS render takılması), #7406 (yazısız video exit 0), #7861 (check boş ekranı geçiriyor); onetake #6 (süreklilik kontrolü slayt gösterisini geçiriyor)
 - Repo incelemesi (11 repo, kodları çalıştırılmadan okundu) ve HyperFrames 0.9.67 kaynak kodu incelemesi

@@ -33,7 +33,7 @@ Rule for all rows: from MIT/Apache repos we take ideas and write our own code un
 | 23 | Text-to-music models (MusicGen) | — | CC-BY-NC weights | rejected (licence) | — | D1 |
 | 24 | Stock music search as default | Openverse | CC0 / CC BY tracks | rejected as default (can't follow cuts; Kerem rejected the result); kept as `--source openverse` | `music` | D2 |
 | 25 | Trailer sounds (boom, whoosh, riser) | many repos | — | rejected (Kerem: irrelevant sounds) | `never` rule | D5 |
-| 26 | Talking-head lane: transcript, silence cut, branded captions, cards | Avenox video audience; opus-video-skills | MIT | planned | stage 5 | I2 |
+| 26 | Talking-head lane: transcript, silence cut, branded captions, cards | user requests; opus-video-skills | MIT | planned | stage 5 | I2 |
 | 27 | No personal data / other users' photos in videos | SweetSpot test instruction | — | taken | setup + make skills | J4 |
 | 28 | "Make it alive": product shown in use (taps, swipes, typing, state changes), not panned screenshots | brag-slim SKILL.md (creative laws) | MIT | taken (rule) | make skill §5 | C4, C15 |
 | 29 | Reading time: 0.3 s per word after the line has settled | brag-slim | MIT | taken (rule); measurement planned | make skill §5; verify later | E8 |
