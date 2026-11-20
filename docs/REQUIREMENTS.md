@@ -95,6 +95,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | C13 | Ekrandaki her rakam brief'te var | rakam listesi karşılaştırılır | ✅ `numbers` (ekran metni ↔ BRIEF.md) |
 | C14 | Dikey/yatay/kare formatlar | 9:16 ve 16:9 denendi | ✅ |
 | C15 | **Canlı:** ürün kullanılırken gösterilir (dokunma, kaydırma, yazma, durum değişimi); yalnız kayan ekran görüntüsü en fazla 1 | kritik + insan | ✅ kural (brag'den), ⚠️ ölçümü yok |
+| C16 | **Düzen markadan gelir:** başlık yeri/boyutu, görüntü yerleşimi (tam ekran, kart, bölünmüş, kolaj, dergi) markanın `STYLE.md` `layout` bloğundan; çekirdek kurallar ortak şablona dönüşmez | 3 marka yan yana "aynı şablon" denmez; düzen parmak izi ölçülür | ❌ 20 Kasım bulgusu: SweetSpot/Plainday/Mert aynı dilde (sol üst iki satır başlık + vurgulu kelime + altta tek büyük görüntü) |
 
 ### D. Ses
 | ID | Şart | Test | Durum |
@@ -106,7 +107,7 @@ Her adımda ne olmalı, ne ters gidebilir, hangi şart onu korur.
 | D5 | Fragman sesleri yasak (bas darbesi, whoosh) | | ✅ |
 | D6 | Seviye: müzikli −17…−12 LUFS (hedef −16), tepe ≤ −1 dBTP; seyrek seste kısa süreli tavan | verify | ✅ kısa süreli tavan −9 LUFS (SweetSpot v1'in −5,9'unu yakaladı) |
 | D7 | Kalite çıtası: brag'in müziğine kulakta yetişir | Kerem dinler | ⚠️ SweetSpot'ta berabere |
-| D8 | **Müzik çeşitliliği:** videolar aynı şarkının başka enstrümanla çalınmışı gibi duyulmaz (Kerem 19 Kasım: "müzikler hep aynı gibi"). Farklı akor dizileri, ritim kalıpları, tarzlar (akustik tıngırtı, lo-fi vuruş, ambient, pop pluck…); marka + video için tohumlu seçim; ledger müzik parametrelerini kaydeder ve `variety` aynı müziği tekrar edince uyarır | Aynı marka 3 video + 3 marka: kör dinlemede "aynı şarkı" denmez | ❌ |
+| D8 | **Müzik çeşitliliği:** videolar aynı şarkının başka enstrümanla çalınmışı gibi duyulmaz (Kerem 19 Kasım: "müzikler hep aynı gibi"). Farklı akor dizileri, ritim kalıpları, tarzlar (akustik tıngırtı, lo-fi vuruş, ambient, pop pluck…); marka + video için tohumlu seçim; ledger müzik parametrelerini kaydeder ve `variety` aynı müziği tekrar edince uyarır | Aynı marka 3 video + 3 marka: kör dinlemede "aynı şarkı" denmez | ❌ 20 Kasım: 7 tarz eklendi ama Kerem mert-2'de "yine aynı ton" dedi. Teşhis: tarz değişse de bütün sesler aynı birkaç sentetik osilatörden (sinüs, Karplus-Strong), aynı reverb ve mix ile çıkıyor; tını aynı kalıyor. Yol (sonraki müzik turu, Kerem: "sonra dönelim"): gerçek enstrüman örnekleri (CC0 VSCO2 CE, CC BY Salamander piyano, CC0 davul setleri) ile aynı kurguya bağlı besteleme; isteğe bağlı ücretli yapay zekâ müziği parçası (ücretsiz karşılığı bizim besteleyici); Apache lisanslı yerel müzik modelleri (ACE-Step, YuE) M1 8 GB'ta denenir |
 
 ### E. Kontrol (verify) — "ölçülmemiş başarı yok"
 | ID | Şart | Durum |
