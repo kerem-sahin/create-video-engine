@@ -97,7 +97,7 @@ export async function runInit(argv = []) {
     out(`Studio created: ${dir}`);
     for (const w of warnings) out(`! ${w}`);
     if (!installed) out(`Not installed yet: run \`npm install\` in the folder.`);
-    out('\nNext steps:\n  1. Open the folder in your agent (Claude Code, Codex, ...).\n  2. Say: "set up my first brand".');
+    out('\nNext steps:\n  1. Open the folder in your agent (Claude Code, Codex, ...).\n  2. Say: "set up my studio" (in any language).');
   }
   return EXIT.OK;
 }
