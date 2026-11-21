@@ -33,5 +33,13 @@
     "motion-graphics",
     "reels",
     "youtube"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kerem-sahin/create-video-engine.git"
+  },
+  "homepage": "https://github.com/kerem-sahin/create-video-engine#readme",
+  "bugs": {
+    "url": "https://github.com/kerem-sahin/create-video-engine/issues"
+  }
 }

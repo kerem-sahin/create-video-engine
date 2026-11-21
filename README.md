@@ -4,9 +4,9 @@
 
 Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4). Türkçe açıklama aşağıda.
 
-![Three brands, three studios](media/three-brands.jpg)
+![Three brands, three studios](https://raw.githubusercontent.com/kerem-sahin/create-video-engine/main/media/demo.gif)
 
-*Three videos made by fresh agents that had never seen this repo's history, each in its own studio: an app launch ([SweetSpot](media/sweetspot.mp4)), another app ([Plainday](media/plainday.mp4)) and a café's Reel from photos ([test brand](media/cafe.mp4), CC0 photos).*
+*Three videos, each made by a fresh agent in its own studio from the brand's own material: an app launch ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a planner app ([Plainday](https://github.com/kerem-sahin/create-video-engine/blob/main/media/plainday.mp4)) and a café Reel from photos ([test brand](https://github.com/kerem-sahin/create-video-engine/blob/main/media/cafe.mp4), CC0 photos). Click a name for the full video with sound.*
 
 > **Status: 0.1, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
 
@@ -19,6 +19,28 @@ There are dozens of "make a video with AI" repos. Most give everyone the same te
 3. **It grows with you.** After each video you say what you think in plain words ("too fast", "this sound doesn't fit"); it proposes concrete rule changes, applies only what you approve, and logs why.
 
 And it never hands you a video it hasn't measured: blank or frozen stretches, empty first frames, still shots, empty areas, cuts off the beat, numbers on screen that you never gave it, loudness. A fresh-eyes reviewer sub-agent grades the frames without seeing the code.
+
+## What a check looks like
+
+Every render is measured before anyone calls it done. Real output for the café video above (shortened):
+
+```
+PASS    hyperframes check: 11 warning(s)
+  PASS    first-frame     frame 0 has content
+  PASS    blank-stretch   no blank stretch of 0.5s or more
+  PASS    loudness        -16 LUFS, true peak -3.1 dBTP
+  PASS    on-beat         all 5 cut(s) within 1.5 frames of a beat (96 BPM)
+  PASS    empty-area      largest empty band 8% of the height (limit 20%)
+  PASS    static-shots    2 of 5 shots static (warns from 50%)
+  PASS    numbers         all 4 on-screen number(s) appear in BRIEF.md
+SOUND   11 cue(s) — check each against the action on screen
+MOMENTS 4 moment(s) for you to watch or listen to:
+       0s  hook: the first 2 s. Would this stop a scroll?
+   10.63s  end card: is the last thing on screen what you want remembered?
+RESULT ok (everything that ran passed)
+```
+
+A check that could not run is reported as *skipped*, never as passed. Then a reviewer sub-agent that has not seen the code grades the frames against your taste file, and you get five questions about the video; your answers become rules.
 
 ## Lanes (kinds of video)
 
