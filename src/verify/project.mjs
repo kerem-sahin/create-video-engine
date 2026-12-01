@@ -76,7 +76,12 @@ export function readRoot(project) {
     return { found: false, reason: 'root element has no valid data-duration' };
   }
   const f = Number(root['data-fps']);
-  return { found: true, duration, fps: Number.isFinite(f) && f > 0 ? f : DEFAULT_FPS, fpsDeclared: Number.isFinite(f) && f > 0 };
+  const w = Number(root['data-width']);
+  const h = Number(root['data-height']);
+  return {
+    found: true, duration, fps: Number.isFinite(f) && f > 0 ? f : DEFAULT_FPS, fpsDeclared: Number.isFinite(f) && f > 0,
+    width: Number.isFinite(w) && w > 0 ? w : null, height: Number.isFinite(h) && h > 0 ? h : null,
+  };
 }
 
 /** Does any html file of the composition declare audio? */

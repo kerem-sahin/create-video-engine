@@ -148,6 +148,10 @@ function humanReport(r, reportPath) {
     L.push(`          ${f.section}/${f.code}${f.time !== null ? ` @${f.time}s` : ''} ${f.selector ?? ''} ${f.message}`.trimEnd());
   }
   if (h.findings.length > 10) L.push(`          ... ${h.findings.length - 10} more in the report`);
+  if (h.safeZone?.length) {
+    L.push(`SAFE ZONE ${h.safeZone.length} text element(s) under the platform buttons (9:16: top 270, bottom 420, right 130 px); move them:`);
+    for (const z of h.safeZone) L.push(`  ${z.time !== null ? `${String(z.time).padStart(6)}s` : '      '}  ${z.selector ?? ''} ${z.message}`.trimEnd());
+  }
   const m = r.layers.mp4;
   L.push(`${tag(m.status)} rendered MP4${m.reason ? `: ${m.reason}` : ''}`);
   for (const c of m.checks) {

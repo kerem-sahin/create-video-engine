@@ -147,3 +147,12 @@ export const SHOT_CHANGE_MIN_DIFF = 1.0;
 export const STATIC_ENTRANCE_SECONDS = 0.6;
 export const STATIC_SHOT_STILL_SHARE = 0.7;
 export const STATIC_SHOTS_WARN_SHARE = 0.5;
+
+// safe-zone (9:16 only): text and calls to action stay out of these bands, in px
+// of a 1080 x 1920 frame (scaled to the composition's size). These are the
+// numbers `make` gives; they win over HyperFrames' own social safe areas.
+export const SAFE_REF_W = 1080;
+export const SAFE_REF_H = 1920;
+export const SAFE_TOP_PX = 270;
+export const SAFE_BOTTOM_PX = 420;
+export const SAFE_RIGHT_PX = 130;

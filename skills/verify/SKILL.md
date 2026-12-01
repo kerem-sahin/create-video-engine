@@ -15,7 +15,7 @@ npx create-video-engine verify brands/<brand>/videos/<slug> --mp4 <rendered.mp4>
 
 - Exit `1`: it is broken (blank or frozen stretch, empty first frame, wrong length, no sound when sound is expected, HyperFrames' own check failing). Fix, render, verify again; never show a broken video as done.
 - Exit `2`: something could not be checked. That is not a pass: fix the cause or tell the person exactly what was not checked.
-- Exit `0`: nothing is broken. Two warnings are hard limits all the same and must be fixed: `loudness` (not −16 LUFS ±1, or true peak above −1 dBTP) and `numbers` (a number on screen that `BRIEF.md` does not have). The other **warnings** are questions for your eye: a still stretch, a large empty area, a small subject, a weak first frame, a cut off the beat, the same transition again. Look at that moment and decide; if you keep it, say why in one line in the hand-over.
+- Exit `0`: nothing is broken. Three warnings are hard limits all the same and must be fixed: `loudness` (not −16 LUFS ±1, or true peak above −1 dBTP), `numbers` (a number on screen that `BRIEF.md` does not have) and `SAFE ZONE` (at 9:16, text in the top 270, bottom 420 or right 130 px, where the platform's buttons sit; measured at HyperFrames' layout sample times, so check moved text with `snapshot` too). The other **warnings** are questions for your eye: a still stretch, a large empty area, a small subject, a weak first frame, a cut off the beat, the same transition again. Look at that moment and decide; if you keep it, say why in one line in the hand-over.
 
 `.cve/verify-report.json` has the details; quote problems with their time ("blank at 6.2–7.0 s").
 

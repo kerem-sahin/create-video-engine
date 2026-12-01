@@ -25,6 +25,18 @@ A whole phone screenshot reads as a screenshot: its small UI text is unreadable 
 
 The product is shown **in use**, not as a slide: things appear one by one, a tap or swipe is simulated on the real screen, text is typed, a state changes (empty → filled, draft → published). A screenshot that only pans is the weakest shot; use it rarely, and let something on it still happen. When the line names an action ("tap", "share", "get directions"), the action is seen: the press on the real control (a brief press state, a ripple or a finger), then its result. A line about a tap with no visible press is a broken promise.
 
+## Screen recordings
+
+When the product runs on your machine (a simulator, a web app in a browser), record it: short clean clips (2–3 s per beat, sped up if slow) playing inside the shot beat animated stills. Record in the layout the product is really used in; a phone app opened on a desktop browser is recorded at phone width. Every clip is cut so that:
+
+- It **starts settled and filled**: no loading wait, spinner, empty list, zero-data page or menu caught mid-animation. A "done" headline over an empty screen reads as a contradiction; in our 11-video test this was the critic's most common catch.
+- **Only the product is in it**: browser address bar, the keyboard's floating URL pill, notifications and the recorder's own marks are cropped out.
+- A **press mark lands on the control before the screen changes**, never on the next screen.
+- Two screens never **dissolve into each other**: a crossfade between busy UIs is a muddy frame. Cut, carry, or let the first card clear before the next arrives.
+- The product's **own typos or bugs** stay out of the video: drop that shot and tell the person what you saw.
+- A message the product shows (a toast, a confirmation) is quoted **exactly as the recording shows it**, not from the code.
+- A feature the product marks as coming soon keeps that mark on screen ("Acupuncture (soon)"); never drop it from a list the person gave, and never present it as available.
+
 ## Carry across cuts
 
 Every scene change links to the next. With `parts/cve-motion/cve-motion.js` loaded, `CVE.carry(tl, fromEl, toEl, at, duration)` moves one element (a pin, a card, the phone) across the cut. It needs both elements in the one timeline that registers `window.__timelines`, and the outgoing scene must end where the incoming one starts. `parts/cve-motion/README.md` shows the two-scene pattern. The `nested_structure_needs_subcomposition` and `timeline_track_too_dense` warnings are acceptable when scenes share one root timeline for a carried element.

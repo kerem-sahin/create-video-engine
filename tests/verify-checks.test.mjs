@@ -465,3 +465,41 @@ test('on-beat: a declared boundary 3 frames off the grid warns; no cues, no cuts
 });
 
 // ---- SOUND list ----
+
+test('safe zone: text in the 9:16 bands is listed once per element, with the band and px', async () => {
+  const { safeZoneFindings } = await import('../src/verify/hfcheck.mjs');
+  const f = (selector, text, rect, time = 1) => ({ code: 'outside_safe_zone', severity: 'warning', selector, text, rect, time });
+  const j = {
+    layout: { errorCount: 0, findings: [
+      f('#ok', 'inside ours, outside HyperFrames\'', { left: 76, top: 292, right: 900, bottom: 360 }),
+      f('#right', 'Kaydet', { left: 76, top: 375, right: 1002, bottom: 498 }),
+      f('#right', 'Kaydet', { left: 76, top: 375, right: 1002, bottom: 498 }, 2),
+      f('#end', 'Bilgi için', { left: 76, top: 1450, right: 600, bottom: 1520 }),
+      f('#top', 'Başlık', { left: 76, top: 200, right: 600, bottom: 300 }),
+      f('#card', '', { left: 0, top: 0, right: 1080, bottom: 1920 }),
+      { code: 'other', text: 'x', rect: { left: 0, top: 0, right: 1080, bottom: 1920 } },
+    ] },
+    _meta: { version: '0.9.67' },
+  };
+  const out = safeZoneFindings(j, { width: 1080, height: 1920 });
+  assert.deepEqual(out.map((x) => x.selector), ['#right', '#end', '#top']);
+  assert.match(out[0].message, /right band by 52 px/);
+  assert.match(out[1].message, /bottom band by 20 px/);
+  assert.match(out[2].message, /top band by 70 px/);
+  assert.equal(out[0].time, 1);
+  // scaled to a 720 x 1280 frame: the same element is checked against 2/3 of the numbers
+  assert.deepEqual(safeZoneFindings({ l: { findings: [f('#s', 'x', { left: 0, top: 185, right: 470, bottom: 1000 })] } }, { width: 720, height: 1280 }), []);
+  // not 9:16, or no size: nothing to check
+  assert.deepEqual(safeZoneFindings(j, { width: 1920, height: 1080 }), []);
+  assert.deepEqual(safeZoneFindings(j, null), []);
+});
+
+test('safe zone: a moved element names its other sample times; a cut list is reported', async () => {
+  const { safeZoneFindings, safeZoneTruncated } = await import('../src/verify/hfcheck.mjs');
+  const j = { layout: { truncated: true, totalIssueCount: 120, findings: [
+    { code: 'outside_safe_zone', selector: '.cta', text: 'Yaz', time: 2, times: [2, 4.5], rect: { left: 0, top: 1600, right: 400, bottom: 1700 } }] } };
+  const [z] = safeZoneFindings(j, { width: 1080, height: 1920 });
+  assert.match(z.message, /position at 2s; also seen at 4\.5s/);
+  assert.match(safeZoneTruncated(j), /only part of its layout findings \(of 120\)/);
+  assert.equal(safeZoneTruncated({ layout: { findings: [] } }), null);
+});

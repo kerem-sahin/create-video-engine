@@ -282,3 +282,20 @@ test('report lists sound cues with bundled descriptions', opts, async () => {
   assert.equal(report.soundCues[0].start, 1.5);
   assert.match(report.soundCues[0].described, /Quiet short click/);
 });
+
+test('layer 1: text in the 9:16 bands is reported as safeZone without failing the run', opts, async () => {
+  const p = proj();
+  writeFileSync(join(p, 'index.html'),
+    '<!doctype html><html><body><div id="root" data-composition-id="main" data-duration="6" data-width="1080" data-height="1920"></div></body></html>');
+  fakeHf(p, {
+    ok: true,
+    lint: { ok: true, errorCount: 0, warningCount: 0, findings: [] },
+    runtime: { ok: true, errorCount: 0, warningCount: 0, findings: [] },
+    layout: { ok: true, errorCount: 0, warningCount: 1, findings: [
+      { code: 'outside_safe_zone', severity: 'warning', time: 5.5, selector: '.cta', text: 'Bilgi için yazın', rect: { left: 76, top: 1480, right: 700, bottom: 1560 } }] },
+  });
+  const { code, report } = await verifyJson(runVerify, p, ['--mp4', clip()]);
+  assert.equal(code, 0);
+  assert.equal(report.layers.hfCheck.safeZone.length, 1);
+  assert.match(report.layers.hfCheck.safeZone[0].message, /bottom band by 60 px/);
+});
