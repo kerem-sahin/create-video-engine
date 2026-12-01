@@ -8,3 +8,7 @@ output/
 out/
 .hyperframes/
 .bin/
+
+# README demo videos are linked from the README
+!media/*.mp4
+media/eski/

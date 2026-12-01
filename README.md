@@ -6,7 +6,7 @@ Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML �
 
 ![Three brands, three studios](https://raw.githubusercontent.com/kerem-sahin/create-video-engine/main/media/demo.gif)
 
-*Three videos, each made by a fresh agent in its own studio from the brand's own material: an app launch ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a planner app ([Plainday](https://github.com/kerem-sahin/create-video-engine/blob/main/media/plainday.mp4)) and a café Reel from photos ([test brand](https://github.com/kerem-sahin/create-video-engine/blob/main/media/cafe.mp4), CC0 photos). Click a name for the full video with sound.*
+*Three brands, three studios, nothing in common. Each video was made in its own studio from the brand's own material: hidden places from an app's own stories ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a first T-shirt collection from the maker's own prints ([subitz](https://github.com/kerem-sahin/create-video-engine/blob/main/media/subitz.mp4)) and a physio clinic app shown with sample data ([Fiziyoo](https://github.com/kerem-sahin/create-video-engine/blob/main/media/fiziyoo.mp4)). Shown here at double speed; click a name for the full video. Videos come without music: you add a sound when you post.*
 
 > **Status: 0.2, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
 
@@ -22,22 +22,23 @@ And it never hands you a video it hasn't measured: blank or frozen stretches, em
 
 ## What a check looks like
 
-Every render is measured before anyone calls it done. Real output for the café video above (shortened):
+Every render is measured before anyone calls it done. Real output for the subitz video above (shortened):
 
 ```
-PASS    hyperframes check: 11 warning(s)
+PASS    hyperframes check: 30 warning(s)
+SAFE ZONE 2 text element(s) under the platform buttons (9:16: top 270, bottom 420, right 130 px); move them:
+    15.4s  "was" is in the bottom band by 2 px
+      21s  "your" is in the bottom band by 4 px
   PASS    first-frame     frame 0 has content
-  PASS    blank-stretch   no blank stretch of 0.5s or more
-  PASS    loudness        -16 LUFS, true peak -3.1 dBTP
-  PASS    on-beat         all 5 cut(s) within 1.5 frames of a beat (96 BPM)
-  PASS    empty-area      largest empty band 8% of the height (limit 20%)
-  PASS    static-shots    2 of 5 shots static (warns from 50%)
-  PASS    numbers         all 4 on-screen number(s) appear in BRIEF.md
-SOUND   11 cue(s) — check each against the action on screen
-MOMENTS 4 moment(s) for you to watch or listen to:
+  PASS    frozen-stretch  no frozen stretch of 2s or more
+  PASS    on-beat         all 4 declared boundary(ies) within 1.5 frames of a beat or half-beat (100 BPM)
+  WARN    subject-scale   non-background content covers 10% of the frame (minimum 20%). The product is too small: make it fill the frame.
+  WARN    variety         "hard cut on the beat: new question, shirt stays" 3 times in a row
+  PASS    numbers         no numbers in the visible text
+MOMENTS 3 moment(s) for you to watch or listen to:
        0s  hook: the first 2 s. Would this stop a scroll?
-   10.63s  end card: is the last thing on screen what you want remembered?
-RESULT ok (everything that ran passed)
+    23.2s  end card: is the last thing on screen what you want remembered?
+RESULT ok (everything that ran passed; see skipped list)
 ```
 
 A check that could not run is reported as *skipped*, never as passed. Then a reviewer sub-agent that has not seen the code grades the frames against your taste file, and you get three questions about the video; your answers become rules.
@@ -106,7 +107,7 @@ Honest list, from our own tests:
 
 [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) does the rendering. Ideas were studied from many open repos; copied code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-MIT licence.
+MIT licence. Parts in `catalog/` copied from other projects keep their own licences, shipped next to their files and listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
