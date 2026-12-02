@@ -43,4 +43,4 @@ Every scene change links to the next. With `parts/cve-motion/cve-motion.js` load
 
 ## Sound
 
-The product's own sound wins: if it plays a bell or a tick, use the closest effect at that moment, never a louder one. Music as in `make` (none unless the person gives a track).
+Every visible press, typed field and toast gets its sound from `ui-sfx` (`sfx.json` → `sfx-track.mjs`): the tap lands with the press mark, typing has one key per character at the composition's own typing speed, the toast sounds as it arrives. A screen change with no press stays silent. The product's own sound wins: if it plays a bell or a tick, use the closest effect at that moment, never a louder one. Music as in `make` (none unless the person gives a track).

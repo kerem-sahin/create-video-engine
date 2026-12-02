@@ -1,0 +1,102 @@
+{
+  "schema": 2,
+  "id": "ui-sfx",
+  "kind": "sound",
+  "title": "Interface sounds: keys, taps, toasts",
+  "what_it_does": "Thirteen short CC0 sounds (seven real keystrokes, enter, tap, tick, pop, a soft notification and a short whoosh) and sfx-track.mjs, which turns a list of moments in sfx.json into one quiet WAV: a sound on every tap, one key per typed character with small human variation, scaled so the rendered video sits inside verify's range for effects-only sound.",
+  "when_to_use": "Whenever a video shows the product being used: a visible press, typing, a toast or a screen arriving. Each sound needs a visible cause on screen. Not under a voice-led video, and not as a bed: it is effects only.",
+  "lanes": [
+    "product-launch",
+    "social-photo"
+  ],
+  "source": {
+    "repo": "Barty-Bart/motion-graphics",
+    "url": "https://github.com/Barty-Bart/motion-graphics",
+    "ref": "3d83d987d658601d8a1269eb691622bdcd427335",
+    "licence": "own",
+    "assets_licence": "CC0-1.0",
+    "how": "copied"
+  },
+  "attribution": "ui-sfx sounds: CC0 (Freesound: Breviceps, j1987, adh.dreaming, Squirrel_404, ethernel0, LegitCheese, qubodup), credit optional; see LICENSES.md",
+  "builtin": false,
+  "registry": null,
+  "files": [
+    {
+      "from": "files/sfx-track.mjs",
+      "to": "parts/ui-sfx/sfx-track.mjs"
+    },
+    {
+      "from": "files/LICENSES.md",
+      "to": "parts/ui-sfx/LICENSES.md"
+    },
+    {
+      "from": "files/LICENSE",
+      "to": "parts/ui-sfx/LICENSE"
+    },
+    {
+      "from": "files/sounds/enter.wav",
+      "to": "parts/ui-sfx/sounds/enter.wav"
+    },
+    {
+      "from": "files/sounds/key-1.wav",
+      "to": "parts/ui-sfx/sounds/key-1.wav"
+    },
+    {
+      "from": "files/sounds/key-2.wav",
+      "to": "parts/ui-sfx/sounds/key-2.wav"
+    },
+    {
+      "from": "files/sounds/key-3.wav",
+      "to": "parts/ui-sfx/sounds/key-3.wav"
+    },
+    {
+      "from": "files/sounds/key-4.wav",
+      "to": "parts/ui-sfx/sounds/key-4.wav"
+    },
+    {
+      "from": "files/sounds/key-5.wav",
+      "to": "parts/ui-sfx/sounds/key-5.wav"
+    },
+    {
+      "from": "files/sounds/key-6.wav",
+      "to": "parts/ui-sfx/sounds/key-6.wav"
+    },
+    {
+      "from": "files/sounds/key-7.wav",
+      "to": "parts/ui-sfx/sounds/key-7.wav"
+    },
+    {
+      "from": "files/sounds/notify.wav",
+      "to": "parts/ui-sfx/sounds/notify.wav"
+    },
+    {
+      "from": "files/sounds/pop.wav",
+      "to": "parts/ui-sfx/sounds/pop.wav"
+    },
+    {
+      "from": "files/sounds/tap.wav",
+      "to": "parts/ui-sfx/sounds/tap.wav"
+    },
+    {
+      "from": "files/sounds/tick.wav",
+      "to": "parts/ui-sfx/sounds/tick.wav"
+    },
+    {
+      "from": "files/sounds/whoosh.wav",
+      "to": "parts/ui-sfx/sounds/whoosh.wav"
+    }
+  ],
+  "docs": "files/README.md",
+  "requires": [],
+  "needs": [
+    "ffmpeg"
+  ],
+  "paid_api": null,
+  "verified_with": {
+    "hyperframes": "0.9.67",
+    "date": "2026-12-02"
+  },
+  "example": null,
+  "requirements": [],
+  "notes": "Sounds copied and edited from the CC0 library (keystrokes sliced from typing recordings, all peak-normalised); sfx-track.mjs is own code. WAV, not OGG: the Homebrew ffmpeg here has no libvorbis encoder. 232 KB in all."
+}

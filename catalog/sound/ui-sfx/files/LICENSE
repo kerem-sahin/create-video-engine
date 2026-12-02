@@ -1,0 +1,7 @@
+The sounds in sounds/ are CC0 1.0 Universal (public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+They come from the CC0 sound library in Barty-Bart/motion-graphics (skills/sound-effects),
+whose LICENSES.md states that every bundled sound is CC0 1.0. No code from that repository
+is copied here; sfx-track.mjs is create-video-engine's own code. Per-sound authors and
+sources: LICENSES.md.
