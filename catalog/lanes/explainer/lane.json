@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "id": "explainer",
+  "title": "Explainers and lessons",
+  "for": "Someone who teaches: code, a tool, a concept or how something works, without a camera.",
+  "ask": "Do you explain or teach things (code, a tool, an idea) in short or long videos, without being on camera?",
+  "parts": [
+    "real-source",
+    "captions",
+    "cve-motion",
+    "ui-sfx",
+    "mp4-checks"
+  ],
+  "recipe": "recipe.md"
+}

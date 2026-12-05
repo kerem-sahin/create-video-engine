@@ -6,6 +6,7 @@
   "what_it_does": "Thirteen short CC0 sounds (seven real keystrokes, enter, tap, tick, pop, a soft notification and a short whoosh) and sfx-track.mjs, which turns a list of moments in sfx.json into one quiet WAV: a sound on every tap, one key per typed character with small human variation, scaled so the rendered video sits inside verify's range for effects-only sound.",
   "when_to_use": "Whenever a video shows the product being used: a visible press, typing, a toast or a screen arriving. Each sound needs a visible cause on screen. Not under a voice-led video, and not as a bed: it is effects only.",
   "lanes": [
+    "explainer",
     "product-launch",
     "social-photo"
   ],

@@ -64,7 +64,7 @@ Schema-1 cards (`files` as a list of strings) are migrated: own-code CLI parts b
 }
 ```
 
-Lanes in the first release: `product-launch` (Kerem), `talking-head` (Ayşe), `social-photo` (Mert). Later: `explainer`, `tutorial`. The recipe is the lane-specific part of the `make` skill: how a video of this kind is planned, built and checked. It is written in the same voice as `skills/make/SKILL.md` and assumes the core steps there.
+Lanes in the first release: `product-launch` (Kerem), `talking-head` (Ayşe), `social-photo` (Mert). Since then: `podcast`, `explainer`. The recipe is the lane-specific part of the `make` skill: how a video of this kind is planned, built and checked. It is written in the same voice as `skills/make/SKILL.md` and assumes the core steps there.
 
 ## 3. Studio record
 

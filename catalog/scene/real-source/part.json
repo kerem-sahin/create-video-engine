@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "id": "real-source",
+  "kind": "scene",
+  "title": "Real code and real output",
+  "what_it_does": "record.mjs runs a command and keeps exactly what it printed; source-scenes.mjs puts that output, and code read from the source file at build time, into a composition with exact-text highlights. A line that changed or a text that is not there stops the build.",
+  "when_to_use": "Whenever a video shows code or a terminal. Not for showing an app's screens (use its real screens).",
+  "lanes": [
+    "explainer"
+  ],
+  "source": {
+    "repo": "create-video-engine",
+    "url": "https://github.com/OWNER/create-video-engine",
+    "ref": null,
+    "licence": "own",
+    "assets_licence": null,
+    "how": "own code"
+  },
+  "attribution": null,
+  "builtin": false,
+  "registry": null,
+  "files": [
+    {
+      "from": "files/record.mjs",
+      "to": "parts/real-source/record.mjs"
+    },
+    {
+      "from": "files/source-scenes.mjs",
+      "to": "parts/real-source/source-scenes.mjs"
+    }
+  ],
+  "docs": "files/README.md",
+  "requires": [],
+  "needs": [
+    "node"
+  ],
+  "paid_api": null,
+  "verified_with": {
+    "hyperframes": "0.9.67",
+    "date": "2026-12-04"
+  },
+  "example": null,
+  "requirements": [],
+  "notes": "Own code, from eight published code lessons (a Git and a Swift series): a hand-counted highlight line was wrong once, and one duplicated id hid half a line of code."
+}

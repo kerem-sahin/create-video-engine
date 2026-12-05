@@ -29,6 +29,7 @@ export const NEAR_EMPTY_H = 90;
 // frozen-stretch
 export const FREEZE_WARN_SECONDS = 2;
 export const FREEZE_FAIL_SECONDS = 3;
+export const FREEZE_TEXT_LED_FAIL_SECONDS = 5;   // shots.json text_led: a marked line needs time to be read
 export const FREEZE_NOISE_DB = -60;
 // A freeze that runs to the end of the video is an end card: fail only past this.
 export const FREEZE_END_HOLD_FAIL_SECONDS = 5;

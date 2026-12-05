@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { detectCuts, motionEnergy } from '../refs/analyze.mjs';
 import * as T from './thresholds.mjs';
 import {
-  checkEmptyArea, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkStaticShots, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
+  checkEmptyArea, checkIds, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkStaticShots, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
 } from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 
@@ -32,7 +32,7 @@ async function sampleFrames(mp4) {
 }
 
 /** Per-frame content coverage on 10 fps 160x90 gray frames. */
-async function contentCoverage(mp4) {
+async function contentCoverage(mp4, { safeRows = false } = {}) {
   const W = T.NEAR_EMPTY_W;
   const H = T.NEAR_EMPTY_H;
   const r = await run('ffmpeg', [
@@ -58,12 +58,14 @@ async function contentCoverage(mp4) {
     // empty bands: full-width rows / full-height columns that are almost all background
     const colNear = new Array(W).fill(0);
     const rowEmpty = [];
+    const top = safeRows ? Math.ceil((H * T.SAFE_TOP_PX) / T.SAFE_REF_H) : 0;
+    const bottom = safeRows ? Math.floor(H * (1 - T.SAFE_BOTTOM_PX / T.SAFE_REF_H)) : H;
     for (let y = 0; y < H; y++) {
       let c = 0;
       for (let x = 0; x < W; x++) {
         if (Math.abs(buf[off + y * W + x] - bg) <= T.NEAR_EMPTY_LUMA_DELTA) { c++; colNear[x]++; }
       }
-      rowEmpty.push(c / W >= T.EMPTY_AREA_LINE_SHARE);
+      if (y >= top && y < bottom) rowEmpty.push(c / W >= T.EMPTY_AREA_LINE_SHARE);
     }
     bands.push({ rows: largestRun(rowEmpty), cols: largestRun(colNear.map((c) => c / H >= T.EMPTY_AREA_LINE_SHARE)) });
   }
@@ -198,13 +200,15 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     }
   }
 
+  const shots = readShotBoundaries(project);
+
   // parallel ffmpeg passes
   const [samples, black, freeze, loud, cover, cuts, energy, motion] = await Promise.all([
     sampleFrames(mp4),
     blackIntervals(mp4),
     freezeIntervals(mp4, dur),
     probe.hasAudio ? loudness(mp4) : Promise.resolve(null),
-    contentCoverage(mp4),
+    contentCoverage(mp4, { safeRows: shots.textLed && probe.height > probe.width }),
     detectCuts(mp4),
     motionEnergy(mp4, probe.width, probe.height, dur),
     motionBins(mp4, probe.width, probe.height),
@@ -293,7 +297,7 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     const ivs = freeze.intervals.map((s) => ({ start: r2(s.start), end: r2(s.end), length: r2(s.end - s.start) }));
     // A still end card is normal; it gets a longer allowance than a freeze mid-video.
     const isEndHold = (s) => dur - s.end <= T.FREEZE_END_TOLERANCE_SECONDS;
-    const limitFor = (s) => (isEndHold(s) ? T.FREEZE_END_HOLD_FAIL_SECONDS : T.FREEZE_FAIL_SECONDS);
+    const limitFor = (s) => (isEndHold(s) ? T.FREEZE_END_HOLD_FAIL_SECONDS : shots.textLed ? T.FREEZE_TEXT_LED_FAIL_SECONDS : T.FREEZE_FAIL_SECONDS);
     const failing = ivs.filter((s) => s.length >= limitFor(s));
     const warning = ivs.filter((s) => s.length < limitFor(s));
     if (failing.length) {
@@ -357,16 +361,16 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     add(id, status, message, extra);
   };
   const fps = probe.fps || T.DEFAULT_FPS;
-  const shots = readShotBoundaries(project);
   const change = shots.ok && shots.boundaries.length ? await shotBoundaryChange(mp4, shots.boundaries, fps) : null;
   const onBeat = checkOnBeat({ plan, cuts, fps, shots, change });
   addResult('on-beat', onBeat);
-  addResult('empty-area', checkEmptyArea({ cover, duration: dur, landscape: probe.width > probe.height }));
-  addResult('subject-scale', checkSubjectScale({ cover, duration: dur }));
+  addResult('empty-area', checkEmptyArea({ cover, duration: dur, landscape: probe.width > probe.height, safeRows: shots.textLed && probe.height > probe.width }));
+  addResult('subject-scale', checkSubjectScale({ cover, duration: dur, textLed: shots.textLed }));
   addResult('variety', checkVariety({ project }));
   addResult('stillness', checkStillness({ motion, duration: dur }));
   addResult('static-shots', checkStaticShots({ motion, shots, cuts, duration: dur }));
   addResult('poster', await checkPoster({ mp4, project }));
+  addResult('ids', checkIds({ project }));
   addResult('numbers', checkNumbers({ project }));
 
   // critic frames

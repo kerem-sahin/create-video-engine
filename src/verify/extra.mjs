@@ -31,7 +31,7 @@ export function readShotBoundaries(project) {
   const shots = j.value?.shots;
   if (!Array.isArray(shots)) return { ok: false, error: 'shots.json has no "shots" array', boundaries: [] };
   const boundaries = shots.slice(1).map((x) => Number(x?.start)).filter((t) => Number.isFinite(t) && t > 0);
-  return { ok: true, boundaries };
+  return { ok: true, boundaries, textLed: j.value.text_led === true };
 }
 
 /** Mean absolute gray difference between the frames SHOT_CHANGE_FRAMES before and after each boundary. */
@@ -144,7 +144,7 @@ function bodyFrames(cover, duration) {
 
 const SIDE = { rows: { start: 'top', end: 'bottom' }, cols: { start: 'left', end: 'right' } };
 
-export function checkEmptyArea({ cover, duration, landscape = false }) {
+export function checkEmptyArea({ cover, duration, landscape = false, safeRows = false }) {
   if (!cover.ok) return { status: 'error', message: `could not measure empty areas: ${cover.error}` };
   const idx = bodyFrames(cover, duration);
   if (!idx.length) return { status: 'skipped', message: `video is not longer than the ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s end card, nothing left to measure` };
@@ -156,7 +156,7 @@ export function checkEmptyArea({ cover, duration, landscape = false }) {
   }
   const data = { limit: T.EMPTY_AREA_MAX_SHARE, frames: idx.length, height: out.rows, width: out.cols, columnsJudged: !landscape };
   const bad = [];
-  if (out.rows.share > T.EMPTY_AREA_MAX_SHARE) bad.push(`${Math.round(out.rows.share * 100)}% of the height is an empty band ${out.rows.where}`);
+  if (out.rows.share > T.EMPTY_AREA_MAX_SHARE) bad.push(`${Math.round(out.rows.share * 100)}% of the ${safeRows ? 'safe area' : 'height'} is an empty band ${out.rows.where}`);
   // In 16:9 a portrait phone leaves side columns by nature; only empty rows count there (not calibrated on landscape yet).
   if (!landscape && out.cols.share > T.EMPTY_AREA_MAX_SHARE) bad.push(`${Math.round(out.cols.share * 100)}% of the width is an empty band ${out.cols.where}`);
   const scope = `median of ${idx.length} frames, last ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s ignored`;
@@ -166,7 +166,8 @@ export function checkEmptyArea({ cover, duration, landscape = false }) {
   return { status: 'pass', message: `largest empty band ${Math.round(out.rows.share * 100)}% of the height, ${Math.round(out.cols.share * 100)}% of the width (${scope}; limit ${Math.round(T.EMPTY_AREA_MAX_SHARE * 100)}%)`, data };
 }
 
-export function checkSubjectScale({ cover, duration }) {
+export function checkSubjectScale({ cover, duration, textLed = false }) {
+  if (textLed) return { status: 'skipped', message: 'text-led video (shots.json): thin text covers little of the frame by nature, judge its size by eye' };
   if (!cover.ok) return { status: 'error', message: `could not measure subject scale: ${cover.error}` };
   const idx = bodyFrames(cover, duration);
   if (!idx.length) return { status: 'skipped', message: `video is not longer than the ${T.EMPTY_AREA_IGNORE_TAIL_SECONDS}s end card, nothing left to measure` };
@@ -390,6 +391,30 @@ export async function checkPoster({ mp4, project }) {
   return { status: 'pass', message: `frame 0 has content (${r2(coverage * 100)}% coverage, edge share ${r2(edges * 100)}%); saved to ${out}`, at: 0, data };
 }
 
+// ---------- ids ----------
+
+/** Two elements with one id in a file: an animation meant for one moves both, or hides the wrong one. */
+export function checkIds({ project }) {
+  const files = existsSync(join(project, 'index.html')) ? ['index.html'] : [];
+  try {
+    for (const f of readdirSync(join(project, 'compositions')).sort()) if (/\.html?$/i.test(f)) files.push(`compositions/${f}`);
+  } catch { /* no compositions folder */ }
+  if (!files.length) return { status: 'skipped', message: 'no index.html or compositions/*.html to read ids from' };
+  const twice = [];
+  for (const f of files) {
+    const html = readFileSync(join(project, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+    const seen = new Set();
+    for (const m of html.matchAll(/\sid\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) {
+      const id = m[1] ?? m[2];
+      if (seen.has(id)) twice.push(`${id} (${f})`);
+      seen.add(id);
+    }
+  }
+  const data = { files, twice: [...new Set(twice)] };
+  if (!data.twice.length) return { status: 'pass', message: 'every id is used once', data };
+  return { status: 'warn', message: `id used more than once: ${data.twice.slice(0, 8).join(', ')}. An animation on it hits the wrong element too.`, data };
+}
+
 // ---------- numbers ----------
 
 function stripMarkup(html) {
@@ -437,6 +462,10 @@ export function checkNumbers({ project }) {
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/^[ \t]*(?:[-*][ \t]+)?\d+[.)][ \t]+/gm, '');
   const inBrief = new Set(extractNumbers(brief).map((x) => x.key));
+  // real code and recorded output (the real-source part) are their own proof
+  const sources = readJson(join(project, 'sources.json'));
+  const shown = sources.ok && Array.isArray(sources.value?.shown) ? sources.value.shown : [];
+  for (const x of extractNumbers(shown.map((s) => s?.text ?? '').join('\n'))) inBrief.add(x.key);
   const screen = new Map();
   for (const f of files) {
     for (const x of extractNumbers(stripMarkup(readFileSync(join(project, f), 'utf8')))) {
@@ -454,7 +483,7 @@ export function checkNumbers({ project }) {
   const scriptNote = scripted.length ? ` Text set by scripts in ${scripted.join(', ')} was not read; check those numbers against BRIEF.md by hand.` : '';
   if (scripted.length && !missing.length) return { status: 'warn', message: `${screen.size} number(s) in static text match BRIEF.md.${scriptNote}`, data };
   if (!screen.size) return { status: 'pass', message: `no numbers in the visible text of ${files.length} file(s)`, data };
-  if (!missing.length) return { status: 'pass', message: `all ${screen.size} on-screen number(s) appear in BRIEF.md`, data };
+  if (!missing.length) return { status: 'pass', message: `all ${screen.size} on-screen number(s) appear in BRIEF.md${shown.length ? ' or sources.json' : ''}`, data };
   const list = missing.slice(0, 12).map((m) => `${m.number} (${m.files.join(', ')})`).join('; ');
   return {
     status: 'warn',

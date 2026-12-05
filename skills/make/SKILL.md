@@ -1,6 +1,6 @@
 ---
 name: make
-description: Make a video for a brand in this studio: brief, three stories, build, a fast draft the person sees, a fresh critic, the final render and hand-over. Use when the person asks for a video, a launch video, a demo, a talking-head edit, a photo Reel/TikTok/Short or a promo for a brand that already has a taste file.
+description: Make a video for a brand in this studio: brief, three stories, build, a fast draft the person sees, a fresh critic, the final render and hand-over. Use when the person asks for a video, a launch video, a demo, a lesson or explainer, a talking-head edit, a photo Reel/TikTok/Short or a promo for a brand that already has a taste file.
 ---
 
 # Make
@@ -11,7 +11,7 @@ The `hyperframes` skill (`skills/hyperframes/`) is the authority on **how** a co
 
 ## 0. Know the person first
 
-Read `brands/<brand>/taste/STYLE.md` (brand facts: colours, fonts, voice, format), `taste/NOTEBOOK.md` (what this person liked, disliked and banned, with frames, and what you took from their reference videos), and the last three entries of `taste/ledger.json`. Look at the frames in `taste/examples/`. That is their taste so far; never re-ask it, and never repeat what they rejected. No `STYLE.md`: run `setup` first.
+Read `brands/<brand>/taste/STYLE.md` (brand facts: colours, fonts, voice, format), `taste/NOTEBOOK.md` (what this person liked, disliked and banned, with frames, and what you took from their reference videos), and the last three entries of `taste/ledger.json`. Look at the frames in `taste/examples/`. That is their taste so far; never re-ask it, and never repeat what they rejected. No `STYLE.md`: run `setup` first. No `NOTEBOOK.md` (an older studio): create it from `skills/setup/assets/NOTEBOOK.template.md`.
 
 Pick the lane from `studio.json` `lanes` and read its recipe (`skills/make/lanes/<lane>.md`): it says what the material is and what is specific to that kind of video. A kind of video the studio was not set up for: say so and offer `npx create-video-engine add lane:<id>`.
 
@@ -73,7 +73,7 @@ The engine does not find or make music: you cannot hear it, and free catalogues 
 ### Two small files for verify
 
 Write them as you build; they let verify check what the eye might miss:
-- `<dir>/shots.json`: `{ "shots": [ { "start": 0, "end": 2.5, "transition_out": "carry: map pin" }, { "start": 2.5, "end": 6 } ], "structure": [ "hook: map on frame 0", "walk-through", "end card" ] }`. verify compares cuts with it and with the last video in the ledger (the same transitions or structure again is a warning).
+- `<dir>/shots.json`: `{ "shots": [ { "start": 0, "end": 2.5, "transition_out": "carry: map pin" }, { "start": 2.5, "end": 6 } ], "structure": [ "hook: map on frame 0", "walk-through", "end card" ] }`. verify compares cuts with it and with the last video in the ledger (the same transitions or structure again is a warning). A video carried by text or code adds `"text_led": true`: the size checks then judge the safe area, not the whole frame.
 - `<dir>/cues.json`: the pulse the edit is cut to, `{ "bpm": 96 }` (beat 0 = the first frame). verify then checks the cuts against that grid.
 
 ## 4. Look, then a fast draft

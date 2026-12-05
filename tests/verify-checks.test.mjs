@@ -503,3 +503,13 @@ test('safe zone: a moved element names its other sample times; a cut list is rep
   assert.match(safeZoneTruncated(j), /only part of its layout findings \(of 120\)/);
   assert.equal(safeZoneTruncated({ layout: { findings: [] } }), null);
 });
+
+test('frozen-stretch: a 4 s reading pause fails, in a text-led video it only warns', opts, async () => {
+  const file = join(root, `fr${n++}.mp4`);
+  const still = ['-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2', '-f', 'lavfi', '-i', 'color=c=0x203040:s=320x180:r=30:d=4'];
+  ffmpeg([...still, '-filter_complex', '[0:v]split[a][b];[a][1:v][b]concat=n=3:v=1:a=0,format=yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', file]);
+  const p = proj({ duration: 8 });
+  assert.equal(check((await run(p, file)).report, 'frozen-stretch').status, 'fail');
+  writeFileSync(join(p, 'shots.json'), JSON.stringify({ text_led: true, shots: [{ start: 0, end: 8 }] }));
+  assert.equal(check((await run(p, file)).report, 'frozen-stretch').status, 'warn');
+});
