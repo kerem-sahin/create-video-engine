@@ -11,4 +11,6 @@ out/
 
 # README demo videos are linked from the README
 !media/*.mp4
+# launch page videos (GitHub Pages serves docs/)
+!docs/assets/*.mp4
 media/eski/
