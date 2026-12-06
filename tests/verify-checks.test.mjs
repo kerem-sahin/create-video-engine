@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runVerify } from '../src/verify/index.mjs';
-import { checkNumbers, checkStaticShots, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
+import { checkNumbers, checkStaticShots, checkSubcompClips, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
 import { probeMedia } from '../src/verify/util.mjs';
 import { ffmpeg, haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
 
@@ -512,4 +513,26 @@ test('frozen-stretch: a 4 s reading pause fails, in a text-led video it only war
   assert.equal(check((await run(p, file)).report, 'frozen-stretch').status, 'fail');
   writeFileSync(join(p, 'shots.json'), JSON.stringify({ text_led: true, shots: [{ start: 0, end: 8 }] }));
   assert.equal(check((await run(p, file)).report, 'frozen-stretch').status, 'warn');
+});
+
+test('subcomp-clips: a sub-composition clip with no hide fails only when the video has a <video> and HyperFrames is 0.9', () => {
+  const d = mkdtempSync(join(tmpdir(), 'cve-subcomp-'));
+  mkdirSync(join(d, 'compositions'));
+  const sub = (script) => `<template><div id="root" data-composition-id="cap">
+    <div class="clip cap-g" id="g0" data-start="0" data-duration="1"><span id="t0">A</span></div>
+    <div class="clip cap-g" id="g1" data-start="1" data-duration="1"><span id="t1">B</span></div>
+  </div><script>const tl = gsap.timeline({ paused: true });${script}window.__timelines["cap"] = tl;</script></template>`;
+  const index = (video) => `<div id="root" data-composition-id="main" data-duration="2">${video ? '<video class="clip" src="a.mp4" data-start="0" data-duration="2"></video>' : ''}
+    <div id="cap" data-composition-id="cap" data-composition-src="compositions/cap.html" data-start="0" data-duration="2"></div></div>`;
+  writeFileSync(join(d, 'index.html'), index(true));
+  writeFileSync(join(d, 'compositions', 'cap.html'), sub('tl.from("#t1", { opacity: 0, y: 20 }, 1);'));
+  const bad = checkSubcompClips({ project: d, hyperframes: '0.9.67' });
+  assert.equal(bad.status, 'fail');
+  assert.deepEqual(bad.data.open, ['g0 (compositions/cap.html)', 'g1 (compositions/cap.html)']);
+  assert.equal(checkSubcompClips({ project: d, hyperframes: '0.10.15' }).status, 'pass');
+  writeFileSync(join(d, 'compositions', 'cap.html'), sub('tl.set("#g0", { visibility: "hidden" }, 1); tl.set("#g1", { visibility: "hidden" }, 2);'));
+  assert.equal(checkSubcompClips({ project: d, hyperframes: '0.9.67' }).status, 'pass');
+  writeFileSync(join(d, 'compositions', 'cap.html'), sub(''));
+  writeFileSync(join(d, 'index.html'), index(false));
+  assert.equal(checkSubcompClips({ project: d, hyperframes: '0.9.67' }).status, 'pass');
 });

@@ -1,7 +1,7 @@
 // Layer-2 checks that read project files or need more than one pass over the MP4:
 // on-beat, variety, stillness, poster, numbers, critic frames, human moments.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import * as T from './thresholds.mjs';
 import { run, text } from './util.mjs';
 
@@ -413,6 +413,58 @@ export function checkIds({ project }) {
   const data = { files, twice: [...new Set(twice)] };
   if (!data.twice.length) return { status: 'pass', message: 'every id is used once', data };
   return { status: 'warn', message: `id used more than once: ${data.twice.slice(0, 8).join(', ')}. An animation on it hits the wrong element too.`, data };
+}
+
+// ---------- sub-composition clips ----------
+
+// The HyperFrames version a project renders with: the nearest node_modules/hyperframes above it.
+export function installedHyperframes(project) {
+  let d = resolve(project);
+  for (;;) {
+    const f = join(d, 'node_modules', 'hyperframes', 'package.json');
+    if (existsSync(f)) { try { return JSON.parse(readFileSync(f, 'utf8')).version ?? null; } catch { return null; } }
+    const up = dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+}
+
+/**
+ * HyperFrames 0.9.x renders a video that has a <video> element on another path, and on that path a
+ * sub-composition's .clip elements stay on screen after their data-duration ends (snapshot hides them,
+ * render does not; fixed in 0.10). A clip there needs its own hide at its end in the timeline.
+ */
+export function checkSubcompClips({ project, hyperframes = installedHyperframes(project) }) {
+  const m = /^(\d+)\.(\d+)/.exec(hyperframes ?? '');
+  if (m && (Number(m[1]) > 0 || Number(m[2]) >= 10)) return { status: 'pass', message: `HyperFrames ${hyperframes} hides sub-composition clips itself` };
+  const indexFile = join(project, 'index.html');
+  if (!existsSync(indexFile)) return { status: 'skipped', message: 'no index.html' };
+  const index = readFileSync(indexFile, 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+  if (!/<video\b/i.test(index)) return { status: 'pass', message: 'no <video> in the composition' };
+  const open = [];
+  for (const mm of index.matchAll(/data-composition-src\s*=\s*"([^"]+)"/gi)) {
+    const rel = mm[1];
+    const f = join(project, rel);
+    if (!existsSync(f)) continue;
+    const raw = readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+    const script = [...raw.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((x) => x[1]).join('\n');
+    // a .set() or .to() that ends at hidden (a .from() with opacity 0 is an entrance, not a hide)
+    const hides = /\.(?:set|to)\s*\([^;]*?(?:visibility\s*:\s*["']hidden["']|autoAlpha\s*:\s*0(?![.\d])|opacity\s*:\s*0(?![.\d]))/.test(script);
+    const body = raw.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+    const tags = [...body.matchAll(/<[a-z][^>]*\bclass\s*=\s*"[^"]*\bclip\b[^"]*"[^>]*>/gi)];
+    tags.forEach((t, i) => {
+      if (!/data-duration\s*=/.test(t[0])) return;
+      const chunk = body.slice(t.index, i + 1 < tags.length ? tags[i + 1].index : body.length);
+      const ids = [...chunk.matchAll(/\sid\s*=\s*"([^"]+)"/g)].map((x) => x[1]);
+      if (!(hides && ids.some((id) => script.includes(id)))) open.push(`${ids[0] ?? '(no id)'} (${rel})`);
+    });
+  }
+  if (!open.length) return { status: 'pass', message: 'every sub-composition clip is hidden at its end by the timeline' };
+  return {
+    status: 'fail',
+    message: `sub-composition clips with no hide at their end: ${open.slice(0, 6).join(', ')}${open.length > 6 ? ` and ${open.length - 6} more` : ''}. With a <video> in the video, HyperFrames ${hyperframes ?? '0.9'} leaves them on screen after their time (snapshots look right, the render does not): add tl.set("#<id>", { visibility: "hidden" }, <start + duration>) for each.`,
+    data: { open, hyperframes },
+  };
 }
 
 // ---------- numbers ----------

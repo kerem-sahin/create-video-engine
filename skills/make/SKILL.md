@@ -34,6 +34,8 @@ cp brands/<brand>/taste/STYLE.md <dir>/frame.md
 
 Copy only the assets you use into `<dir>/assets/`. Fonts: `cp -R brands/<brand>/fonts <dir>/assets/fonts && cp brands/<brand>/fonts/fonts.css <dir>/assets/fonts.css`, then `<link rel="stylesheet" href="assets/fonts.css">`; a font the brand folder lacks is added there first (setup step 5), not only to this video. Check the on-screen language's letters (ı, ş, ğ…) render.
 
+A sub-composition (`data-composition-src`) ends each of its `.clip` elements itself: `tl.set("#<id>", { visibility: "hidden" }, <start + duration>)`. On HyperFrames 0.9 a video with a `<video>` in it leaves those clips on screen after their time in the render, while `snapshot` hides them; verify's `subcomp-clips` check fails when one has no hide. `build-captions` already writes it.
+
 ### Creative laws
 
 - **The hook is everything.** The first two seconds decide whether anyone keeps watching. Design them first. Frame 0 is the thumbnail: the subject and the hook line are already on screen.
