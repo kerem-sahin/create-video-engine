@@ -4,3 +4,4 @@ node_modules/
 brands/*/videos/*/out/*.mp4
 renders/
 .bin/
+ready/*/*.mp4

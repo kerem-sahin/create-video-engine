@@ -120,7 +120,7 @@ Each short is its own HyperFrames project (`init --resolution portrait`, `frame.
 
 ## 7. Ledger and hand-over
 
-As make steps 7-8, plus: in the ledger entry `structure` lists the cut plan, `transitions` is `["hard cut"]`, and a `lane: "talking-head"` field; in the hand-over give the cut summary (before/after length, number of cuts, fillers removed), what was approved, and the list of shorts with their length and first line.
+As make step 5 (the final verify with `--deliver`, so the video, `share-copy.txt`, the `.srt` and `chapters.txt` land in `ready/<brand>-<slug>/`), plus: in the ledger entry `structure` lists the cut plan, `transitions` is `["hard cut"]`, and a `lane: "talking-head"` field; in the hand-over give the cut summary (before/after length, number of cuts, fillers removed), what was approved, and the list of shorts with their length and first line.
 
 ## Do not
 

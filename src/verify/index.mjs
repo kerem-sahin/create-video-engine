@@ -5,17 +5,19 @@ import { runHfCheck } from './hfcheck.mjs';
 import { findNewestMp4, readRoot, scanAudioDeclared, listSoundCues, findSfxManifest } from './project.mjs';
 import { ffmpegVersion, probeMedia } from './util.mjs';
 import { DEFAULT_FPS } from './thresholds.mjs';
+import { deliver } from './deliver.mjs';
 
-const USAGE = 'usage: verify <video-project-dir> [--mp4 <file>] [--json] [--no-hf-check] [--no-composition [--expect-duration <s>] [--expect-audio]]';
+const USAGE = 'usage: verify <video-project-dir> [--mp4 <file>] [--json] [--no-hf-check] [--deliver] [--no-composition [--expect-duration <s>] [--expect-audio]]';
 
 function parseArgs(argv) {
-  const o = { project: null, mp4: null, json: false, noHf: false, noComposition: false, expectDuration: null, expectAudio: false };
+  const o = { project: null, mp4: null, json: false, noHf: false, noComposition: false, expectDuration: null, expectAudio: false, deliver: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') o.json = true;
     else if (a === '--no-hf-check') o.noHf = true;
     else if (a === '--no-composition') o.noComposition = true;
     else if (a === '--expect-audio') o.expectAudio = true;
+    else if (a === '--deliver') o.deliver = true;
     else if (a === '--expect-duration') {
       const v = Number(argv[++i]);
       if (!(v > 0)) return { error: '--expect-duration needs a number of seconds' };
@@ -129,6 +131,11 @@ export async function runVerify(argv) {
     soundCues,
     skipped,
   };
+  if (args.deliver) {
+    report.delivery = ok && report.mp4
+      ? deliver({ project, mp4: report.mp4 })
+      : { status: 'skipped', reason: 'verify did not pass; nothing copied to ready/' };
+  }
   mkdirSync(join(project, '.cve'), { recursive: true });
   const reportPath = join(project, '.cve', 'verify-report.json');
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
@@ -170,6 +177,11 @@ function humanReport(r, reportPath) {
   }
   L.push(r.ok ? 'RESULT ok (everything that ran passed; see skipped list)' : 'RESULT not ok');
   if (r.skipped.length) L.push(`skipped: ${r.skipped.join(' | ')}`);
+  if (r.delivery) {
+    L.push(r.delivery.status === 'done'
+      ? `READY   ${r.delivery.dir}  (${r.delivery.files.map((f) => f.split('/').pop()).join(', ')})`
+      : `READY   not copied: ${r.delivery.reason}`);
+  }
   L.push(`report: ${reportPath}`);
   return `${L.join('\n')}\n`;
 }

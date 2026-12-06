@@ -53,6 +53,6 @@ A false sentence or a missing step that breaks the result is a P0: fix it, rende
 
 ## 4. Hand-over
 
-Show the person the video, one line per measurement layer, the `MOMENTS` from verify (where to watch and listen), what the critics found and what you changed, and ask: would you post it as it is; if not, the one thing to change; what did you like. Their answers go to `learn`.
+Run the last verify with `--deliver` and give the person the `ready/<brand>-<slug>/` folder it printed (the video and its share copy, one folder down from the studio root). Show them the video, one line per measurement layer, the `MOMENTS` from verify (where to watch and listen), what the critics found and what you changed, and ask: would you post it as it is; if not, the one thing to change; what did you like. Their answers go to `learn`.
 
 You cannot judge taste the way they can; never claim it "looks great".

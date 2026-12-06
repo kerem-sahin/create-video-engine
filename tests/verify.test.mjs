@@ -299,3 +299,40 @@ test('layer 1: text in the 9:16 bands is reported as safeZone without failing th
   assert.equal(report.layers.hfCheck.safeZone.length, 1);
   assert.match(report.layers.hfCheck.safeZone[0].message, /bottom band by 60 px/);
 });
+
+test('--deliver copies a passing video and its share copy to <studio>/ready/<brand>-<slug>/', opts, async () => {
+  const studio = join(root, `studio${n++}`);
+  mkdirSync(studio, { recursive: true });
+  writeFileSync(join(studio, 'studio.json'), '{}');
+  const p = join(studio, 'brands', 'acme', 'videos', 'launch');
+  makeProject(p);
+  writeFileSync(join(p, 'share-copy.txt'), 'try it');
+  mkdirSync(join(p, 'renders'), { recursive: true });
+  const mp4 = join(p, 'renders', 'launch.mp4');
+  makeClip(mp4);
+  writeFileSync(join(p, 'renders', 'launch.srt'), '1');
+  writeFileSync(join(p, 'renders', 'draft.mp4'), '');
+  const { code, report } = await verifyJson(runVerify, p, ['--mp4', mp4, '--no-hf-check', '--deliver']);
+  assert.equal(code, 0);
+  const ready = join(studio, 'ready', 'acme-launch');
+  assert.equal(report.delivery.status, 'done');
+  assert.equal(report.delivery.dir, ready);
+  for (const f of ['launch.mp4', 'share-copy.txt', 'launch.srt']) assert.ok(existsSync(join(ready, f)), f);
+  assert.ok(!existsSync(join(ready, 'draft.mp4')));
+});
+
+test('--deliver copies nothing when verify fails or the project is outside a studio', opts, async () => {
+  const studio = join(root, `studio${n++}`);
+  mkdirSync(studio, { recursive: true });
+  writeFileSync(join(studio, 'studio.json'), '{}');
+  const p = join(studio, 'brands', 'acme', 'videos', 'bad');
+  makeProject(p);
+  const bad = await verifyJson(runVerify, p, ['--mp4', clip({ vf: 'drawbox=c=black:t=fill:enable=lt(t\\,0.5)' }), '--no-hf-check', '--deliver']);
+  assert.equal(bad.code, 1);
+  assert.equal(bad.report.delivery.status, 'skipped');
+  assert.ok(!existsSync(join(studio, 'ready')));
+  const loose = proj();
+  const out = await verifyJson(runVerify, loose, ['--mp4', clip(), '--no-hf-check', '--deliver']);
+  assert.equal(out.code, 0);
+  assert.equal(out.report.delivery.status, 'skipped');
+});

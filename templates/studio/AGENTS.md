@@ -10,7 +10,10 @@ One person, many brands; each brand has its own taste. You are the agent that se
 - `NOTICE.md`: one attribution line for every installed part copied from another project (own parts need none; the file appears with the first such part).
 - `skills/` and `.claude/skills/`: skills (same copies). Ours: `setup`, `make`, `verify`, `learn`. HyperFrames': `hyperframes`, `hyperframes-cli`, `media-use`.
 - `skills/make/lanes/<lane>.md`: the recipe for each lane the studio makes (the lane-specific part of `make`).
+- `ready/<brand>-<slug>/`: every finished video, one folder down from the studio root: the MP4 that passed verify and what goes with it (share copy, credits, subtitles, chapters). Written by `verify --deliver`; the person looks here, not in the video project.
 - `brands/<brand>/brand.json`: name, slug, sources.
+- `brands/<brand>/WORK.md`: what the person or brand makes: each product or project with its platform, status, the link where it can be tried now, and their own words about it. Share copy and any on-screen fact about a product come from here; it is updated when a status changes.
+- `brands/<brand>/fonts/`: the brand's font files (`.woff2`) and one `fonts.css` with their `@font-face` rules (`url(fonts/<file>)`). Downloaded once in setup; each video copies them.
 - `brands/<brand>/capture/`: `hyperframes capture` output.
 - `brands/<brand>/references/<ref>/`: analysed reference videos (grammar only, never copied content).
 - `brands/<brand>/taste/STYLE.md`: the brand's facts (colours, fonts, voice, format). It is a HyperFrames `frame.md`.
@@ -54,7 +57,7 @@ The person may not be technical. They judge the video, not the machinery.
 ## Commands
 
 - `npx create-video-engine doctor`: check the environment.
-- `npx create-video-engine verify <project> --mp4 <file>`: verify a render.
+- `npx create-video-engine verify <project> --mp4 <file>`: verify a render. Add `--deliver` for the final: a passing video and its share copy are copied to `ready/<brand>-<slug>/`.
 - `npx create-video-engine refs <video> --out <dir>`: analyse a reference video.
 - `npx create-video-engine crop <image> --auto --out <file>`: cut a store screenshot down to the real app screen.
 - `npx create-video-engine add <part-id>|lane:<id>`: install a part or a whole lane (recipe included); `remove` undoes it; `catalog list [--lane <id>] [--json]`: what can be added.

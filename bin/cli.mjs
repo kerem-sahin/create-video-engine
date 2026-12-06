@@ -10,8 +10,9 @@ Usage: create-video-engine <command> [options]
 Commands:
   doctor [--json]                                   check the environment
   init <dir> [--no-install] [--json]                create a studio
-  verify <project> [--mp4 <file>] [--json] [--no-hf-check]
-                                                    verify a video before delivery
+  verify <project> [--mp4 <file>] [--deliver] [--json] [--no-hf-check]
+                                                    verify a video before delivery; --deliver copies a
+                                                    passing video and its share copy to <studio>/ready/
   refs <video-file> --out <dir> [--json]            analyse a reference video
   crop <image> --out <file.png> [--auto] [--rect x,y,w,h] [--status-bar] [--json]
                                                     crop a store screenshot to the real app screen
