@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>create-video-engine</title>
+<meta name="description" content="A video studio your coding agent sets up for you. It keeps a notebook of everything you tell it, so the next video needs fewer notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ground: #f6f4fb;
+  --panel: #ffffff;
+  --line: #e2deed;
+  --ink: #17131f;
+  --soft: #4a4557;
+  --muted: #7a7489;
+  --add: #6a3df0;
+  --add-bg: rgba(106, 61, 240, .09);
+  --text2: #2e2a38;
+  --never: #c8402c;
+  --quote: #9a4f00;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--ground); color: var(--ink); font-family: var(--display); font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+nav b { color: var(--ink); font-weight: 600; }
+nav .links { display: flex; gap: 24px; }
+nav a { text-decoration: none; }
+nav a:hover { color: var(--ink); }
+
+.hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+.hero h1 { font-size: clamp(44px, 6.4vw, 92px); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+.hero h1 em { font-style: normal; color: var(--add); }
+.hero p { margin-top: 28px; font-size: 21px; color: var(--soft); max-width: 560px; }
+.install { margin-top: 32px; display: inline-flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 18px; font-family: var(--mono); font-size: 15px; max-width: 100%; }
+.install code { overflow-wrap: anywhere; }
+.install span { color: var(--muted); }
+.install button { font: inherit; font-size: 12px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; flex: none; }
+.install button:hover { border-color: var(--muted); }
+.then { margin-top: 12px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.then b { color: var(--ink); font-weight: 600; }
+.herovid { justify-self: end; width: 100%; max-width: 340px; }
+.herovid video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 22px; border: 1px solid var(--line); background: #000; object-fit: cover; }
+.herovid figcaption { margin-top: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); }
+.bar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-family: var(--mono); }
+.scrollhint { padding: 8px 0 56px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+.story { display: grid; grid-template-columns: 430px 1fr; gap: 64px; border-top: 1px solid var(--line); padding-top: 64px; }
+.nb { position: sticky; top: 24px; align-self: start; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font-family: var(--mono); font-size: 13px; max-height: calc(100vh - 48px); overflow: hidden; display: flex; flex-direction: column; }
+.nb .bar b { color: var(--ink); font-weight: 600; }
+.nb .body { padding: 14px 16px 18px; overflow-y: auto; scrollbar-width: none; }
+.nb .body::-webkit-scrollbar { display: none; }
+.nb h4 { font-weight: 600; color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+.nb h4:first-child { margin-top: 0; }
+.nb .l { display: none; padding: 5px 8px; margin: 0 -8px 2px; border-radius: 6px; line-height: 1.5; color: var(--text2); }
+.nb .l.on { display: block; }
+.nb .l.new { animation: settle 2.4s ease-out forwards; }
+.nb .l.new::before { content: "+ "; color: var(--add); }
+@keyframes settle { 0% { background: rgba(106, 61, 240, .16); } 100% { background: transparent; } }
+.nb q, .card q { quotes: none; color: var(--quote); }
+.nb .nv { color: var(--never); }
+.nb .count { color: var(--add); }
+
+.steps { display: flex; flex-direction: column; gap: 22vh; padding-bottom: 18vh; }
+.step { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+.step .phone { width: 220px; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.step video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.step .no-video { display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 1.8; background: var(--panel); }
+.kicker { font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+.step h3 { margin-top: 10px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.step p { margin-top: 14px; color: var(--soft); }
+.said { margin-top: 20px; border-left: 2px solid var(--quote); padding: 4px 0 4px 16px; }
+.said + .said { margin-top: 12px; }
+.said .tr { font-size: 22px; font-weight: 600; color: var(--quote); line-height: 1.25; }
+.said .en { margin-top: 4px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.score { margin-top: 22px; display: flex; gap: 28px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.score b { display: block; font-family: var(--display); font-size: 40px; font-weight: 800; color: var(--add); letter-spacing: -.03em; line-height: 1; margin-bottom: 4px; }
+.inline-diff { display: none; }
+
+section { border-top: 1px solid var(--line); padding: 72px 0; }
+section.more { margin-top: 40px; }
+section h2 { font-size: clamp(34px, 4.4vw, 58px); font-weight: 800; letter-spacing: -.04em; line-height: 1; max-width: 860px; }
+section .lead { margin-top: 18px; color: var(--soft); max-width: 640px; }
+.grid4 { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.card .phone { aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card h4 { margin-top: 14px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.card .what { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.card .line { margin-top: 10px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--text2); border-left: 2px solid var(--add); padding-left: 10px; }
+.cols { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.cols h4 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.cols p { margin-top: 8px; color: var(--soft); font-size: 16px; }
+.cols .n { font-family: var(--mono); font-size: 13px; color: var(--add); margin-bottom: 10px; }
+.notyet .cols .n { color: var(--never); }
+
+footer { border-top: 1px solid var(--line); padding: 64px 0 80px; }
+footer h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+footer .small { margin-top: 36px; font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; }
+  .herovid { justify-self: start; max-width: 300px; }
+  .story { grid-template-columns: 1fr; gap: 0; }
+  .nb { display: none; }
+  .steps { gap: 72px; padding-bottom: 32px; }
+  .inline-diff { display: block; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--text2); }
+  .inline-diff div::before { content: "+ "; color: var(--add); }
+  .inline-diff .file { color: var(--muted); margin-bottom: 6px; }
+  .inline-diff .file::before { content: ""; }
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  nav .links a:not(:last-child) { display: none; }
+  .hero { padding-top: 40px; }
+  .hero p { font-size: 18px; }
+  .install { font-size: 12px; gap: 10px; }
+  .step { grid-template-columns: 1fr; gap: 20px; }
+  .step .phone { width: 100%; max-width: 300px; }
+  .step h3 { font-size: 28px; }
+  .grid4 { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nb .l.new { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><b>create-video-engine</b><div class="links"><a href="#story">the notebook</a><a href="#checks">checks</a><a href="https://github.com/kerem-sahin/create-video-engine/blob/main/docs/BASLANGIC.md">türkçe</a><a href="https://github.com/kerem-sahin/create-video-engine">github</a></div></nav>
+
+  <header class="hero">
+    <div>
+      <h1>Your video studio keeps a <em>notebook.</em></h1>
+      <p>Your coding agent sets up a video studio for your brand. Every note you give it is written down in your own words, so the next video already knows.</p>
+      <div class="install"><span>$</span><code id="cmd">npx create-video-engine init my-studio</code><button type="button" id="copy">copy</button></div>
+      <div class="then">then open the folder in Claude Code and say <b>"set up my studio"</b></div>
+    </div>
+    <figure class="herovid">
+      <video src="assets/hero.mp4" poster="assets/hero.jpg" autoplay muted loop playsinline preload="metadata" aria-label="The launch video, made by create-video-engine about itself"></video>
+      <figcaption>This video was made by create-video-engine, in its own studio, about itself.</figcaption>
+    </figure>
+  </header>
+  <div class="scrollhint">↓ The same story, slowly. Scroll and watch the notebook fill.</div>
+
+  <main class="story" id="story">
+    <aside class="nb" aria-label="NOTEBOOK.md as it grows">
+      <div class="bar"><b>NOTEBOOK.md</b><span><span class="count" id="count">0</span> lines</span></div>
+      <div class="body" id="nb">
+        <h4>## Liked</h4>
+        <div class="l" data-at="1">setup · design direction from the app's own screenshots · <q>"uygulamanın ekran resimlerinden…"</q></div>
+        <div class="l" data-at="2">draft 1 · the end card: cream paper, the icon large · <q>"videonun son karesi çok güzel"</q></div>
+        <div class="l" data-at="3">draft 2 · the whole video on cream paper; only the part of the screen the line is about, large · <q>"ooo evet bak bu hali başarı olmuş"</q></div>
+        <div class="l" data-at="4">sakli-spotlar · approved without a correction · <q>"Evet, paylaşırım"</q></div>
+        <h4>## Never</h4>
+        <div class="l" data-at="1"><span class="nv">never</span> neon: no glow on text, lines or the pin · <q>"neon hiçbir şey olmasın"</q></div>
+        <div class="l" data-at="1"><span class="nv">never</span> a shouting ad: no hype words, no fast punchy cuts</div>
+        <div class="l" data-at="2"><span class="nv">never</span> whole screenshots in a half-frame cut by the bottom edge · <q>"telefon ekranları güzel gözükmüyor"</q></div>
+        <h4>## Lessons</h4>
+        <div class="l" data-at="3">ground: espresso → cream paper, espresso only for the app's own cards</div>
+        <div class="l" data-at="3">screens: whole screenshot → crop of only the relevant part</div>
+        <h4>## Scenes worth reusing</h4>
+        <div class="l" data-at="4">"Burası neresi?" puzzle → reveal: clues from the spot's own story, the photo pulls back into the ticket</div>
+      </div>
+    </aside>
+
+    <div class="steps">
+      <article class="step" data-step="1">
+        <div class="phone no-video">no video yet.<br>the studio reads the app,<br>asks six questions,<br>shows one style frame.</div>
+        <div>
+          <div class="kicker">01 · setup</div>
+          <h3>It reads your product before it asks you anything.</h3>
+          <p>For SweetSpot, an iOS app of quiet places, it went through the app's own code, colours, sounds and store texts, then asked six questions with its guesses already filled in. The answers became the first lines.</p>
+          <div class="inline-diff"><div class="file">NOTEBOOK.md</div><div>design direction from the app's own screenshots</div><div>never neon</div><div>never a shouting ad</div></div>
+        </div>
+      </article>
+
+      <article class="step" data-step="2">
+        <div class="phone"><video src="assets/nb-draft1.mp4" poster="assets/nb-draft1.jpg" muted loop playsinline preload="none"></video></div>
+        <div>
+          <div class="kicker">02 · first draft</div>
+          <h3>The first draft missed.</h3>
+          <p>Dark ground, whole phone screenshots running off the bottom edge. The owner liked one thing: the last frame.</p>
+          <div class="said"><div class="tr">"telefon ekranları güzel gözükmüyor"</div><div class="en">"the phone screens don't look good"</div></div>
+          <div class="said"><div class="tr">"videonun son karesi çok güzel"</div><div class="en">"the last frame is really nice"</div></div>
+          <div class="inline-diff"><div class="file">NOTEBOOK.md</div><div>never: whole screenshots cut by the bottom edge</div><div>liked: the end card on cream paper</div></div>
+        </div>
+      </article>
+
+      <article class="step" data-step="3">
+        <div class="phone"><video src="assets/nb-draft2.mp4" poster="assets/nb-draft2.jpg" muted loop playsinline preload="none"></video></div>
+        <div>
+          <div class="kicker">03 · second draft</div>
+          <h3>Both notes became rules.</h3>
+          <p>The liked end card became the whole video's paper. The disliked screenshots became crops of only the part of the screen the line is about.</p>
+          <div class="said"><div class="tr">"ooo evet bak bu hali başarı olmuş"</div><div class="en">"oh yes, look, this one works"</div></div>
+          <div class="inline-diff"><div class="file">NOTEBOOK.md</div><div>ground: espresso → cream paper</div><div>screens: crop of only the relevant part</div></div>
+        </div>
+      </article>
+
+      <article class="step" data-step="4">
+        <div class="phone"><video src="assets/nb-second.mp4" poster="assets/nb-second.jpg" muted loop playsinline preload="none"></video></div>
+        <div>
+          <div class="kicker">04 · the next video, a day later</div>
+          <h3>It started where the notebook ended.</h3>
+          <p>A new idea, three hidden places as a puzzle. Cream paper and cropped screens from the first frame, without being asked. Nothing to correct.</p>
+          <div class="said"><div class="tr">"Evet, paylaşırım."</div><div class="en">"Yes, I'd post it."</div></div>
+          <div class="score"><div><b>2 → 0</b>corrections</div><div><b>70 → 26</b>minutes</div></div>
+          <div class="inline-diff"><div class="file">NOTEBOOK.md</div><div>scene worth reusing: "Burası neresi?" puzzle → reveal</div></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<section class="more">
+  <div class="wrap">
+    <h2>Same engine. Different notebooks.</h2>
+    <p class="lead">Each studio below was set up from scratch for its own brand. Nothing is shared but the engine, so nothing looks alike.</p>
+    <div class="grid4">
+      <div class="card"><div class="phone"><video src="assets/subitz.mp4" poster="assets/subitz.jpg" muted loop playsinline preload="none"></video></div><h4>subitz</h4><div class="what">streetwear · first collection</div><div class="line">never anything "cafcaflı": no gold, marble, gloss or luxury caps</div></div>
+      <div class="card"><div class="phone"><video src="assets/fiziyoo.mp4" poster="assets/fiziyoo.jpg" muted loop playsinline preload="none"></video></div><h4>Fiziyoo</h4><div class="what">clinic web app · sample data</div><div class="line">calm but assertive, built on what the app really does</div></div>
+      <div class="card"><div class="phone"><video src="assets/yt-git.mp4" poster="assets/yt-git.jpg" muted loop playsinline preload="none"></video></div><h4>Git kısaca</h4><div class="what">YouTube lessons · Turkish</div><div class="line">colour only when it means something; never an invented terminal output</div></div>
+      <div class="card"><div class="phone"><video src="assets/yt-swift.mp4" poster="assets/yt-swift.jpg" muted loop playsinline preload="none"></video></div><h4>Swift kısaca</h4><div class="what">YouTube lessons · real app code</div><div class="line">sound only where something visibly happens · <q>"ses olayı da güzel olmuş"</q></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="checks" id="checks">
+  <div class="wrap">
+    <h2>It checks every video before you see it.</h2>
+    <div class="cols">
+      <div><div class="n">measured</div><h4>Broken frames</h4><p>Blank or frozen stretches, an empty first frame, text under the platform's buttons, numbers you never gave it, loudness.</p></div>
+      <div><div class="n">looked at</div><h4>A fresh critic</h4><p>A second agent that never saw the code looks at the frames as a stranger would, with your notebook's dislikes in hand.</p></div>
+      <div><div class="n">read</div><h4>A facts critic</h4><p>For lessons, another agent checks every sentence on screen against the real code and recorded output, and asks if a step is missing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="notyet">
+  <div class="wrap">
+    <h2>What it does not do yet.</h2>
+    <div class="cols">
+      <div><div class="n">no music</div><h4>You add the sound.</h4><p>The agent can't hear, and found or generated tracks were the weakest part of every test. Videos are cut to a steady beat; add a sound when you post.</p></div>
+      <div><div class="n">one setup</div><h4>macOS and Claude Code.</h4><p>That is where it has been tested. The studio has an AGENTS.md for other agents, but that is unverified. Needs Node 22+ and ffmpeg.</p></div>
+      <div><div class="n">small numbers</div><h4>One person so far.</h4><p>Every notebook on this page belongs to the author's own brands. An outside-user test is next.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>Start a notebook.</h2>
+    <div class="install"><span>$</span><code>npx create-video-engine init my-studio</code></div>
+    <div class="small">Open source, MIT. Built on <a href="https://github.com/heygen-com/hyperframes">HyperFrames</a>.<br>Every quote on this page is the brand owner's own words, copied from the studio's notebook.</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); copy.textContent = 'copied'; }
+    catch { copy.textContent = 'select it'; }
+    setTimeout(() => { copy.textContent = 'copy'; }, 1600);
+  });
+
+  const lines = [...document.querySelectorAll('#nb .l')];
+  const count = document.getElementById('count');
+  const body = document.getElementById('nb');
+  let shown = 0;
+  const showUpTo = (n) => {
+    if (n === shown) return;
+    lines.forEach((l) => {
+      const at = Number(l.dataset.at);
+      const on = at <= n;
+      l.classList.toggle('on', on);
+      l.classList.remove('new');
+      if (on && at > shown) { void l.offsetWidth; l.classList.add('new'); }
+    });
+    count.textContent = lines.filter((l) => l.classList.contains('on')).length;
+    const latest = lines.filter((l) => Number(l.dataset.at) === n).pop();
+    if (n > shown && latest) body.scrollTo({ top: latest.offsetTop - body.clientHeight / 2, behavior: 'smooth' });
+    shown = n;
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const v = e.target.querySelector('video');
+      if (e.isIntersecting) {
+        showUpTo(Number(e.target.dataset.step));
+        if (v) { v.preload = 'auto'; v.play().catch(() => {}); }
+      } else if (v) v.pause();
+    });
+  }, { rootMargin: '-40% 0px -40% 0px' });
+  document.querySelectorAll('.step').forEach((s) => io.observe(s));
+
+  const vio = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.preload = 'auto'; e.target.play().catch(() => {}); } else e.target.pause(); });
+  }, { threshold: .25 });
+  document.querySelectorAll('.card video').forEach((v) => vio.observe(v));
+})();
+</script>
+</body>
+</html>
