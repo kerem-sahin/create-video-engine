@@ -1,16 +1,41 @@
+<p align="center">
+  <a href="https://kerem-sahin.github.io/create-video-engine/"><img src="media/readme-hero.png" width="880" alt="Your video studio keeps a notebook. A real NOTEBOOK.md next to a first draft and the video made a day later."></a>
+</p>
+
+<p align="center">
+  <a href="https://kerem-sahin.github.io/create-video-engine/"><b>One-page tour</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#known-limits">Known limits</a> ·
+  <a href="docs/BASLANGIC.md">Türkçe</a>
+  <br><br>
+  <a href="https://www.npmjs.com/package/create-video-engine"><img src="https://img.shields.io/npm/v/create-video-engine?color=6a3df0&label=npm" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/license-MIT-6a3df0" alt="MIT licence">
+  <img src="https://img.shields.io/badge/tested%20with-Claude%20Code%20on%20macOS-17131f" alt="Tested with Claude Code on macOS">
+</p>
+
 # create-video-engine
 
-**Your own video studio, set up by your coding agent.** It learns your brand, installs only the tools for the videos *you* make, checks every render before you see it, and turns your feedback into rules so the next video starts closer to what you want.
+**Your own video studio, set up by your coding agent.** It learns your brand, installs only the tools for the videos *you* make, checks every render before you see it, and writes every note you give it into a notebook, so the next video starts closer to what you want.
 
-**[The one-page tour →](https://kerem-sahin.github.io/create-video-engine/)**
+```bash
+npx create-video-engine init my-studio
+```
 
-Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4). Türkçe açıklama aşağıda.
+Then open the folder in Claude Code and say *"set up my studio"*. Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4).
+
+> **Status: 0.3, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
+
+## The notebook
+
+<p align="center"><img src="media/readme-story.png" width="880" alt="First draft, the owner's note, the rule written into the notebook, the second draft, and the next video a day later."></p>
+
+A real studio, one brand. The first draft missed; the owner said why in one sentence. The studio wrote it into `NOTEBOOK.md` in his own words, the second draft followed it, and the next video, a day later, started from the notebook on its own: **2 → 0 corrections, about 70 → 26 minutes.**
+
+## Same engine, different notebooks
 
 ![Three brands, three studios](https://raw.githubusercontent.com/kerem-sahin/create-video-engine/main/media/demo.gif)
 
-*Three brands, three studios, nothing in common. Each video was made in its own studio from the brand's own material: hidden places from an app's own stories ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a first T-shirt collection from the maker's own prints ([subitz](https://github.com/kerem-sahin/create-video-engine/blob/main/media/subitz.mp4)) and a physio clinic app shown with sample data ([Fiziyoo](https://github.com/kerem-sahin/create-video-engine/blob/main/media/fiziyoo.mp4)). Shown here at double speed; click a name for the full video. Videos come without music: you add a sound when you post.*
-
-> **Status: 0.3, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
+*Each video was made in its own studio from the brand's own material: hidden places from an app's own stories ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a first T-shirt collection from the maker's own prints ([subitz](https://github.com/kerem-sahin/create-video-engine/blob/main/media/subitz.mp4)) and a physio clinic app shown with sample data ([Fiziyoo](https://github.com/kerem-sahin/create-video-engine/blob/main/media/fiziyoo.mp4)). Shown here at double speed; click a name for the full video. Videos come without music: you add a sound when you post.*
 
 ## Why another video repo
 
@@ -20,7 +45,7 @@ There are dozens of "make a video with AI" repos. Most give everyone the same te
 2. **It knows what you make.** It asks what kind of videos you make and installs only those parts from a vetted catalog, with their source and licence recorded. Add more later with `add`.
 3. **It grows with you.** After each video you say what you think in plain words ("too fast", "this sound doesn't fit"); it proposes concrete rule changes, applies only what you approve, and logs why.
 
-And it never hands you a video it hasn't measured: blank or frozen stretches, empty first frames, still shots, empty areas, cuts off the beat, numbers on screen that you never gave it, loudness. A fresh-eyes reviewer sub-agent grades the frames without seeing the code.
+And it never hands you a video it hasn't measured: blank or frozen stretches, empty first frames, still shots, empty areas, cuts off the beat, numbers on screen that you never gave it, loudness. A fresh-eyes reviewer sub-agent grades the frames without seeing the code, and for lessons a facts critic checks every sentence on screen against the real code and output.
 
 ## What a check looks like
 
