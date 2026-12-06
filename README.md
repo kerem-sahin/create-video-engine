@@ -2,13 +2,15 @@
 
 **Your own video studio, set up by your coding agent.** It learns your brand, installs only the tools for the videos *you* make, checks every render before you see it, and turns your feedback into rules so the next video starts closer to what you want.
 
+**[The one-page tour →](https://kerem-sahin.github.io/create-video-engine/)**
+
 Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4). Türkçe açıklama aşağıda.
 
 ![Three brands, three studios](https://raw.githubusercontent.com/kerem-sahin/create-video-engine/main/media/demo.gif)
 
 *Three brands, three studios, nothing in common. Each video was made in its own studio from the brand's own material: hidden places from an app's own stories ([SweetSpot](https://github.com/kerem-sahin/create-video-engine/blob/main/media/sweetspot.mp4)), a first T-shirt collection from the maker's own prints ([subitz](https://github.com/kerem-sahin/create-video-engine/blob/main/media/subitz.mp4)) and a physio clinic app shown with sample data ([Fiziyoo](https://github.com/kerem-sahin/create-video-engine/blob/main/media/fiziyoo.mp4)). Shown here at double speed; click a name for the full video. Videos come without music: you add a sound when you post.*
 
-> **Status: 0.2, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
+> **Status: 0.3, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
 
 ## Why another video repo
 
