@@ -22,7 +22,7 @@ The three stories differ in how they teach: a question answered, a mistake follo
 ## True on screen
 
 - Code and output go on screen only through `real-source`: code read from the file, output from a recorded run. Never typed by hand, never "roughly what it prints". Work on a copy; their project stays untouched. Say on screen when a shown run is an experiment.
-- Every sentence is checked against the source or by running it, also the small ones ("always", "only", "must"). A simplification may leave things out; it may not be false.
+- Every sentence is checked against the source or by running it, also the small ones ("always", "only", "must"). A simplification may leave things out; it may not be false. The `verify` skill's facts critic checks this again from `.cve/claims.md` before anyone sees the video.
 - Numbers and results drawn as a picture come from the same recording.
 - Something you drew to explain (boxes, an input field) must not look like the product's real screen. Tell the person which parts are drawn.
 

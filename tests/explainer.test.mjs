@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { tmp } from './helpers.mjs';
 import { checkEmptyArea, checkIds, checkNumbers, checkSubjectScale } from '../src/verify/extra.mjs';
+import { timedText, writeClaims } from '../src/verify/claims.mjs';
 import { sources } from '../catalog/scene/real-source/files/source-scenes.mjs';
 
 const record = new URL('../catalog/scene/real-source/files/record.mjs', import.meta.url).pathname;
@@ -92,4 +93,23 @@ test('text-led videos: subject scale is skipped, empty bands are named as part o
   const band = { rows: { share: 0.5, at: 'end' }, cols: { share: 0, at: 'middle' } };
   const cover = { ok: true, coverage: Array(100).fill(0.1), bands: Array(100).fill(band) };
   assert.match(checkEmptyArea({ cover, duration: 10, safeRows: true }).message, /50% of the safe area/);
+});
+
+test('claims: each timed element gets its own text, nested captions apart, scripts and doctype ignored', () => {
+  const html = `<!doctype html><html><head><title>x</title></head><body>
+<div id="root" data-start="0" data-duration="10"><div id="h" class="clip" data-start="0" data-duration="10"><b>Git</b> kısaca</div>
+<div id="s1" class="clip" data-start="1" data-duration="3"><div>git stash</div><div>Raf &amp; klasör</div><img src="a.png">
+<div id="c1" class="clip cap" data-start="1.2" data-duration="2"><span>Raf<br>dolu: <code>a</code> <code>b</code></span></div></div>
+<script>el.textContent = "gizli";</script></div></body></html>`;
+  const rows = timedText(html);
+  assert.deepEqual(rows.map((r) => [r.start, r.end, r.text]), [[0, 10, 'Git kısaca'], [1, 4, 'git stash | Raf & klasör'], [1.2, 3.2, 'Raf dolu: a b']]);
+  const d = tmp();
+  writeFileSync(join(d, 'index.html'), html);
+  writeFileSync(join(d, 'sources.json'), JSON.stringify({ shown: [{ from: 'r.json', text: 'git stash\nSaved' }] }));
+  const w = writeClaims({ project: d });
+  assert.ok(w.ok && w.lines === 3 && w.sources === 1);
+  const md = readFileSync(w.file, 'utf8');
+  assert.match(md, /- 1\.2s–3\.2s: Raf dolu: a b/);
+  assert.match(md, /## r\.json\n\n```\ngit stash\nSaved/);
+  assert.ok(!md.includes('gizli') && !md.includes('doctype'));
 });

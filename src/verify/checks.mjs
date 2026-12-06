@@ -5,6 +5,7 @@ import {
   checkEmptyArea, checkIds, checkNumbers, checkOnBeat, checkPoster, checkStillness, checkStaticShots, checkSubjectScale, checkVariety, readShotBoundaries, shotBoundaryChange, motionBins, pickMoments, readMusicPlan, writeCriticFrames,
 } from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
+import { writeClaims } from './claims.mjs';
 
 const REQUIRED = new Set(['probe', 'duration', 'first-frame', 'blank-stretch', 'frozen-stretch', 'audio-present', 'contact-sheet']);
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -383,6 +384,11 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
     frames = fr.files;
     add('critic-frames', 'error', `wrote ${fr.files.length} of ${fr.wanted} critic frame(s)`);
   }
+
+  // what the viewer reads, for the facts critic
+  const cl = writeClaims({ project });
+  if (cl.ok) add('claims', 'pass', `wrote ${cl.lines} timed text line(s) and ${cl.sources} real source(s) to .cve/claims.md for the facts critic`);
+  else add('claims', 'skipped', cl.error);
 
   // human moments
   const holdIv = freeze.ok ? freeze.intervals.find((s) => dur - s.end <= T.FREEZE_END_TOLERANCE_SECONDS) : null;

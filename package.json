@@ -16,7 +16,7 @@
     "THIRD_PARTY_NOTICES.md",
     "bin",
     "catalog",
-    "docs",
+    "docs/*.md",
     "skills",
     "src",
     "templates"
