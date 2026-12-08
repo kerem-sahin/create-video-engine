@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kerem-sahin.github.io/create-video-engine/"><img src="media/readme-hero.png" width="880" alt="Your video studio keeps a notebook. A real NOTEBOOK.md next to a first draft and the video made a day later."></a>
+  <a href="https://kerem-sahin.github.io/create-video-engine/"><img src="media/readme-hero.png" width="880" alt="A page of NOTEBOOK.md: four lines written in the brand owner's own words, a first draft and the video made a day later taped to the margin."></a>
 </p>
 
 <p align="center">
