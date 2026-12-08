@@ -38,6 +38,14 @@ never:
   - "centered white headline on a dark gradient"
   - "purple-blue gradients, glassmorphism cards, sparkle motifs"
 
+# This brand's own compositions: where the subject and the words sit. make picks one per shot, never
+# the same twice in a row; verify measures it from the pixels. 3-5 entries, each from the brand's world.
+layouts:
+  - name: "<short name, e.g. ticket>"
+    from: "<where in the brand's world it comes from: the app's spot card, the shop window, the label>"   # source:
+    frame: "<where things sit: e.g. the photo card fills the width edge to edge, the title inside the card at its foot, nothing above it>"
+  # - name: … (at least one without a headline, one where the words or a number carry the frame alone, one close detail)
+
 signature: "<the one recurring element, from the brand's own world — ideally something the product itself does>"
 
 sound:

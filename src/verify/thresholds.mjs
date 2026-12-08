@@ -67,6 +67,25 @@ export const ON_BEAT_LIST_MAX = 5;      // worst offenders named in the message
 // variety (warn only)
 export const VARIETY_MAX_REPEAT = 3;    // the same transition this many times in a row is a tic
 
+// layout (warn only). One settled frame per shot, gray, cut into roughly square cells (9x16 at 9:16);
+// a cell is on when more than LAYOUT_CELL_ON of it differs from the frame's background by more than
+// NEAR_EMPTY_LUMA_DELTA. Calibrated on the README videos (8 Dec 2026): within the SweetSpot and
+// Fiziyoo videos, where every shot is headline-above-card, neighbours scored 0.7-1.0; the Git
+// lesson, whose shots really change, scored mostly 0.1-0.6; Fiziyoo against SweetSpot matched 82%
+// of shots, the lessons against either 0%.
+export const LAYOUT_GRID_SHORT = 9;
+export const LAYOUT_GRID_LONG = 16;
+export const LAYOUT_GRID_SQUARE = 12;
+export const LAYOUT_CELL_PX = 10;
+export const LAYOUT_CELL_ON = 0.25;
+export const LAYOUT_SAME = 0.7;              // share of filled cells two shots have in common
+export const LAYOUT_MIN_SHOTS = 4;           // from this many shots (end card excluded) ...
+export const LAYOUT_MIN_DISTINCT = 3;        // ... at least this many different layouts
+export const LAYOUT_OTHER_BRAND_SHARE = 0.6; // this share of shots matching another brand's latest video
+export const LAYOUT_SETTLED_AT = 0.7;        // the frame judged: this far into the shot ...
+export const LAYOUT_CLEAR_OF_CUT_SECONDS = 0.15; // ... and at least this far before its end
+export const LAYOUT_LIST_MAX = 4;
+
 
 // stillness (warn only). Measured on 128 px wide gray samples at SAMPLE_FPS, 16 px cells, mean
 // absolute luma difference between consecutive samples (0-255 scale). Measured on a real map

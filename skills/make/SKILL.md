@@ -11,7 +11,7 @@ The `hyperframes` skill (`skills/hyperframes/`) is the authority on **how** a co
 
 ## 0. Know the person first
 
-Read `brands/<brand>/WORK.md` (what the brand makes, each work's status and the link where it can be tried now), `brands/<brand>/taste/STYLE.md` (brand facts: colours, fonts, voice, format), `taste/NOTEBOOK.md` (what this person liked, disliked and banned, with frames, and what you took from their reference videos), and the last three entries of `taste/ledger.json`. Look at the frames in `taste/examples/`. That is their taste so far; never re-ask it, and never repeat what they rejected. No `STYLE.md`: run `setup` first. No `NOTEBOOK.md` (an older studio): create it from `skills/setup/assets/NOTEBOOK.template.md`.
+Read `brands/<brand>/WORK.md` (what the brand makes, each work's status and the link where it can be tried now), `brands/<brand>/taste/STYLE.md` (brand facts: colours, fonts, voice, format), `taste/NOTEBOOK.md` (what this person liked, disliked and banned, with frames, and what you took from their reference videos), and the last three entries of `taste/ledger.json`. Look at the frames in `taste/examples/`. That is their taste so far; never re-ask it, and never repeat what they rejected. No `STYLE.md`: run `setup` first. No `NOTEBOOK.md` (an older studio): create it from `skills/setup/assets/NOTEBOOK.template.md`. No `layouts` in `STYLE.md` (a brand set up before layouts existed): write three to five as `setup` step 5 describes, from the brand's material and its earlier videos, put them in the brief as one line each, and add them to `STYLE.md` only after the person's yes (AGENTS rule 9 when nobody can be asked).
 
 Pick the lane from `studio.json` `lanes` and read its recipe (`skills/make/lanes/<lane>.md`): it says what the material is and what is specific to that kind of video. A kind of video the studio was not set up for: say so and offer `npx create-video-engine add lane:<id>`.
 
@@ -31,6 +31,8 @@ Then write **three** storylines, three to five lines each, in the brand's voice,
 npx hyperframes init <dir> --example blank --resolution <landscape|portrait|square> --skip-skills --non-interactive
 cp brands/<brand>/taste/STYLE.md <dir>/frame.md
 ```
+
+**Plan the layouts before the code.** For each shot pick one entry of `STYLE.md` → `layouts` and write it as `"layout"` in `shots.json`. Never the same layout in two shots in a row; a video of four or more shots (end card not counted) uses at least three. A carried element may hold its place across a cut while the layout around it changes. The last video's layouts are in the ledger: do not open with the same one. A headline sitting above the subject is one layout, not the frame every shot starts from.
 
 Copy only the assets you use into `<dir>/assets/`. Fonts: `cp -R brands/<brand>/fonts <dir>/assets/fonts && cp brands/<brand>/fonts/fonts.css <dir>/assets/fonts.css`, then `<link rel="stylesheet" href="assets/fonts.css">`; a font the brand folder lacks is added there first (setup step 5), not only to this video. Check the on-screen language's letters (ı, ş, ğ…) render.
 
@@ -62,7 +64,7 @@ A sub-composition (`data-composition-src`) ends each of its `.clip` elements its
 ### Defaults to avoid
 
 These are what a model makes when nobody is looking. Use one only if this brand really does it:
-a small centred item in a dark void; a centred white headline on a gradient; glow, glass cards, sparkles; three feature cards in a row; the logo parked in a corner; everything entering on the same frame; a slow fade between two busy layouts (double exposure); a frame that empties before the next scene arrives. Add the person's own bans from `NOTEBOOK.md` → `Never`.
+the same frame shot after shot, a headline at the top and the subject in a card below it, with only the picture in the card changing; a small centred item in a dark void; a centred white headline on a gradient; glow, glass cards, sparkles; three feature cards in a row; the logo parked in a corner; everything entering on the same frame; a slow fade between two busy layouts (double exposure); a frame that empties before the next scene arrives. Add the person's own bans from `NOTEBOOK.md` → `Never`.
 
 ### Sound
 
@@ -75,12 +77,12 @@ The engine does not find or make music: you cannot hear it, and free catalogues 
 ### Two small files for verify
 
 Write them as you build; they let verify check what the eye might miss:
-- `<dir>/shots.json`: `{ "shots": [ { "start": 0, "end": 2.5, "transition_out": "carry: map pin" }, { "start": 2.5, "end": 6 } ], "structure": [ "hook: map on frame 0", "walk-through", "end card" ] }`. verify compares cuts with it and with the last video in the ledger (the same transitions or structure again is a warning). A video carried by text or code adds `"text_led": true`: the size checks then judge the safe area, not the whole frame.
+- `<dir>/shots.json`: `{ "shots": [ { "start": 0, "end": 2.5, "layout": "map", "transition_out": "carry: map pin" }, { "start": 2.5, "end": 6, "layout": "ticket" } ], "structure": [ "hook: map on frame 0", "walk-through", "end card" ] }`. verify compares cuts with it and with the last video in the ledger (the same transitions or structure again is a warning), and measures each shot's layout from the pixels (`layout`: two neighbours alike, fewer than three layouts, or the skeleton of another brand in the studio is a warning; look at those shots side by side and change one unless keeping it is a choice you can name). A video carried by text or code adds `"text_led": true`: the size checks then judge the safe area, not the whole frame.
 - `<dir>/cues.json`: the pulse the edit is cut to, `{ "bpm": 96 }` (beat 0 = the first frame). verify then checks the cuts against that grid.
 
 ## 4. Look, then a fast draft
 
-**Look before rendering.** `npx hyperframes snapshot <dir> --at <every shot start, every transition midpoint, the moment each line settles> -o <dir>/snapshots` takes seconds. Look at every still as a stranger would: what does it say, is anything cut off, colliding, unreadable, empty, generic? Fix and snapshot again until every still is worth posting.
+**Look before rendering.** `npx hyperframes snapshot <dir> --at <every shot start, every transition midpoint, the moment each line settles> -o <dir>/snapshots` takes seconds. Look at every still as a stranger would: what does it say, is anything cut off, colliding, unreadable, empty, generic? Then look at the shot stills **side by side**: if they could be one frame with the picture swapped, the layouts are not done. Fix and snapshot again until every still is worth posting.
 
 **Draft.** `npx hyperframes render <dir> --quality draft -o <dir>/renders/draft.mp4`, then `npx create-video-engine verify <dir> --mp4 <dir>/renders/draft.mp4`. Exit 1 is a broken video (blank, frozen, wrong length, no sound, wrong loudness, a number they never gave): fix it. Warnings are questions for your eye, not orders. A speech-led video also runs `node parts/transcribe-local/sync-check.mjs <draft.mp4> --words <words.json> --language <code>`: you cannot hear, so this is the only proof that captions and pictures land on the words.
 
@@ -95,7 +97,7 @@ Write them as you build; they let verify check what the eye might miss:
 `npx hyperframes render <dir> --quality delivery -o <dir>/renders/<slug>.mp4` and verify it with `--deliver`. Only a file that passed verify is delivered: `--deliver` copies it, with `share-copy.txt` and `CREDITS.md`, to `ready/<brand>-<slug>/`. Write those files **before** this last verify (or run it again after changing them), so the folder is complete.
 
 - `<dir>/share-copy.txt`: 1–3 sentences, postable as-is, specific, in the brand's voice and the person's language; where the product can be tried now and its status, from `WORK.md` (never a link to a version that is not out); any CC BY credit at the end. Anything else the person pastes when posting (a YouTube description, chapters) goes in this file too, under a heading per platform.
-- Append to `taste/ledger.json` `videos`: `{ "slug", "lane", "date", "aspect", "length", "structure": [...], "transitions": [...], "music": <their track's title, or null>, "drawings": [<library names used>], "verified": true, "feedback": null }`. Add this video's slug to each used drawing's `used_in` in `library.json`. Copy each used drawing's `credit` line from `library.json` into `<dir>/CREDITS.md`; a CC BY credit also goes at the end of `share-copy.txt`.
+- Append to `taste/ledger.json` `videos`: `{ "slug", "lane", "date", "aspect", "length", "structure": [...], "transitions": [...], "layouts": [<the layout of each shot, in order>], "music": <their track's title, or null>, "drawings": [<library names used>], "verified": true, "feedback": null }`. Add this video's slug to each used drawing's `used_in` in `library.json`. Copy each used drawing's `credit` line from `library.json` into `<dir>/CREDITS.md`; a CC BY credit also goes at the end of `share-copy.txt`.
 - Tell the person: the `ready/<brand>-<slug>/` folder (that is where they find it), the share copy, one line on the idea, what verify measured, the moments to watch. Ask three things: would you post it as it is; if not, the one thing to change; what did you like. Their answers go to the `learn` skill.
 
 Never call the video great, cinematic or stunning. Say what it is and what was checked.

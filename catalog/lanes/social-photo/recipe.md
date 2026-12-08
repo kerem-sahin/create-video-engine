@@ -48,6 +48,7 @@ Photos keep moving through their shot (push, pan, drift or parallax), not only d
 - Measure it: text-to-background contrast ≥ 4.5:1 on the darkest and lightest point under the text. If the scrim cannot do it, move the text, not the opacity above 80 %.
 - Text is watched small in a feed: big, two to four words a line; prices as large as the headline. Keep text inside the platform safe zones.
 - One headline per photo, at most two lines. Never text over a face.
+- Where the words sit is part of the shot's layout (`STYLE.md` → `layouts`): some photos carry no words at all, some lines stand alone on the brand's ground; the same headline position over every photo makes every shot one frame.
 
 ## Sound
 

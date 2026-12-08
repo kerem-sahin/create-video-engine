@@ -125,7 +125,7 @@ No telemetry. No runtime dependencies. HyperFrames' own usage beacon is skipped.
 Honest list, from our own tests:
 
 - **No music from the engine.** The agent cannot hear, and free catalogues and code-made tracks were the weakest part of every test. Videos come without music, cut to a steady pulse, with the cut times: add a sound in Instagram or TikTok when you post, or give your own track and it goes under the video.
-- **Layouts look alike across brands.** Colours, fonts and signatures differ; the composition (big headline top-left, one large subject below) is still too similar. Brand-specific layouts are next.
+- **Layouts used to look alike across brands.** Colours, fonts and signatures differed, but most shots were a headline above one large subject. Each brand now gets its own family of three to five layouts at setup, `make` picks one per shot, and verify measures from the pixels when two shots in a row, or two brands, sit alike. New and not yet proven in a real video.
 - **Talking-head lane is beta.** Proven end to end on a synthetic recording; not yet on real footage. The podcast lane has made two posted clips from a real show, both by its owner.
 - **Only tested with Claude Code on macOS.** The studio has an `AGENTS.md`, so Codex, Cursor or Antigravity should be able to follow it, but we haven't verified that. Linux should work; Windows is untested.
 - **Renders need a network connection** (HyperFrames loads GSAP and Google Fonts during render). Our own commands make no network calls except optional ones you ask for.
@@ -156,4 +156,4 @@ Adım adım anlatım: [docs/BASLANGIC.md](docs/BASLANGIC.md). Kısaca: klasörü
 
 **Maliyet (gerçek oturumlardan):** marka kurulumu + ilk tanıtım videosu yaklaşık 70 dakika; aynı markanın sonraki videosu yaklaşık 25 dakika. Pro planda ilk kurulum haftalık limitin hissedilir bir kısmını kullanır. Ücretli servis gerekmez.
 
-**Bilinen eksikler:** sistem müzik eklemez: video sabit bir tempoya kesilmiş gelir, sesi paylaşırken Instagram/TikTok'tan eklersin ya da kendi parçanı verirsin; markaların görüntü düzeni benzeşiyor; konuşma videosu hattı henüz gerçek çekimle denenmedi; yalnız Claude Code + macOS'ta denendi. Ayrıntılar yukarıda, "Known limits" bölümünde.
+**Bilinen eksikler:** sistem müzik eklemez: video sabit bir tempoya kesilmiş gelir, sesi paylaşırken Instagram/TikTok'tan eklersin ya da kendi parçanı verirsin; markaların görüntü düzeni benzeşiyordu, her markaya kendi yerleşim ailesi ve bunu ölçen bir kontrol eklendi ama henüz gerçek videoyla denenmedi; konuşma videosu hattı henüz gerçek çekimle denenmedi; yalnız Claude Code + macOS'ta denendi. Ayrıntılar yukarıda, "Known limits" bölümünde.

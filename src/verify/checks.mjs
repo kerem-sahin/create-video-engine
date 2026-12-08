@@ -6,6 +6,7 @@ import {
 } from './extra.mjs';
 import { makeContactSheet, run, text } from './util.mjs';
 import { writeClaims } from './claims.mjs';
+import { checkLayout } from './layout.mjs';
 
 const REQUIRED = new Set(['probe', 'duration', 'first-frame', 'blank-stretch', 'frozen-stretch', 'audio-present', 'contact-sheet']);
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -368,6 +369,7 @@ export async function runMp4Checks({ mp4, project, probe, root, audio, ffmpegVer
   addResult('empty-area', checkEmptyArea({ cover, duration: dur, landscape: probe.width > probe.height, safeRows: shots.textLed && probe.height > probe.width }));
   addResult('subject-scale', checkSubjectScale({ cover, duration: dur, textLed: shots.textLed }));
   addResult('variety', checkVariety({ project }));
+  addResult('layout', await checkLayout({ mp4, project, cuts, duration: dur, width: probe.width, height: probe.height }));
   addResult('stillness', checkStillness({ motion, duration: dur }));
   addResult('static-shots', checkStaticShots({ motion, shots, cuts, duration: dur }));
   addResult('poster', await checkPoster({ mp4, project }));

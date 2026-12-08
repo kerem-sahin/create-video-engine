@@ -93,6 +93,7 @@ Copy `skills/setup/assets/STYLE.template.md` to `brands/<slug>/taste/STYLE.md` a
 - **motion**: numbers. Calm words → longer enters (0.6–0.9 s), fewer cuts. Energetic words → shorter (0.25–0.4 s). Mark the origin in the prose.
 - **motion.spring**: choose the preset from the product's own feel, as the person describes it: a snappy UI → `snappy` (300/30), a calm one → `soft` (120/20), a friendly, physical one → `settle` (180/16). Mark the origin in the prose.
 - **never**: always include the generated-design defaults unless the brand itself uses them: *Inter, Space Grotesk, Instrument Serif, Geist or JetBrains Mono as the display face; centered white headline on a dark gradient; purple-blue gradients; glassmorphism cards; generic "✨" sparkle motifs.* The disliked video's rules go to `NOTEBOOK.md` → `Never`. Every item concrete enough that someone could check it by looking at a frame.
+- **layouts**: three to five compositions that belong to this brand, each in one line: where the subject sits, where the words sit, how much of the frame each takes. Take them from the brand's world, not from a list: how its own screens, packaging, shop, cover or posts arrange things (SweetSpot's spot card is a ticket with a torn edge and a map with pins; a clothing label has a print on a body, a tag, a wall it hangs on; a lesson has code, its output and one line of plain words). Make them really different from each other: at least one with **no headline** (the subject alone, full frame), one where **the words or one number carry the frame alone**, one **close detail**. "A headline above, the subject below" may be one of them, never all. Name each in the brand's own terms and write where it comes from. Two brands in one studio never share a family; if you notice you are writing another brand's layouts again, start from this brand's material.
 - **signature**: offer two options drawn from the brand's own world — first choice: a behaviour of the product itself from step 2 (how it marks, confirms or moves); otherwise its icon's shape or a phrase it uses. Let the person pick. The signature recurs in every video.
 - **format.min_text_px**: 48 for 16:9 social posts, 40 for 9:16, 32 for a README or website hero. A 1920-wide video in a phone feed is shown about 390 px wide; smaller text is unreadable there.
 - **sound**: if they mention a track of their own (a file, or a song they own the rights to), write it as `sound.track`; do not ask for one, videos are made without music by default and they add a sound when posting. Write whether a product sound exists (a bell, a tick: write exactly what you found). The engine never finds or composes music.
@@ -108,6 +109,7 @@ Do not paste the whole file. Show a compact summary:
 - format (aspect, length) and rhythm numbers with their source
 - the `never` list
 - the two signature options
+- the layouts, one line each
 
 Ask what is wrong. Apply corrections. Then write the rest:
 
@@ -118,14 +120,14 @@ Ask what is wrong. Apply corrections. Then write the rest:
 
 ## 7. Style frame (strongly recommended)
 
-Before any full video, prove the taste on one still. Create `brands/<slug>/style-frame/` with `npx hyperframes init brands/<slug>/style-frame --example blank --resolution <landscape|portrait|square> --skip-skills --non-interactive` **first** (it refuses a folder that is not empty), then add fonts and assets: a minimal HyperFrames project (one 3-second scene: the brand's real product, one headline in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then run from the studio root:
+Before any full video, prove the taste on two stills in **two different layouts** from `layouts` (one of them without a headline), so the person sees the family, not one frame that every shot will copy. Create `brands/<slug>/style-frame/` with `npx hyperframes init brands/<slug>/style-frame --example blank --resolution <landscape|portrait|square> --skip-skills --non-interactive` **first** (it refuses a folder that is not empty), then add fonts and assets: a minimal HyperFrames project (two scenes of 3 seconds, each a layout: the brand's real product, a line in the brand's voice, the signature element), copy `STYLE.md` into it as `frame.md`, then run from the studio root:
 
 ```
 npx hyperframes check brands/<slug>/style-frame --json
-npx hyperframes snapshot brands/<slug>/style-frame --at 2 -o brands/<slug>/style-frame/snapshots
+npx hyperframes snapshot brands/<slug>/style-frame --at 2,5 -o brands/<slug>/style-frame/snapshots
 ```
 
-If the brand has product screens (an app, a site, software), the scene shows one real screen **the way its videos will show it**, not only the icon or a graphic built from it: how screens look is the thing a first video most often gets rejected for, and it must be approved here, before anyone waits for a draft. Write the approved way into `STYLE.md`. The style frame follows the `make` creative laws and avoids its defaults: a small product in a big empty frame is the most common failure, not a style. Fix every `check` error before the snapshot. Show the PNG from `snapshots/`. If the person approves, save it to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why and a `Liked` line in the notebook. If not, ask what is off, fix `STYLE.md`, and note it under `Not liked`. Two rounds at most; then move on and let the first video teach the rest.
+If the brand has product screens (an app, a site, software), the scene shows one real screen **the way its videos will show it**, not only the icon or a graphic built from it: how screens look is the thing a first video most often gets rejected for, and it must be approved here, before anyone waits for a draft. Write the approved way into `STYLE.md`. The style frame follows the `make` creative laws and avoids its defaults: a small product in a big empty frame is the most common failure, not a style. Fix every `check` error before the snapshot. Show both PNGs from `snapshots/`. If the person approves, save them to `taste/examples/approved/style-frame.png` with a one-line `.txt` saying why and a `Liked` line in the notebook. If not, ask what is off, fix `STYLE.md`, and note it under `Not liked`. Two rounds at most; then move on and let the first video teach the rest.
 
 ## 8. Finish
 
