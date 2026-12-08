@@ -23,7 +23,7 @@ npx create-video-engine init my-studio
 
 Then open the folder in Claude Code and say *"set up my studio"*. Built on [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4).
 
-> **Status: 0.3, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
+> **Status: 0.4, early.** Works end to end with Claude Code on macOS. Read [Known limits](#known-limits) before you rely on it.
 
 ## The notebook
 
