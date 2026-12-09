@@ -211,7 +211,7 @@ function main() {
   console.log(`normalize: ${vfr ? "VARIABLE" : "constant"} frame rate source (${p.v.r_frame_rate} / avg ${p.v.avg_frame_rate}, step ${report.source_info.frame_step_ms.min}..${report.source_info.frame_step_ms.max} ms, rotation ${p.rotation}${hdr ? ", HDR" : ""})`);
   console.log(`  -> ${q.v.width}x${q.v.height} ${fpsStr} fps CFR, ${ts.n} frames, step ${report.result.frame_step_ms.min}..${report.result.frame_step_ms.max} ms, video ${report.result.video_seconds}s / audio ${report.result.audio_seconds}s, ${r3(secs)}s to make -> ${out}`);
   if (hdr && toneMapped) console.log("  HDR source tone-mapped to SDR BT.709 by Apple's converter");
-  if (matrixOnly) console.log(`  WARNING: HDR source converted WITHOUT tone mapping (${toneNote}); faces will look pale. Look at one frame before using it.`);
+  if (matrixOnly) console.log(`  WARNING: HDR source converted WITHOUT tone mapping (${toneNote}); faces will look pale. Look at one frame before using it. [CVE-W-HDR] Fix: https://github.com/kerem-sahin/create-video-engine/blob/main/docs/ERRORS.md#cve-w-hdr`);
   if (problems.length) { console.error("normalize: the result failed its own check:\n  " + problems.join("\n  ")); process.exit(1); }
 }
 main();

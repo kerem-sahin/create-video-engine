@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tag, more } from '../lib/errors.mjs';
 import { join, resolve } from 'node:path';
 import { EXIT, PACKAGE_ROOT } from '../lib/constants.mjs';
 import { err, out, printJson } from '../lib/log.mjs';
@@ -43,9 +44,9 @@ function report(o, code, res) {
 
 function load(o, res) {
   const dir = findStudio(o.studio);
-  if (!dir) { res.errors.push(o.studio ? `no studio.json in ${o.studio}` : 'no studio found: run inside a studio folder or pass --studio <dir>'); return null; }
+  if (!dir) { res.errors.push(`${o.studio ? `no studio.json in ${o.studio}` : 'no studio found: run inside a studio folder or pass --studio <dir>'} ${tag('CVE-E-NO-STUDIO')}`); return null; }
   let studio;
-  try { studio = readStudio(dir); } catch (e) { res.errors.push(`cannot read ${join(dir, 'studio.json')}: ${e.message}`); return null; }
+  try { studio = readStudio(dir); } catch (e) { res.errors.push(`cannot read ${join(dir, 'studio.json')}: ${e.message} ${tag('CVE-E-STUDIO-JSON')}`); return null; }
   const cat = loadCatalog(o.catalog);
   if (typeof cat.problems[0] === 'string') { res.errors.push(cat.problems[0]); return null; }
   const cards = new Map(cat.parts.filter((p) => p.card && typeof p.card.id === 'string').map((p) => [p.card.id, p]));

@@ -56,7 +56,7 @@ The person may not be technical. They judge the video, not the machinery.
 
 ## Commands
 
-- `npx create-video-engine doctor`: check the environment.
+- `npx create-video-engine doctor`: check the environment. A message with a code like `[CVE-E-FFMPEG]`: the fix is under that code in `node_modules/create-video-engine/docs/ERRORS.md`; follow it before guessing. Something the page does not solve: `doctor --report` prints a block the person can paste into a GitHub issue (it hides their user name and home folder; read it to them before they post).
 - `npx create-video-engine verify <project> --mp4 <file>`: verify a render. Add `--deliver` for the final: a passing video and its share copy are copied to `ready/<brand>-<slug>/`.
 - `npx create-video-engine refs <video> --out <dir>`: analyse a reference video.
 - `npx create-video-engine crop <image> --auto --out <file>`: cut a store screenshot down to the real app screen.

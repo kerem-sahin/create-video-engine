@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tag, more } from '../lib/errors.mjs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import * as C from './constants.mjs';
@@ -33,7 +34,7 @@ export async function runRefs(argv) {
     return 64;
   }
   const err = (m) => process.stderr.write(`${m}\n`);
-  if (!(await ffmpegVersion())) { err('ffmpeg not found on PATH'); return 2; }
+  if (!(await ffmpegVersion())) { err(`ffmpeg not found on PATH ${tag('CVE-E-FFMPEG')}\n${more('CVE-E-FFMPEG')}`); return 2; }
 
   const out = resolve(args.out);
   let file;
@@ -41,7 +42,7 @@ export async function runRefs(argv) {
   const isUrl = /^https?:\/\//i.test(args.input);
   if (isUrl) {
     const ytdlp = which('yt-dlp');
-    if (!ytdlp) { err('refs needs yt-dlp on PATH to fetch a URL. Install yt-dlp or pass a local video file.'); return 2; }
+    if (!ytdlp) { err(`refs needs yt-dlp on PATH to fetch a URL. Install yt-dlp or pass a local video file. ${tag('CVE-E-YTDLP')}\n${more('CVE-E-YTDLP')}`); return 2; }
     tmp = mkdtempSync(join(tmpdir(), 'cve-refs-'));
     const d = await run(ytdlp, ['--no-playlist', '-f', 'mp4/bestvideo[ext=mp4]/best', '-o', join(tmp, 'source.%(ext)s'), args.input]);
     const got = readdirSync(tmp).find((f) => f.startsWith('source.'));

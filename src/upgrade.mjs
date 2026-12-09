@@ -1,4 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tag, more } from './lib/errors.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { EXIT, HYPERFRAMES_VERSION, PACKAGE_ROOT, PACKAGE_VERSION } from './lib/constants.mjs';
 import { listDirs } from './lib/fsx.mjs';
@@ -62,9 +63,9 @@ export async function runUpgrade(argv = []) {
     return code;
   };
   const dir = findStudio(o.studio);
-  if (!dir) { res.errors.push(o.studio ? `no studio.json in ${o.studio}` : 'no studio found: run inside a studio folder or pass --studio <dir>'); return finish(EXIT.CANNOT_RUN); }
+  if (!dir) { res.errors.push(`${o.studio ? `no studio.json in ${o.studio}` : 'no studio found: run inside a studio folder or pass --studio <dir>'} ${tag('CVE-E-NO-STUDIO')}`); return finish(EXIT.CANNOT_RUN); }
   let studio;
-  try { studio = readStudio(dir); } catch (e) { res.errors.push(`cannot read ${join(dir, 'studio.json')}: ${e.message}`); return finish(EXIT.CANNOT_RUN); }
+  try { studio = readStudio(dir); } catch (e) { res.errors.push(`cannot read ${join(dir, 'studio.json')}: ${e.message} ${tag('CVE-E-STUDIO-JSON')}`); return finish(EXIT.CANNOT_RUN); }
   const cat = loadCatalog(o.catalog);
   if (typeof cat.problems[0] === 'string') { res.errors.push(cat.problems[0]); return finish(EXIT.CANNOT_RUN); }
   res.studio = dir;

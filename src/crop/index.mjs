@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync } from 'node:fs';
+import { tag, more } from '../lib/errors.mjs';
 import { dirname, resolve } from 'node:path';
 import { EXIT } from '../lib/constants.mjs';
 import { err, out, printJson } from '../lib/log.mjs';
@@ -49,7 +50,7 @@ async function decode(file, width, height) {
 export async function runCrop(argv) {
   const args = parseArgs(argv);
   if (args.error) { err(args.error); err(USAGE); return EXIT.USAGE; }
-  if (!(await ffmpegVersion())) { err('ffmpeg not found on PATH'); return EXIT.CANNOT_RUN; }
+  if (!(await ffmpegVersion())) { err(`ffmpeg not found on PATH ${tag('CVE-E-FFMPEG')}\n${more('CVE-E-FFMPEG')}`); return EXIT.CANNOT_RUN; }
   const input = resolve(args.input);
   const output = resolve(args.out);
   if (!existsSync(input)) { err(`file not found: ${input}`); return EXIT.CANNOT_RUN; }

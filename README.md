@@ -128,6 +128,7 @@ Honest list, from our own tests:
 - **Layouts used to look alike across brands.** Colours, fonts and signatures differed, but most shots were a headline above one large subject. Each brand now gets its own family of three to five layouts at setup, `make` picks one per shot, and verify measures from the pixels when two shots in a row, or two brands, sit alike. New and not yet proven in a real video.
 - **Talking-head lane is beta.** Proven end to end on a synthetic recording; not yet on real footage. The podcast lane has made two posted clips from a real show, both by its owner.
 - **Only tested with Claude Code on macOS.** The studio has an `AGENTS.md`, so Codex, Cursor or Antigravity should be able to follow it, but we haven't verified that. Linux should work; Windows is untested.
+- **Something broke?** A message with a code like `[CVE-E-FFMPEG]` has its fix in [docs/ERRORS.md](docs/ERRORS.md). Not solved: `npx create-video-engine doctor --report` in your studio prints a block to paste into an issue (user name and folders hidden).
 - **Renders need a network connection** (HyperFrames loads GSAP and Google Fonts during render). Our own commands make no network calls except optional ones you ask for.
 - **8 GB machines work but are slow;** renders take about a minute per 20 s.
 
@@ -135,7 +136,7 @@ Honest list, from our own tests:
 
 [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) does the rendering. Ideas were studied from many open repos; copied code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-MIT licence. Parts in `catalog/` copied from other projects keep their own licences, shipped next to their files and listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT licence. Parts in `catalog/` copied from other projects keep their own licences, shipped next to their files and listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Can the videos be sold or posted by a business? The same file has a table of everything a studio uses, with a commercial-use column.
 
 ---
 

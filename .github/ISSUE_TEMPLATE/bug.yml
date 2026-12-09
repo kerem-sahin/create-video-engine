@@ -1,0 +1,28 @@
+name: Something does not work
+description: An error, a broken render, a check that is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the message had a code like `[CVE-E-FFMPEG]`, its fix is in [docs/ERRORS.md](https://github.com/kerem-sahin/create-video-engine/blob/main/docs/ERRORS.md). Still stuck? Fill this in.
+  - type: textarea
+    id: report
+    attributes:
+      label: doctor report
+      description: Run `npx create-video-engine doctor --report` inside your studio and paste the whole output. It hides your user name and folders; read it before posting.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you (or your agent) ran, the last lines it printed, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: video
+    attributes:
+      label: A frame or a short clip (optional)
+      description: For a picture problem, a screenshot of the frame says more than words. Only share footage you may share.

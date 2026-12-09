@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { tag, more } from './lib/errors.mjs';
 import { join, resolve } from 'node:path';
 import { HYPERFRAMES_VERSION, PACKAGE_ROOT, PACKAGE_VERSION, HF_ENV, EXIT } from './lib/constants.mjs';
 import { run, which } from './lib/exec.mjs';
@@ -74,8 +75,8 @@ export async function runInit(argv = []) {
     if (!json) out('Installing HyperFrames locally (npm install; uses the npm cache first, can take a few minutes on a first install)...');
     const r = await run('npm', ['install', '--prefer-offline', '--no-fund', '--no-audit'], { cwd: dir, env: HF_ENV, timeout: 600000 });
     if (r.code !== 0) {
-      err(`init: npm install failed (exit ${r.code}).\n${r.stderr.trim().split('\n').slice(-8).join('\n')}`);
-      err(`The studio files are in ${dir}. Fix the problem and run \`npm install\` there.`);
+      err(`init: npm install failed (exit ${r.code}) ${tag('CVE-E-NPM-INSTALL')}.\n${r.stderr.trim().split('\n').slice(-8).join('\n')}`);
+      err(`The studio files are in ${dir}. Fix the problem and run \`npm install\` there.\n${more('CVE-E-NPM-INSTALL')}`);
       if (json) printJson({ ok: false, dir, installed: false, skills, warnings });
       return EXIT.CANNOT_RUN;
     }

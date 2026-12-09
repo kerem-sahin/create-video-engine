@@ -8,7 +8,8 @@ const HELP = `create-video-engine ${PACKAGE_VERSION} (pre-release)
 Usage: create-video-engine <command> [options]
 
 Commands:
-  doctor [--json]                                   check the environment
+  doctor [--json] [--report]                        check the environment; --report prints a block to paste
+                                                    into a GitHub issue (home folder and user name hidden)
   init <dir> [--no-install] [--json]                create a studio
   verify <project> [--mp4 <file>] [--deliver] [--json] [--no-hf-check]
                                                     verify a video before delivery; --deliver copies a

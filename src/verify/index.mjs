@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { tag, more } from '../lib/errors.mjs';
 import { join, resolve } from 'node:path';
 import { runMp4Checks } from './checks.mjs';
 import { runHfCheck } from './hfcheck.mjs';
@@ -64,14 +65,14 @@ export async function runVerify(argv) {
   if (!mp4Path) {
     mp4Layer = { status: 'skipped', reason: 'no --mp4 given and no .mp4 found under renders/ or out/', checks: [] };
   } else if (!existsSync(mp4Path)) {
-    mp4Layer = { status: 'error', reason: `file not found: ${mp4Path}`, checks: [] };
+    mp4Layer = { status: 'error', reason: `file not found: ${mp4Path} ${tag('CVE-E-MP4')}`, checks: [] };
   } else if (!ffv) {
-    mp4Layer = { status: 'error', reason: 'ffmpeg not found on PATH', checks: [] };
+    mp4Layer = { status: 'error', reason: `ffmpeg not found on PATH ${tag('CVE-E-FFMPEG')}`, checks: [] };
   } else {
     const probe = await probeMedia(mp4Path);
     if (!probe.ok) {
       mp4Layer = {
-        status: 'error', reason: `cannot read the MP4: ${probe.error}`,
+        status: 'error', reason: `cannot read the MP4: ${probe.error} ${tag('CVE-E-MP4')}`,
         checks: [{ id: 'probe', status: 'error', message: probe.error }],
       };
     } else {

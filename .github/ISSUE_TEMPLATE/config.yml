@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Errors and fixes
+    url: https://github.com/kerem-sahin/create-video-engine/blob/main/docs/ERRORS.md
+    about: Every error code the engine prints, with its fix.
