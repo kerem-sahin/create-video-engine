@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runVerify } from '../src/verify/index.mjs';
-import { checkNumbers, checkStaticShots, checkSubcompClips, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
+import { paleFirstFrame, checkNumbers, checkStaticShots, checkSubcompClips, checkVariety, extractNumbers, pickFrameTimes, pickMoments } from '../src/verify/extra.mjs';
 import { probeMedia } from '../src/verify/util.mjs';
 import { ffmpeg, haveFfmpeg, makeClip, makeProject, tmp, verifyJson } from './helpers.mjs';
 
@@ -220,6 +220,23 @@ test('stillness: skipped when too short to judge', opts, async () => {
 });
 
 // ---- poster ----
+test('poster: a pale frame 0 against colourful next frames is caught; grey designs and small dips are not', () => {
+  assert.equal(paleFirstFrame([{ sat: 18 }, { sat: 23 }, { sat: 23.5 }, { sat: 22.8 }]).pale, true);
+  assert.equal(paleFirstFrame([{ sat: 21 }, { sat: 23 }, { sat: 23.5 }, { sat: 22.8 }]).pale, false);
+  assert.equal(paleFirstFrame([{ sat: 1 }, { sat: 4 }, { sat: 4 }]).pale, false);
+  assert.equal(paleFirstFrame([{ sat: 5 }]), null);
+});
+
+test('poster: a grey first frame before colour warns as a pale thumbnail', opts, async () => {
+  const p = proj({ duration: 2 });
+  const mp4 = join(p, 'pale.mp4');
+  ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=2', '-vf', "hue=s='if(eq(n,0),0.3,1)',format=yuv420p", '-c:v', 'libx264', '-preset', 'ultrafast', '-an', mp4]);
+  const { report } = await run(p, mp4);
+  const c = check(report, 'poster');
+  assert.equal(c.status, 'warn', JSON.stringify(c));
+  assert.match(c.message, /paler than the frames right after it/);
+});
+
 test('poster: a detailed frame 0 passes and is saved', opts, async () => {
   const p = proj();
   const { report } = await run(p, clip6());

@@ -14,4 +14,5 @@ Run it over the whole video once; every Short cut from it reuses the track (`t` 
 - Options: `--thresh 20` (foreground difference, raise in noisy footage), `--bg-window 8` (seconds of the sliding median), `--deadband 0.025`, `--smooth-time 0.35`, `--max-pan 0.25` (fraction of the width per second), `--hold 3` (seconds a lost speaker keeps the last position before easing to the centre), `--min-conf 0.45`.
 - It prints how many frames had a detection and exits 1 when none did (the track is then the centre line: use `--face-x`). Under 50 % it warns. Look at the Short before trusting it.
 - Limits: a speaker who never moves is partly absorbed into the background median (the skin witness still sees the face); a moving handheld camera smears the background; a hand over the lens loses the face.
+- Captions: `build-captions.mjs --track track.json` moves each caption group off the face (any video where the talking clip fills the frame, not only Shorts).
 - `shorts.mjs cut --track` also writes `<short>.safe-text.json` and prints `--band y=<px>`: pass it to captions and cards so text stays off the face. When the speaker fills the frame there is no clear band and it says so.

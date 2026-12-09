@@ -4,7 +4,7 @@
 //
 //   node build-captions.mjs --words cut.words.json --style clean|pop --aspect 16:9|9:16 --out compositions/captions.html
 //        [--id captions] [--duration <s>] [--bottom <px>] [--max-words n] [--keep-punct] [--no-scrim]
-//        [--accent] [--chip-opacity 0.92]
+//        [--accent] [--chip-opacity 0.92] [--track track.json [--track-shift <s>]]
 //
 // Colours and fonts come from CSS variables (see frame-vars.mjs, which writes assets/brand.css from frame.md):
 //   --c-ink --c-ground --c-accent   --f-display --w-display --t-display   --f-body --w-body
@@ -20,6 +20,10 @@
 // Rules followed (HyperFrames captions.md): one group visible at a time; a group opens at or just before its first
 // word and closes after its last; never at exactly 0 s; hard kill after each exit; groups break at a sentence end,
 // a pause or the word limit; captions sit inside the 80 % title-safe box (16:9) and the platform band (9:16).
+// --track (subject-track's track.json of a clip that fills the frame, cover-fit): a group shown while the face is on
+// screen and that would cross it moves below the chin, or above the head when there is no room below; never into the
+// platform's top 270 / bottom 420 px (9:16). --track-shift: video time minus clip time (the clip's data-start minus its
+// media start), when the clip does not start at 0 of the video or of its source.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
@@ -83,6 +87,41 @@ const chip = `color-mix(in srgb, var(--c-ground, #000) ${Math.round(chipOpacity 
 const popScale = (text) => Math.min(1.12, Math.round((1 + 0.24 / Math.max(1, text.length * 0.7)) * 1000) / 1000);   // 0.7em per glyph: wide-face upper estimate
 const strip = (s) => (a["keep-punct"] || style === "clean" ? s : s.replace(/[.,;:]+$/u, ""));
 
+// ---- keep off the face (--track) -------------------------------------------------------------------
+const TOP_SAFE = portrait ? 270 : 54, BOTTOM_SAFE = portrait ? 420 : 54, FACE_MARGIN = portrait ? 40 : 24;
+const pct = (arr, q) => { const v = [...arr].sort((x, y) => x - y); return v[Math.min(v.length - 1, Math.floor(q * (v.length - 1)))]; };
+let track = null;
+if (a.track) {
+  const tj = JSON.parse(readFileSync(resolve(a.track), "utf8"));
+  if (!Array.isArray(tj.frames) || !(tj.width > 0) || !(tj.height > 0)) die("--track: not a subject-track track.json (frames, width, height)", 64);
+  const shift = a["track-shift"] !== undefined ? +a["track-shift"] : 0;
+  if (!isFinite(shift)) die("--track-shift must be a number of seconds", 64);
+  const sc = Math.max(W / tj.width, H / tj.height), offY = (H - tj.height * sc) / 2;   // cover-fit, centred
+  const y = (f) => offY + f * tj.height * sc;
+  track = tj.frames.filter((f) => f.source !== "centre" && isFinite(f.t) && isFinite(f.head_top) && isFinite(f.head_bottom))
+    .map((f) => ({ t: f.t + shift, top: y(f.head_top), chin: y(f.head_bottom) }));
+}
+const lineH = sizeBase * (style === "pop" ? 1.45 : 1.5);
+const blockHeight = (g) => {
+  const chars = g.reduce((n, w) => n + strip(w.w).length + 1, -1);
+  const lines = Math.min(style === "pop" ? 3 : 2, Math.max(1, Math.ceil((chars * 0.58 * sizeBase) / (boxW - 0.9 * sizeBase))));
+  return Math.round(lines * lineH + 0.2 * sizeBase);
+};
+const moved = { below: 0, above: 0, tight: 0 };
+/** Where this group's bottom edge goes (y in px), or null to keep the default. */
+function placeOffFace(g, start, end) {
+  if (!track) return null;
+  const fr = track.filter((f) => f.t >= start - 0.05 && f.t <= end + 0.05);
+  if (!fr.length) return null;
+  const top = pct(fr.map((f) => f.top), 0.05) - FACE_MARGIN, chin = pct(fr.map((f) => f.chin), 0.95) + FACE_MARGIN;
+  const h = blockHeight(g), yB = H - bottom;
+  if (yB <= top || yB - h >= chin) return null;                        // the default spot is already clear
+  if (chin + h <= H - BOTTOM_SAFE) { moved.below++; return Math.round(chin + h); }
+  if (top - h >= TOP_SAFE) { moved.above++; return Math.round(top); }
+  moved.tight++;                                                       // no clear room: the larger side, still inside the safe zones
+  return (H - BOTTOM_SAFE) - chin >= top - TOP_SAFE ? H - BOTTOM_SAFE : Math.round(TOP_SAFE + h);
+}
+
 const css = `
     #root { position: absolute; inset: 0; }
     #${id}-stage { position: absolute; left: 50%; bottom: ${bottom}px; width: ${boxW}px; margin-left: -${boxW / 2}px; height: 0; }
@@ -105,7 +144,9 @@ let js = "";
 gs.forEach(({ g, start, end }, gi) => {
   const gid = `${id}-g${gi}`;
   const dur = r2(end - start);
-  html += `      <div class="clip cap-g" id="${gid}" data-start="${start}" data-duration="${dur}">\n        <div class="cap-box" id="${gid}-box"><span class="cap-t">`;
+  const yOff = placeOffFace(g, start, end);
+  const off = yOff === null ? "" : ` style="bottom: ${H - bottom - yOff}px"`;
+  html += `      <div class="clip cap-g" id="${gid}"${off} data-start="${start}" data-duration="${dur}">\n        <div class="cap-box" id="${gid}-box"><span class="cap-t">`;
   html += g.map((w, wi) => `<span class="cap-w" id="${gid}-w${wi}">${esc(strip(w.w))}</span>`).join("<wbr>");
   html += `</span></div>\n      </div>\n`;
   // times inside the scene are absolute (the host starts at 0 of the video)
@@ -145,4 +186,8 @@ ${js}    window.__timelines["${id}"] = tl;
 mkdirSync(dirname(resolve(a.out)), { recursive: true });
 writeFileSync(resolve(a.out), out);
 console.log(`build-captions: ${gs.length} groups (${style}, ${aspect}) -> ${resolve(a.out)}`);
+if (track) {
+  console.log(`  off the face: ${moved.below} group(s) moved below the chin, ${moved.above} above the head` + (moved.tight ? `; ${moved.tight} had no clear room (the face fills the frame): placed on the larger side, check those frames or shorten the groups (--max-words 2)` : ""));
+  if (!track.length) console.log("  --track: no frame with a detected face; captions kept at the default spot");
+}
 console.log(`mount it in index.html:\n  <div id="${id}" data-composition-id="${id}" data-composition-src="compositions/${id}.html" data-start="0" data-duration="${r2(total)}" data-track-index="3" data-track-kind="captions" data-width="${W}" data-height="${H}"></div>`);

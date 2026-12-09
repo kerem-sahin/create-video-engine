@@ -20,6 +20,10 @@
 
 <!-- mechanism · reference, mm:ss · examples/refs/<name>-<t>.png · confirmed / not confirmed -->
 
+## Layouts by work
+
+<!-- only for a brand with several works in WORK.md: work · layout name: where the subject and the words sit · from: the work's own material · "their words" / agent's choice, not confirmed -->
+
 ## Scenes worth reusing
 
 <!-- video · composition file · what it does · why they liked it -->

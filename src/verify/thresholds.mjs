@@ -108,6 +108,11 @@ export const POSTER_W = 320;
 export const POSTER_MIN_COVERAGE = 0.05;  // share of pixels differing from the background luma by more than NEAR_EMPTY_LUMA_DELTA
 export const POSTER_MIN_EDGE = 0.01;      // share of pixels with a gradient (|dx|+|dy|) above POSTER_EDGE_DELTA
 export const POSTER_EDGE_DELTA = 24;
+// a pale frame 0: an iPhone clip's first frame (the camera opening) came out with SATAVG 18 against 23 for the
+// frames after it (Kör Nokta 2, 9 Dec 2026), and frame 0 is the thumbnail. Compared with the median of the next frames.
+export const POSTER_NEXT_FRAMES = 5;
+export const POSTER_PALE_RATIO = 0.85;     // frame 0's saturation below this share of the next frames' median
+export const POSTER_PALE_MIN_SAT = 8;      // ... only when the next frames have colour at all (grey designs are left alone)
 
 // loudness: short-term (3 s) cap for sparse audio, where integrated loudness is not judged.
 // Platforms normalise to about -14 LUFS integrated; the music range tops out at -12, and a sparse

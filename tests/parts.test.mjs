@@ -65,6 +65,31 @@ test('captions chips are at least 90 % opaque with line gaps; clean has an optio
   assert.match(capsBuild(three, ['--style', 'clean', '--accent']), /#captions-g0-w1", \{ color: "var\(--c-ink, #fff\)" \}, \{ color: "var\(--c-accent/);
 });
 
+test('captions with --track move off the face: below the chin, above the head, or the larger side; faceless groups stay', () => {
+  const d = tmp();
+  const track = (top, chin) => { const f = join(d, `t${top}.json`); writeFileSync(f, JSON.stringify({ width: 1080, height: 1920, frames: Array.from({ length: 12 }, (_, i) => ({ t: i / 10, cx: 0.5, head_top: top, head_bottom: chin, source: 'blob+skin' })) })); return f; };
+  const list = [{ w: 'merhaba', start: 0.2, end: 0.6 }, { w: 'dünya.', start: 0.6, end: 0.9 }, { w: 'sonra', start: 2.0, end: 2.4 }];
+  const build = (args) => {
+    const out = join(d, 'c.html');
+    const r = node(part('scene/captions/files/build-captions.mjs'), ['--words', words(list), '--style', 'pop', '--aspect', '9:16', '--out', out, ...args]);
+    assert.equal(r.status, 0, r.stderr);
+    return { html: readFileSync(out, 'utf8'), log: r.stdout };
+  };
+  const off = (html, g) => { const m = html.match(new RegExp(`id="captions-g${g}"(?: style="bottom: (-?\\d+)px")?`)); return m[1] === undefined ? null : +m[1]; };
+  let r = build(['--track', track(0.25, 0.68)]);        // chin at 1306: default bottom edge 1220 crosses the face -> below the chin
+  assert.ok(off(r.html, 0) < 0, r.html.slice(0, 200));
+  assert.equal(off(r.html, 1), null, 'no face frames at 2 s: default spot');
+  assert.match(r.log, /1 group\(s\) moved below the chin/);
+  r = build(['--track', track(0.55, 0.8)]);              // face low: no room under it -> above the head, inside the top band
+  assert.ok(off(r.html, 0) > 0);
+  assert.ok(1220 - off(r.html, 0) - 140 >= 270, 'stays under the top 270 px');
+  r = build(['--track', track(0.1, 0.9)]);               // face fills the frame: placed, and said
+  assert.match(r.log, /no clear room/);
+  r = build(['--track', track(0.25, 0.68), '--track-shift', '5']);   // the clip plays from 5 s: nothing to move at 0-1 s
+  assert.equal(off(r.html, 0), null);
+  assert.equal(build([]).html.includes('style="bottom'), false);
+});
+
 test('silence-cut plan does not cut fillers for a language without a list', skip, () => {
   const d = tmp();
   const video = join(d, 'v.mp4'); makeClip(video, { duration: 4 });

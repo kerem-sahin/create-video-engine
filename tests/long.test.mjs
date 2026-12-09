@@ -47,6 +47,34 @@ test('normalize: a variable-frame-rate clip becomes constant, and says it measur
   assert.equal(rep.result.rotation, 0);
 });
 
+const haveSwift = process.platform === 'darwin' && spawnSync('xcrun', ['--find', 'swift'], { encoding: 'utf8' }).status === 0;
+/** A 2 s 10-bit HEVC clip tagged HLG / BT.2020, as an iPhone writes it. */
+function hlgClip(file) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x568:r=30:d=2', '-f', 'lavfi', '-i', 'sine=d=2',
+    '-c:v', 'libx265', '-x265-params', 'log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc', '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1',
+    '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-c:a', 'aac', '-shortest', file], { encoding: 'utf8', env });
+  assert.equal(r.status, 0, r.stderr);
+  return file;
+}
+
+test('normalize: an HLG clip is tone-mapped by Apple on a Mac; --hdr matrix keeps the flat path and says so', { skip: (!haveFfmpeg && 'ffmpeg not installed') || (!haveSwift && 'needs macOS with swift') }, () => {
+  const d = tmp('cve-hdr-');
+  const src = hlgClip(join(d, 'hlg.mov'));
+  const out = join(d, 'work.mp4');
+  const r = node(NORMALIZE, [src, '--out', out]);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const rep = JSON.parse(readFileSync(out + '.normalize.json', 'utf8'));
+  assert.equal(rep.source_info.hdr.transfer, 'arib-std-b67');
+  assert.equal(rep.source_info.hdr.tone_mapped, true);
+  assert.equal(rep.problems.length, 0);
+  assert.ok(!existsSync(out + '.sdr.mov'), 'the temporary SDR copy is removed');
+  const flat = node(NORMALIZE, [src, '--out', join(d, 'flat.mp4'), '--hdr', 'matrix']);
+  assert.equal(flat.status, 0, flat.stderr);
+  assert.match(flat.stdout, /WARNING: HDR source converted WITHOUT tone mapping/);
+  assert.equal(JSON.parse(readFileSync(join(d, 'flat.mp4.normalize.json'), 'utf8')).source_info.hdr.tone_mapped, false);
+  assert.equal(node(NORMALIZE, [src, '--out', join(d, 'x.mp4'), '--hdr', 'nope']).status, 64);
+});
+
 test('normalize refuses to overwrite its input and a missing file', skip, () => {
   prepare();
   assert.equal(node(NORMALIZE, [vfr, '--out', vfr]).status, 64);

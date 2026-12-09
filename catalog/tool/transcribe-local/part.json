@@ -26,6 +26,10 @@
       "to": "parts/transcribe-local/normalize.mjs"
     },
     {
+      "from": "files/hdr-to-sdr.swift",
+      "to": "parts/transcribe-local/hdr-to-sdr.swift"
+    },
+    {
       "from": "files/transcribe.mjs",
       "to": "parts/transcribe-local/transcribe.mjs"
     },

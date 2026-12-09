@@ -357,6 +357,25 @@ export function checkStaticShots({ motion, shots, cuts, duration }) {
 
 // ---------- poster ----------
 
+/** Frame 0's colour against the median of the frames right after it (signalstats SATAVG). Pure. */
+export function paleFirstFrame(frames) {
+  if (!Array.isArray(frames) || frames.length < 2) return null;
+  const [f0, ...next] = frames;
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const sat = med(next.map((f) => f.sat));
+  const out = { frame0: r2(f0.sat), next: r2(sat) };
+  out.pale = sat >= T.POSTER_PALE_MIN_SAT && f0.sat < sat * T.POSTER_PALE_RATIO;
+  return out;
+}
+
+async function firstFramesSaturation(mp4) {
+  const r = await run('ffmpeg', [
+    '-hide_banner', '-nostdin', '-v', 'error', '-i', mp4, '-an', '-frames:v', String(T.POSTER_NEXT_FRAMES + 1),
+    '-vf', 'scale=320:-2,signalstats,metadata=print:key=lavfi.signalstats.SATAVG:file=-', '-f', 'null', '-',
+  ]);
+  return text(r.stdout).split('\n').map((l) => /SATAVG=([\d.]+)/.exec(l)).filter(Boolean).map((m) => ({ sat: Number(m[1]) }));
+}
+
 export async function checkPoster({ mp4, project }) {
   const out = join(project, '.cve', 'poster.png');
   const save = await run('ffmpeg', ['-hide_banner', '-nostdin', '-v', 'error', '-y', '-i', mp4, '-an', '-frames:v', '1', out]);
@@ -381,8 +400,10 @@ export async function checkPoster({ mp4, project }) {
   }
   const coverage = cov / n;
   const edges = edge / n;
-  const data = { file: out, coverage: r3(coverage), edgeShare: r3(edges), minCoverage: T.POSTER_MIN_COVERAGE, minEdgeShare: T.POSTER_MIN_EDGE };
+  const pale = paleFirstFrame(await firstFramesSaturation(mp4));
+  const data = { file: out, coverage: r3(coverage), edgeShare: r3(edges), minCoverage: T.POSTER_MIN_COVERAGE, minEdgeShare: T.POSTER_MIN_EDGE, saturation: pale };
   const weak = [];
+  if (pale?.pale) weak.push(`it is paler than the frames right after it (saturation ${pale.frame0} against ${pale.next}): a camera's opening frame or a fade-in; start one frame later or on a settled frame`);
   if (coverage < T.POSTER_MIN_COVERAGE) weak.push(`content covers ${r2(coverage * 100)}% of the frame (want ${T.POSTER_MIN_COVERAGE * 100}%+)`);
   if (edges < T.POSTER_MIN_EDGE) weak.push(`little detail (edge share ${r2(edges * 100)}%, want ${T.POSTER_MIN_EDGE * 100}%+)`);
   if (weak.length) {

@@ -40,6 +40,8 @@ never:
 
 # This brand's own compositions: where the subject and the words sit. make picks one per shot, never
 # the same twice in a row; verify measures it from the pixels. 3-5 entries, each from the brand's world.
+# A brand with several works in WORK.md (a person sharing their own projects): each work has its own family in
+# NOTEBOOK.md → "Layouts by work"; keep here only what every work shares, or leave it empty (layouts: []).
 layouts:
   - name: "<short name, e.g. ticket>"
     from: "<where in the brand's world it comes from: the app's spot card, the shop window, the label>"   # source:

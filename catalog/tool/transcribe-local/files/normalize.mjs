@@ -2,7 +2,7 @@
 // normalize: any phone/camera recording -> one constant-frame-rate, upright working copy, so that transcription,
 // cutting, captions and the final assembly all read the SAME clock.
 //
-//   node normalize.mjs <video> --out work.mp4 [--fps 30] [--max-side 1920 | --keep-size] [--crf 16] [--preset superfast] [--no-hwaccel]
+//   node normalize.mjs <video> --out work.mp4 [--fps 30] [--max-side 1920 | --keep-size] [--crf 16] [--preset superfast] [--no-hwaccel] [--hdr apple|matrix]
 //
 // Why: phones write variable-frame-rate video (timestamps jitter, frames are skipped, `avg_frame_rate` is e.g. 29.67)
 // with the rotation stored as a flag. Cutting by time on such a file and counting frames at an average rate drifts the
@@ -14,8 +14,11 @@
 //   - decoding on the Mac's media engine (videotoolbox; --no-hwaccel to turn off); x264 `superfast` (a 30 min phone clip
 //     takes ~10 min on an 8 GB M1; `veryfast` is 1.7x slower for a smaller file)
 //   - H.264 yuv420p, CRF 16, a keyframe every second (regular GOP, no scene-cut keyframes), AAC 192k, +faststart
-//   - HDR (HLG/PQ) is converted to 8-bit BT.709 WITHOUT tone mapping (this ffmpeg has no zscale): colours are a little
-//     flat; the report says `hdr: true`. Look at one frame.
+//   - HDR (HLG/PQ, every iPhone clip by default): on a Mac, first tone-mapped to SDR BT.709 by Apple's own converter
+//     (hdr-to-sdr.swift next to this file, needs Xcode or its command line tools); without it, converted WITHOUT tone
+//     mapping (this ffmpeg has no zscale) and faces come out pale: the report says `hdr.tone_mapped: false`.
+//     Apple's mapping keeps skin and warm light right but shows a bright phone screen cooler (bluish white) in a
+//     warm room; `--hdr matrix` takes the flat conversion on purpose (screens neutral, faces pale). Look at one frame.
 // It then MEASURES the result and refuses (exit 1) if it is not what it claims: constant timestamp step, no rotation
 // flag, audio and picture the same length (within one frame), frame count = duration x fps. The numbers go to
 // <out>.normalize.json and the screen, including the source's own jitter, so the claim "it was VFR" is a measurement.
@@ -25,8 +28,11 @@
 // reported: duration, sample rate, channels, start time, integrated loudness (LUFS), true peak; `problems` lists any miss.
 // Exit: 0 ok, 1 result failed its own check, 2 cannot run, 64 usage.
 import { spawnSync } from "node:child_process";
-import { existsSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
+import { existsSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
 function parseArgs(argv) {
@@ -143,24 +149,43 @@ function main() {
   const srcJitter = timestampStats(src);
   const vfr = !!(p.rFps && p.avgFps && Math.abs(p.rFps - p.avgFps) / p.rFps > 0.005) || (srcJitter.n > 2 && srcJitter.maxStep - srcJitter.minStep > 0.004);
   const hdr = /smpte2084|arib-std-b67/.test(p.v.color_transfer || "");
+  const tStart = Date.now();
+  mkdirSync(dirname(out), { recursive: true });   // before the Apple pass: it writes its temp file next to out
+  // HDR: Apple's tone mapping first (Mac only); the SDR copy becomes the source of the ffmpeg pass
+  let encodeFrom = src, toneMapped = false, toneNote = null, sdrTmp = null;
+  const hdrMode = a.hdr === undefined ? "apple" : String(a.hdr);
+  if (!["apple", "matrix"].includes(hdrMode)) die("--hdr must be apple or matrix", 64);
+  if (hdr && hdrMode === "matrix") toneNote = "--hdr matrix asked for";
+  else if (hdr) {
+    const script = join(HERE, "hdr-to-sdr.swift");
+    if (process.platform !== "darwin") toneNote = "not a Mac: no Apple converter";
+    else if (!existsSync(script)) toneNote = `missing ${script}`;
+    else {
+      sdrTmp = out + ".sdr.mov";
+      const t = spawnSync("xcrun", ["swift", script, src, sdrTmp], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+      if (t.error) toneNote = `cannot run swift: ${t.error.message} (install Xcode or run xcode-select --install)`;
+      else if (t.status !== 0 || !existsSync(sdrTmp)) toneNote = `Apple converter failed: ${(t.stdout + t.stderr).trim().split("\n").pop()}`;
+      else { encodeFrom = sdrTmp; toneMapped = true; }
+    }
+  }
+  const matrixOnly = hdr && !toneMapped;
 
   const vf = [];
-  if (maxSide) vf.push(`scale='if(gt(iw,ih),min(${maxSide},iw),-2)':'if(gt(iw,ih),-2,min(${maxSide},ih))':flags=lanczos` + (hdr ? ":out_color_matrix=bt709:in_color_matrix=bt2020" : ""));
-  else if (hdr) vf.push("scale=out_color_matrix=bt709:in_color_matrix=bt2020");
+  if (maxSide) vf.push(`scale='if(gt(iw,ih),min(${maxSide},iw),-2)':'if(gt(iw,ih),-2,min(${maxSide},ih))':flags=lanczos` + (matrixOnly ? ":out_color_matrix=bt709:in_color_matrix=bt2020" : ""));
+  else if (matrixOnly) vf.push("scale=out_color_matrix=bt709:in_color_matrix=bt2020");
   vf.push(`fps=${fpsStr}:start_time=0`, "format=yuv420p");
   const gop = Math.round(fps);
-  const args = ["-hide_banner", "-nostdin", "-nostats", "-loglevel", "error", "-y", ...(process.platform === "darwin" && !a["no-hwaccel"] ? ["-hwaccel", "videotoolbox"] : []), "-i", src, "-map", "0:v:0"];
+  const args = ["-hide_banner", "-nostdin", "-nostats", "-loglevel", "error", "-y", ...(process.platform === "darwin" && !a["no-hwaccel"] ? ["-hwaccel", "videotoolbox"] : []), "-i", encodeFrom, "-map", "0:v:0"];
   if (p.au) args.push("-map", "0:a:0");
   args.push("-map_metadata", "-1", "-vf", vf.join(","), "-fps_mode", "cfr", "-r", fpsStr,
     "-c:v", "libx264", "-preset", String(a.preset ?? "superfast"), "-crf", String(a.crf ?? 16), "-profile:v", "high", "-g", String(gop), "-keyint_min", String(gop), "-sc_threshold", "0",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709");
   if (p.au) args.push("-af", `aresample=48000:first_pts=0,apad=whole_dur=${vdur.toFixed(6)}`, "-c:a", "aac", "-b:a", "192k", "-ar", "48000");
   args.push("-t", vdur.toFixed(6), "-movflags", "+faststart", out);
-  mkdirSync(dirname(out), { recursive: true });
-  const t0 = Date.now();
   const r = run("ffmpeg", args);
+  if (sdrTmp) rmSync(sdrTmp, { force: true });
   if (r.status !== 0) die("ffmpeg failed:\n" + r.stderr.slice(-1500));
-  const secs = (Date.now() - t0) / 1000;
+  const secs = (Date.now() - tStart) / 1000;
 
   // ---- measure the result -------------------------------------------------------------------------
   const q = probe(out);
@@ -178,14 +203,15 @@ function main() {
   if (Math.abs(ts.n - Math.round(vd * fps)) > 1) problems.push(`${ts.n} frames for ${r3(vd)} s at ${r3(fps)} fps`);
   const report = {
     schema: 1, source: src, out, fps: fpsStr, width: q.v.width, height: q.v.height, seconds_to_make: r3(secs),
-    source_info: { r_frame_rate: p.v.r_frame_rate, avg_frame_rate: p.v.avg_frame_rate, rotation: p.rotation, variable_frame_rate: vfr, frame_step_ms: { min: r3(srcJitter.minStep * 1000), max: r3(srcJitter.maxStep * 1000) }, hdr, codec: p.v.codec_name, width: p.v.width, height: p.v.height },
+    source_info: { r_frame_rate: p.v.r_frame_rate, avg_frame_rate: p.v.avg_frame_rate, rotation: p.rotation, variable_frame_rate: vfr, frame_step_ms: { min: r3(srcJitter.minStep * 1000), max: r3(srcJitter.maxStep * 1000) }, hdr: hdr ? { transfer: p.v.color_transfer, tone_mapped: toneMapped, how: toneMapped ? "Apple AVFoundation, BT.709" : `colour matrix only: ${toneNote}` } : false, codec: p.v.codec_name, width: p.v.width, height: p.v.height },
     result: { frames: ts.n, frame_step_ms: { min: r3(ts.minStep * 1000), max: r3(ts.maxStep * 1000) }, video_seconds: r3(vd), audio_seconds: ad === null ? null : r3(ad), keyframe_every_s: r3(gop / fps), rotation: q.rotation },
     problems,
   };
   writeFileSync(out + ".normalize.json", JSON.stringify(report, null, 2) + "\n");
   console.log(`normalize: ${vfr ? "VARIABLE" : "constant"} frame rate source (${p.v.r_frame_rate} / avg ${p.v.avg_frame_rate}, step ${report.source_info.frame_step_ms.min}..${report.source_info.frame_step_ms.max} ms, rotation ${p.rotation}${hdr ? ", HDR" : ""})`);
   console.log(`  -> ${q.v.width}x${q.v.height} ${fpsStr} fps CFR, ${ts.n} frames, step ${report.result.frame_step_ms.min}..${report.result.frame_step_ms.max} ms, video ${report.result.video_seconds}s / audio ${report.result.audio_seconds}s, ${r3(secs)}s to make -> ${out}`);
-  if (hdr) console.log("  note: HDR source converted to SDR BT.709 without tone mapping; look at one frame before trusting the colours");
+  if (hdr && toneMapped) console.log("  HDR source tone-mapped to SDR BT.709 by Apple's converter");
+  if (matrixOnly) console.log(`  WARNING: HDR source converted WITHOUT tone mapping (${toneNote}); faces will look pale. Look at one frame before using it.`);
   if (problems.length) { console.error("normalize: the result failed its own check:\n  " + problems.join("\n  ")); process.exit(1); }
 }
 main();
